@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.0
+
+- New action for your automations: `assist_butler.ask_yes_no` asks a question on a voice satellite, understands answers such as "yup", "sure" or "not now", and asks once more if the answer is unclear
+- Understands more ways to say yes and no in answers to its own questions
+
 ## 0.4.4
 
 - Says something while an AI is thinking: "Let me dig through your devices." Many different texts, never the same one twice in a row, and your own if you like. Only for questions that take a moment; commands are as fast as before. Off by default, under **Style and behavior → Say something while thinking**

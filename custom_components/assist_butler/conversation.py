@@ -25,6 +25,7 @@ from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import ButlerConfigEntry
+from .asking import yes_or_no
 from .chatter import for_agent, is_chatter, normalize
 from .const import (
     CONF_AGENT_NAMES,
@@ -552,12 +553,7 @@ class ButlerEntity(ConversationEntity):
         """Return whether a sentence agrees or declines, None if it says more."""
         packs = self._entry.runtime_data.packs
         pack = packs[pick_language(packs, user_input.language)]
-        words = set(normalize(user_input.text).split())
-        if words & set(pack["no"]) and words <= {*pack["no"], *pack["fillers"]}:
-            return False
-        if words & set(pack["yes"]) and words <= {*pack["yes"], *pack["fillers"]}:
-            return True
-        return None
+        return yes_or_no(user_input.text, pack)
 
     def _quiet(self, language: str, chat_log: ChatLog) -> ConversationResult:
         """Say nothing at all."""

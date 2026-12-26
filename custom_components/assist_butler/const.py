@@ -97,6 +97,7 @@ OCCASIONS: Final[dict[str, dict[str, tuple[str, ...]]]] = {
         "offer_reading_choice": ("name", "other"),
         "offer_switching": ("name",),
         "not_understood": (),
+        "ask_again": (),
         "thinking_home": (),
         "thinking_agent": (),
     },

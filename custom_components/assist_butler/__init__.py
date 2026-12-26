@@ -8,8 +8,11 @@ from typing import Any
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.typing import ConfigType
 
+from .asking import async_register
 from .assistants import async_reconcile
 from .const import (
     CONF_ASSISTANTS,
@@ -22,6 +25,7 @@ from .const import (
 from .responses import Responder, load_languages
 
 PLATFORMS = [Platform.CONVERSATION]
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
 @dataclass(slots=True)
@@ -33,6 +37,12 @@ class ButlerData:
 
 
 type ButlerConfigEntry = ConfigEntry[ButlerData]
+
+
+async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
+    """Offer our actions."""
+    async_register(hass)
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ButlerConfigEntry) -> bool:

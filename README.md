@@ -91,6 +91,25 @@ An AI may need a few seconds. With **Style and behavior → Say something while 
 - The satellite has to play an answer while it is still being written. On Echo devices with TECHO5, set **Reply delivery** to **Early** and **Reply buffer** to less than a second, or the text is over before it starts to play.
 - If one of them cannot do that, you hear the text only together with the answer, so better leave it off.
 
+## Ask yes or no questions
+
+Your automations can ask through the butler. The action `assist_butler.ask_yes_no` asks on a voice satellite and understands "yup", "nah" or "please don't" without you having to list every answer. If the answer is unclear, for example because the television was talking, it asks once more. No AI is involved.
+
+```yaml
+- action: assist_butler.ask_yes_no
+  data:
+    entity_id: assist_satellite.living_room
+    question: "A movie is on. Shall I dim the lights?"
+  response_variable: reply
+- if: "{{ reply.answer == 'yes' }}"
+  then:
+    - action: scene.turn_on
+      target:
+        entity_id: scene.movie
+```
+
+`answer` is `yes`, `no`, `unclear`, or `none` if nobody answered. `sentence` is what was heard. The second question is one of your responses (**Asking for yes or no again**); a single `-` turns it off. Do not use it for anything that must not happen by mistake, such as opening a door: a short "yes" from the television counts, too.
+
 ## Your own responses
 
 **Configure → Your own responses**, then pick a group. Leave an occasion empty to use the text of the style. A single `-` means: do it, but say nothing.

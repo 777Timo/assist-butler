@@ -87,7 +87,25 @@
     "mach",
     "bitte",
     "frag",
-    "natürlich"
+    "natürlich",
+    "jup",
+    "jupp",
+    "jep",
+    "jepp",
+    "yep",
+    "yes",
+    "jau",
+    "joa",
+    "japp",
+    "start",
+    "starte"
+  ],
+  "yes_soft": [
+    "mach",
+    "bitte",
+    "frag",
+    "start",
+    "starte"
   ],
   "no": [
     "nein",
@@ -96,7 +114,13 @@
     "nicht",
     "lass",
     "egal",
-    "stopp"
+    "stopp",
+    "ne",
+    "nope",
+    "später",
+    "kein",
+    "keine",
+    "keinen"
   ],
   "both": [
     "beide",
@@ -238,6 +262,9 @@
       ],
       "not_understood": [
         "Das habe ich nicht verstanden."
+      ],
+      "ask_again": [
+        "Das habe ich nicht verstanden. Ja oder nein?"
       ],
       "thinking_home": [
         "Einen Moment.",
@@ -381,6 +408,10 @@
       "not_understood": [
         "Wie bitte?",
         "Das hab ich nicht verstanden."
+      ],
+      "ask_again": [
+        "Das hab ich nicht verstanden. Ja oder nein?",
+        "Wie bitte? Ja oder nein?"
       ],
       "thinking_home": [
         "Warte mal, ich mache mich auf die Suche.",
@@ -549,6 +580,10 @@
         "Wie belieben?",
         "Das habe ich leider nicht verstanden."
       ],
+      "ask_again": [
+        "Das habe ich leider nicht verstanden. Ja oder nein?",
+        "Verzeihung, ja oder nein?"
+      ],
       "thinking_home": [
         "Einen Augenblick, bitte.",
         "Ich sehe sogleich nach.",
@@ -625,6 +660,7 @@
     "offer_reading_choice": "zwei passende Sensoren sind da, dürfen aber noch nicht gelesen werden; hier wird gefragt, welcher der beiden künftig gelesen werden darf",
     "offer_switching": "ein genanntes Gerät ist da, darf aber noch nicht geschaltet werden; hier wird gefragt, ob es künftig geschaltet werden darf. Muss eine Ja-Nein-Frage sein",
     "not_understood": "der Satz wurde nicht verstanden, hier ist eine Rückfrage wie „Wie bitte?“ erlaubt",
+    "ask_again": "auf eine Ja/Nein-Frage kam eine unklare Antwort, es wird noch einmal gefragt; muss um Ja oder Nein bitten",
     "thinking_home": "eine KI sucht noch in den Werten des Hauses nach der Antwort; ein kurzer Satz, der die Stille überbrückt, höchstens acht Wörter. Bitte viele verschiedene",
     "thinking_agent": "eine KI denkt noch über eine allgemeine Frage nach; ein kurzer Satz, der die Stille überbrückt, höchstens acht Wörter. Bitte viele verschiedene"
   },

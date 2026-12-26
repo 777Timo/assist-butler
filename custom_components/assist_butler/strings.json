@@ -175,6 +175,7 @@
           "offer_reading_choice": "Two values cannot be read yet",
           "offer_switching": "Offer to switch a device",
           "not_understood": "Not understood",
+          "ask_again": "Asking for yes or no again",
           "thinking_home": "Thinking, about the home",
           "thinking_agent": "Thinking, anything else"
         },
@@ -254,6 +255,7 @@
           "offer_reading_choice": "Two values cannot be read yet",
           "offer_switching": "Offer to switch a device",
           "not_understood": "Not understood",
+          "ask_again": "Asking for yes or no again",
           "thinking_home": "Thinking, about the home",
           "thinking_agent": "Thinking, anything else",
           "mode": "Existing responses of your own"
@@ -319,6 +321,31 @@
         "reading": "Only for reading",
         "switching": "For reading and switching"
       }
+    }
+  },
+  "services": {
+    "ask_yes_no": {
+      "name": "Ask a yes or no question",
+      "description": "Asks a question on a voice satellite and understands answers such as \"yup\" or \"nah\", too. If the answer is unclear, it asks once more. Result: yes, no, unclear or none (nobody answered).",
+      "fields": {
+        "entity_id": {
+          "name": "Satellite",
+          "description": "Where to ask."
+        },
+        "question": {
+          "name": "Question",
+          "description": "A question that can be answered with yes or no."
+        },
+        "preannounce": {
+          "name": "Chime",
+          "description": "Play a sound before the question."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Assist Butler is not loaded."
     }
   }
 }

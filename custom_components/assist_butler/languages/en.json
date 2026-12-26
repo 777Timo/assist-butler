@@ -76,7 +76,17 @@
     "okay",
     "please",
     "do",
-    "go"
+    "go",
+    "yup",
+    "yea",
+    "aye",
+    "start"
+  ],
+  "yes_soft": [
+    "please",
+    "do",
+    "go",
+    "start"
   ],
   "no": [
     "no",
@@ -85,7 +95,9 @@
     "don't",
     "never",
     "stop",
-    "mind"
+    "mind",
+    "nah",
+    "later"
   ],
   "both": [
     "both",
@@ -217,6 +229,9 @@
       ],
       "not_understood": [
         "I did not understand that."
+      ],
+      "ask_again": [
+        "I did not understand that. Yes or no?"
       ],
       "thinking_home": [
         "One moment.",
@@ -357,6 +372,10 @@
       "not_understood": [
         "Sorry?",
         "I didn't catch that."
+      ],
+      "ask_again": [
+        "I didn't catch that. Yes or no?",
+        "Sorry, was that a yes or a no?"
       ],
       "thinking_home": [
         "Hang on, let me look around.",
@@ -503,6 +522,10 @@
         "I beg your pardon?",
         "I am afraid I did not understand."
       ],
+      "ask_again": [
+        "I am afraid I did not understand. Yes or no?",
+        "I beg your pardon, yes or no?"
+      ],
       "thinking_home": [
         "One moment, please.",
         "I shall take a look.",
@@ -573,6 +596,7 @@
     "offer_reading_choice": "two fitting sensors exist but may not be read yet; this asks which of the two may be read from now on",
     "offer_switching": "a device that was named exists but may not be switched yet; this asks whether it may be switched from now on. Has to be a yes-or-no question",
     "not_understood": "the sentence was not understood; here a question such as \"Sorry?\" is allowed",
+    "ask_again": "the answer to a yes or no question was unclear and is asked for once more; must ask for yes or no",
     "thinking_home": "an AI is still looking for the answer in the values of the home; a short sentence to bridge the silence, eight words at most. Please write many different ones",
     "thinking_agent": "an AI is still thinking about a general question; a short sentence to bridge the silence, eight words at most. Please write many different ones"
   },

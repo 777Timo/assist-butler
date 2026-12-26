@@ -1,0 +1,18 @@
+ask_yes_no:
+  fields:
+    entity_id:
+      required: true
+      selector:
+        entity:
+          filter:
+            domain: assist_satellite
+    question:
+      required: true
+      example: "The window is still open. Shall I turn off the heating?"
+      selector:
+        text:
+          multiline: true
+    preannounce:
+      default: true
+      selector:
+        boolean:
