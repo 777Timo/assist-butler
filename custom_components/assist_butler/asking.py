@@ -13,7 +13,7 @@ from homeassistant.core import (
 )
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import config_validation as cv
-import voluptuous as vol
+import probatio
 
 from .chatter import normalize
 from .const import DOMAIN
@@ -37,11 +37,11 @@ MAX_ANSWER_WORDS = 8
 MAX_UNKNOWN_YES = 1
 MAX_UNKNOWN_NO = 3
 
-SCHEMA = vol.Schema(
+SCHEMA = probatio.Schema(
     {
-        vol.Required("entity_id"): cv.entity_domain(SATELLITE),
-        vol.Required("question"): vol.All(cv.string, vol.Length(min=1)),
-        vol.Optional("preannounce", default=True): cv.boolean,
+        probatio.Required("entity_id"): cv.entity_domain(SATELLITE),
+        probatio.Required("question"): probatio.All(cv.string, probatio.Length(min=1)),
+        probatio.Optional("preannounce", default=True): cv.boolean,
     }
 )
 
