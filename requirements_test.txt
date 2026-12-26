@@ -1,0 +1,6 @@
+# Keep both on the same version
+homeassistant==2026.12.3
+pytest-homeassistant==2026.12.3
+pytest-timeout
+pytest-xdist
+ruff

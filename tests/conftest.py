@@ -1,0 +1,60 @@
+"""Shared fixtures: a small, made-up home."""
+
+from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
+from homeassistant.helpers import area_registry as ar
+from homeassistant.helpers import entity_registry as er
+from homeassistant.setup import async_setup_component
+import pytest
+from pytest_homeassistant.common import (
+    MockConfigEntry,
+    async_mock_service,
+)
+
+from custom_components.assist_butler.const import DOMAIN
+
+
+@pytest.fixture(autouse=True)
+def _custom_integrations(enable_custom_integrations):
+    """Allow loading the integration."""
+
+
+@pytest.fixture
+async def home(hass):
+    """Home Assistant with a light, a cover and a lock in the kitchen."""
+    hass.config.language = "en"
+    for component in ("homeassistant", "conversation", "intent", "light", "cover"):
+        assert await async_setup_component(hass, component, {})
+    area = ar.async_get(hass).async_create("Kitchen")
+    registry = er.async_get(hass)
+    for domain, name, state in (
+        ("light", "Lamp", "off"),
+        ("cover", "Blind", "closed"),
+        ("lock", "Front door", "unlocked"),
+    ):
+        entry = registry.async_get_or_create(
+            domain, "test", name, suggested_object_id=name.lower().replace(" ", "_")
+        )
+        registry.async_update_entity(entry.entity_id, area_id=area.id, name=name)
+        hass.states.async_set(entry.entity_id, state, {"friendly_name": name})
+        async_expose_entity(hass, "conversation", entry.entity_id, True)
+    return hass
+
+
+@pytest.fixture
+def light_on(home):
+    """Record calls to light.turn_on."""
+    return async_mock_service(home, "light", "turn_on")
+
+
+@pytest.fixture
+def setup_butler(home):
+    """Return a function that sets up the butler with some options."""
+
+    async def _setup(**options):
+        entry = MockConfigEntry(domain=DOMAIN, title="Assist Butler", options=options)
+        entry.add_to_hass(home)
+        assert await home.config_entries.async_setup(entry.entry_id)
+        await home.async_block_till_done()
+        return entry
+
+    return _setup

@@ -1,0 +1,318 @@
+{
+  "fillers": [
+    "yes",
+    "yeah",
+    "yep",
+    "no",
+    "nope",
+    "ok",
+    "okay",
+    "well",
+    "so",
+    "oh",
+    "ah",
+    "uh",
+    "um",
+    "hm",
+    "hmm",
+    "mhm",
+    "huh",
+    "right",
+    "sure",
+    "exactly",
+    "really",
+    "i",
+    "you",
+    "he",
+    "she",
+    "it",
+    "we",
+    "they",
+    "me",
+    "him",
+    "her",
+    "us",
+    "them",
+    "is",
+    "was",
+    "are",
+    "am",
+    "be",
+    "the",
+    "a",
+    "an",
+    "and",
+    "or",
+    "but",
+    "then",
+    "there",
+    "that",
+    "this",
+    "these",
+    "those",
+    "just",
+    "still",
+    "also",
+    "too",
+    "only",
+    "very",
+    "sorry",
+    "hello",
+    "hi",
+    "hey",
+    "bye",
+    "wow",
+    "thanks",
+    "please",
+    "now",
+    "here"
+  ],
+  "styles": {
+    "neutral": {
+      "light_on": [
+        "The light is on."
+      ],
+      "light_off": [
+        "The light is off."
+      ],
+      "light_brightness": [
+        "Brightness is set."
+      ],
+      "light_color": [
+        "Light color is set."
+      ],
+      "cover_open": [
+        "Opening."
+      ],
+      "cover_close": [
+        "Closing."
+      ],
+      "cover_position": [
+        "Moving to position."
+      ],
+      "device_on": [
+        "Turned on."
+      ],
+      "device_off": [
+        "Turned off."
+      ],
+      "scene_on": [
+        "Started."
+      ],
+      "climate_temperature": [
+        "Set to {temperature} degrees."
+      ],
+      "media_next": [
+        "Next track."
+      ],
+      "media_previous": [
+        "Previous track."
+      ],
+      "media_pause": [
+        "Paused."
+      ],
+      "media_resume": [
+        "Resumed."
+      ],
+      "volume": [
+        "Volume is set."
+      ],
+      "timer_cancel": [
+        "Timer canceled."
+      ],
+      "timer_pause": [
+        "Timer paused."
+      ],
+      "timer_resume": [
+        "Timer resumed."
+      ],
+      "list_add": [
+        "{item} is on the list."
+      ],
+      "partly_failed": [
+        "That only partly worked."
+      ],
+      "failed": [
+        "That did not work."
+      ],
+      "not_understood": [
+        "I did not understand that."
+      ]
+    },
+    "casual": {
+      "light_on": [
+        "Light's on.",
+        "Here you go, light.",
+        "Let there be light."
+      ],
+      "light_off": [
+        "Light's off.",
+        "And dark.",
+        "Lights out.",
+        "Got it."
+      ],
+      "light_brightness": [
+        "There we go.",
+        "That's better.",
+        "Got it."
+      ],
+      "light_color": [
+        "New color, there you go.",
+        "Nice.",
+        "Got it."
+      ],
+      "cover_open": [
+        "Going up.",
+        "On it, opening."
+      ],
+      "cover_close": [
+        "Going down.",
+        "On it, closing."
+      ],
+      "cover_position": [
+        "On its way.",
+        "On it."
+      ],
+      "device_on": [
+        "It's on.",
+        "Running.",
+        "Got it."
+      ],
+      "device_off": [
+        "It's off.",
+        "And off.",
+        "Got it."
+      ],
+      "scene_on": [
+        "Off it goes.",
+        "Started."
+      ],
+      "climate_temperature": [
+        "{temperature} degrees, coming up.",
+        "All right, {temperature} degrees."
+      ],
+      "media_next": [
+        "Next one.",
+        "Moving on."
+      ],
+      "media_previous": [
+        "Once more, then."
+      ],
+      "media_pause": [
+        "Paused.",
+        "Holding it there."
+      ],
+      "media_resume": [
+        "And on we go.",
+        "Back on."
+      ],
+      "volume": [
+        "There we go."
+      ],
+      "timer_cancel": [
+        "Timer's gone.",
+        "Timer stopped."
+      ],
+      "timer_pause": [
+        "Timer's waiting."
+      ],
+      "timer_resume": [
+        "Timer's running again."
+      ],
+      "list_add": [
+        "{item} is on it.",
+        "{item}, noted."
+      ],
+      "partly_failed": [
+        "Not all of that worked."
+      ],
+      "failed": [
+        "That didn't work."
+      ],
+      "not_understood": [
+        "Sorry?",
+        "I didn't catch that."
+      ]
+    },
+    "butler": {
+      "light_on": [
+        "Very good, the light is on.",
+        "Let there be light."
+      ],
+      "light_off": [
+        "Very good, the light is off.",
+        "Darkness is served."
+      ],
+      "light_brightness": [
+        "Very good, the brightness is set."
+      ],
+      "light_color": [
+        "An excellent choice of color.",
+        "Very good, the color is set."
+      ],
+      "cover_open": [
+        "Very good, letting the world in.",
+        "Opening now."
+      ],
+      "cover_close": [
+        "Very good, keeping the world out.",
+        "Closing now."
+      ],
+      "cover_position": [
+        "Very good, it is on its way."
+      ],
+      "device_on": [
+        "Very good, it is on.",
+        "At your service."
+      ],
+      "device_off": [
+        "Very good, it is off.",
+        "It has the evening off."
+      ],
+      "scene_on": [
+        "Very good, it is under way."
+      ],
+      "climate_temperature": [
+        "Very good, {temperature} degrees.",
+        "{temperature} degrees, as requested."
+      ],
+      "media_next": [
+        "The next piece, if you please."
+      ],
+      "media_previous": [
+        "The previous piece once more."
+      ],
+      "media_pause": [
+        "A pause, as requested."
+      ],
+      "media_resume": [
+        "We continue."
+      ],
+      "volume": [
+        "Very good, the volume is set."
+      ],
+      "timer_cancel": [
+        "The timer has been dismissed."
+      ],
+      "timer_pause": [
+        "The timer is waiting."
+      ],
+      "timer_resume": [
+        "The timer continues."
+      ],
+      "list_add": [
+        "{item} has been noted."
+      ],
+      "partly_failed": [
+        "I regret that not all of it worked."
+      ],
+      "failed": [
+        "I regret that this did not work."
+      ],
+      "not_understood": [
+        "I beg your pardon?",
+        "I am afraid I did not understand."
+      ]
+    }
+  }
+}

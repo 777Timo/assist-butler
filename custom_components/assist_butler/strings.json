@@ -1,0 +1,168 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Assist Butler",
+        "description": "Friendlier replies from Assist, and silence when nobody asked for anything. Everything can be changed later.",
+        "data": {
+          "style": "Response style",
+          "assistants": "Voice assistants"
+        },
+        "data_description": {
+          "assistants": "The butler becomes the conversation agent there, and \"Prefer handling commands locally\" is turned off. The previous settings return when you clear the checkbox or delete the integration."
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Assist Butler is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Assist Butler",
+        "menu_options": {
+          "general": "Style and behavior",
+          "responses": "Your own responses",
+          "share": "Export and import responses"
+        }
+      },
+      "general": {
+        "title": "Style and behavior",
+        "data": {
+          "style": "Response style",
+          "unrecognized": "When something was not understood",
+          "filter": "Filter for scraps of conversation",
+          "extra_fillers": "Additional filler words",
+          "max_words": "Maximum length in words",
+          "assistants": "Voice assistants"
+        },
+        "data_description": {
+          "unrecognized": "Scraps of conversation stay unanswered even with \"Reply briefly\".",
+          "filter": "The filter works locally, on the recognized text only.",
+          "extra_fillers": "Sentences made up of filler words only count as scraps of conversation.",
+          "max_words": "Longer sentences that Home Assistant does not understand count as scraps of conversation.",
+          "assistants": "The butler becomes the conversation agent there, and \"Prefer handling commands locally\" is turned off. The previous settings return when you clear the checkbox or delete the integration."
+        }
+      },
+      "responses": {
+        "title": "Your own responses",
+        "menu_options": {
+          "lights": "Lights",
+          "covers": "Covers",
+          "devices": "Devices, scenes and heating",
+          "media": "Media",
+          "other": "Timers, lists and problems"
+        }
+      },
+      "share": {
+        "title": "Export and import responses",
+        "description": "Your own responses as YAML, to copy or paste. Saving replaces all of your own responses with this content.",
+        "data": {
+          "responses": "Your own responses"
+        }
+      },
+      "lights": {
+        "title": "Lights",
+        "description": "Several responses for one occasion take turns at random. Empty: text of the chosen style. Just a minus sign (-): do it, but say nothing.",
+        "data": {
+          "light_on": "Light on",
+          "light_off": "Light off",
+          "light_brightness": "Brightness changed",
+          "light_color": "Light color changed"
+        },
+        "data_description": {
+          "light_on": "Placeholders, in curly braces: area, name",
+          "light_off": "Placeholders, in curly braces: area, name",
+          "light_brightness": "Placeholders, in curly braces: area, name, brightness",
+          "light_color": "Placeholders, in curly braces: area, name"
+        }
+      },
+      "covers": {
+        "title": "Covers",
+        "description": "Several responses for one occasion take turns at random. Empty: text of the chosen style. Just a minus sign (-): do it, but say nothing.",
+        "data": {
+          "cover_open": "Cover opened",
+          "cover_close": "Cover closed",
+          "cover_position": "Cover moved to position"
+        },
+        "data_description": {
+          "cover_open": "Placeholders, in curly braces: area, name",
+          "cover_close": "Placeholders, in curly braces: area, name",
+          "cover_position": "Placeholders, in curly braces: area, name, position"
+        }
+      },
+      "devices": {
+        "title": "Devices, scenes and heating",
+        "description": "Several responses for one occasion take turns at random. Empty: text of the chosen style. Just a minus sign (-): do it, but say nothing.",
+        "data": {
+          "device_on": "Device on",
+          "device_off": "Device off",
+          "scene_on": "Scene or script started",
+          "climate_temperature": "Temperature set"
+        },
+        "data_description": {
+          "device_on": "Placeholders, in curly braces: area, name",
+          "device_off": "Placeholders, in curly braces: area, name",
+          "scene_on": "Placeholders, in curly braces: name",
+          "climate_temperature": "Placeholders, in curly braces: area, name, temperature"
+        }
+      },
+      "media": {
+        "title": "Media",
+        "description": "Several responses for one occasion take turns at random. Empty: text of the chosen style. Just a minus sign (-): do it, but say nothing.",
+        "data": {
+          "media_next": "Next track",
+          "media_previous": "Previous track",
+          "media_pause": "Media paused",
+          "media_resume": "Media resumed",
+          "volume": "Volume changed"
+        }
+      },
+      "other": {
+        "title": "Timers, lists and problems",
+        "description": "Several responses for one occasion take turns at random. Empty: text of the chosen style. Just a minus sign (-): do it, but say nothing.",
+        "data": {
+          "timer_cancel": "Timer canceled",
+          "timer_pause": "Timer paused",
+          "timer_resume": "Timer resumed",
+          "list_add": "Added to a list",
+          "partly_failed": "Only partly worked",
+          "failed": "Did not work",
+          "not_understood": "Not understood"
+        },
+        "data_description": {
+          "list_add": "Placeholders, in curly braces: item"
+        }
+      }
+    },
+    "error": {
+      "invalid_braces": "Curly braces are only for placeholders: \"{text}\"",
+      "unknown_placeholder": "This placeholder does not exist here: \"{text}\"",
+      "unknown_occasion": "This occasion does not exist: \"{text}\"",
+      "invalid_format": "Expected a list of texts per occasion: \"{text}\""
+    }
+  },
+  "selector": {
+    "style": {
+      "options": {
+        "neutral": "Neutral",
+        "casual": "Casual",
+        "butler": "Butler"
+      }
+    },
+    "unrecognized": {
+      "options": {
+        "silent": "Stay silent",
+        "reply": "Reply briefly"
+      }
+    },
+    "filter": {
+      "options": {
+        "off": "Off",
+        "normal": "Normal",
+        "strict": "Strict"
+      }
+    }
+  }
+}

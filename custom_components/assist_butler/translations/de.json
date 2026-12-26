@@ -1,0 +1,168 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Assist Butler",
+        "description": "Freundlichere Antworten von Assist, und Stille, wenn niemand etwas wollte. Alles lässt sich später ändern.",
+        "data": {
+          "style": "Antwortstil",
+          "assistants": "Sprachassistenten"
+        },
+        "data_description": {
+          "assistants": "Der Butler wird dort als Gesprächsagent eingetragen und „Befehle bevorzugt lokal verarbeiten“ ausgeschaltet. Die bisherigen Einstellungen kommen zurück, wenn du den Haken entfernst oder die Integration löschst."
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Assist Butler ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Assist Butler",
+        "menu_options": {
+          "general": "Stil und Verhalten",
+          "responses": "Eigene Antworten",
+          "share": "Antworten exportieren und importieren"
+        }
+      },
+      "general": {
+        "title": "Stil und Verhalten",
+        "data": {
+          "style": "Antwortstil",
+          "unrecognized": "Wenn etwas nicht verstanden wurde",
+          "filter": "Filter für Gesprächsfetzen",
+          "extra_fillers": "Zusätzliche Füllwörter",
+          "max_words": "Höchstlänge in Wörtern",
+          "assistants": "Sprachassistenten"
+        },
+        "data_description": {
+          "unrecognized": "Auch bei „Kurz antworten“ bleiben erkannte Gesprächsfetzen still.",
+          "filter": "Der Filter arbeitet nur lokal mit dem erkannten Text.",
+          "extra_fillers": "Sätze, die nur aus Füllwörtern bestehen, gelten als Gesprächsfetzen.",
+          "max_words": "Längere Sätze, die Home Assistant nicht versteht, gelten als Gesprächsfetzen.",
+          "assistants": "Der Butler wird dort als Gesprächsagent eingetragen und „Befehle bevorzugt lokal verarbeiten“ ausgeschaltet. Die bisherigen Einstellungen kommen zurück, wenn du den Haken entfernst oder die Integration löschst."
+        }
+      },
+      "responses": {
+        "title": "Eigene Antworten",
+        "menu_options": {
+          "lights": "Licht",
+          "covers": "Rollläden",
+          "devices": "Geräte, Szenen und Heizung",
+          "media": "Musik",
+          "other": "Timer, Listen und Fehler"
+        }
+      },
+      "share": {
+        "title": "Antworten exportieren und importieren",
+        "description": "Deine eigenen Antworten als YAML, zum Kopieren oder Einfügen. Beim Speichern ersetzt der Inhalt alle eigenen Antworten.",
+        "data": {
+          "responses": "Eigene Antworten"
+        }
+      },
+      "lights": {
+        "title": "Licht",
+        "description": "Mehrere Antworten je Anlass werden zufällig abgewechselt. Leer: Text aus dem gewählten Stil. Nur ein Minuszeichen (-): ausführen, aber nichts sagen.",
+        "data": {
+          "light_on": "Licht an",
+          "light_off": "Licht aus",
+          "light_brightness": "Helligkeit geändert",
+          "light_color": "Lichtfarbe geändert"
+        },
+        "data_description": {
+          "light_on": "Platzhalter in geschweiften Klammern: area, name",
+          "light_off": "Platzhalter in geschweiften Klammern: area, name",
+          "light_brightness": "Platzhalter in geschweiften Klammern: area, name, brightness",
+          "light_color": "Platzhalter in geschweiften Klammern: area, name"
+        }
+      },
+      "covers": {
+        "title": "Rollläden",
+        "description": "Mehrere Antworten je Anlass werden zufällig abgewechselt. Leer: Text aus dem gewählten Stil. Nur ein Minuszeichen (-): ausführen, aber nichts sagen.",
+        "data": {
+          "cover_open": "Rollladen auf",
+          "cover_close": "Rollladen zu",
+          "cover_position": "Rollladen auf Position"
+        },
+        "data_description": {
+          "cover_open": "Platzhalter in geschweiften Klammern: area, name",
+          "cover_close": "Platzhalter in geschweiften Klammern: area, name",
+          "cover_position": "Platzhalter in geschweiften Klammern: area, name, position"
+        }
+      },
+      "devices": {
+        "title": "Geräte, Szenen und Heizung",
+        "description": "Mehrere Antworten je Anlass werden zufällig abgewechselt. Leer: Text aus dem gewählten Stil. Nur ein Minuszeichen (-): ausführen, aber nichts sagen.",
+        "data": {
+          "device_on": "Gerät an",
+          "device_off": "Gerät aus",
+          "scene_on": "Szene oder Skript gestartet",
+          "climate_temperature": "Temperatur eingestellt"
+        },
+        "data_description": {
+          "device_on": "Platzhalter in geschweiften Klammern: area, name",
+          "device_off": "Platzhalter in geschweiften Klammern: area, name",
+          "scene_on": "Platzhalter in geschweiften Klammern: name",
+          "climate_temperature": "Platzhalter in geschweiften Klammern: area, name, temperature"
+        }
+      },
+      "media": {
+        "title": "Musik",
+        "description": "Mehrere Antworten je Anlass werden zufällig abgewechselt. Leer: Text aus dem gewählten Stil. Nur ein Minuszeichen (-): ausführen, aber nichts sagen.",
+        "data": {
+          "media_next": "Nächster Titel",
+          "media_previous": "Voriger Titel",
+          "media_pause": "Musik angehalten",
+          "media_resume": "Musik läuft weiter",
+          "volume": "Lautstärke geändert"
+        }
+      },
+      "other": {
+        "title": "Timer, Listen und Fehler",
+        "description": "Mehrere Antworten je Anlass werden zufällig abgewechselt. Leer: Text aus dem gewählten Stil. Nur ein Minuszeichen (-): ausführen, aber nichts sagen.",
+        "data": {
+          "timer_cancel": "Timer gestoppt",
+          "timer_pause": "Timer angehalten",
+          "timer_resume": "Timer läuft weiter",
+          "list_add": "Auf die Liste gesetzt",
+          "partly_failed": "Nur teilweise geklappt",
+          "failed": "Nicht geklappt",
+          "not_understood": "Nicht verstanden"
+        },
+        "data_description": {
+          "list_add": "Platzhalter in geschweiften Klammern: item"
+        }
+      }
+    },
+    "error": {
+      "invalid_braces": "Geschweifte Klammern sind nur für Platzhalter da: „{text}“",
+      "unknown_placeholder": "Diesen Platzhalter gibt es hier nicht: „{text}“",
+      "unknown_occasion": "Diesen Anlass gibt es nicht: „{text}“",
+      "invalid_format": "Erwartet wird je Anlass eine Liste von Texten: „{text}“"
+    }
+  },
+  "selector": {
+    "style": {
+      "options": {
+        "neutral": "Sachlich",
+        "casual": "Locker",
+        "butler": "Butler"
+      }
+    },
+    "unrecognized": {
+      "options": {
+        "silent": "Still bleiben",
+        "reply": "Kurz antworten"
+      }
+    },
+    "filter": {
+      "options": {
+        "off": "Aus",
+        "normal": "Normal",
+        "strict": "Streng"
+      }
+    }
+  }
+}

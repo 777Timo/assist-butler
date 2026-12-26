@@ -1,0 +1,328 @@
+{
+  "fillers": [
+    "ja",
+    "nein",
+    "nee",
+    "nö",
+    "doch",
+    "ok",
+    "okay",
+    "gut",
+    "genau",
+    "eben",
+    "stimmt",
+    "richtig",
+    "klar",
+    "achso",
+    "ach",
+    "so",
+    "oh",
+    "ah",
+    "äh",
+    "ähm",
+    "hm",
+    "hmm",
+    "mhm",
+    "aha",
+    "na",
+    "naja",
+    "tja",
+    "also",
+    "und",
+    "oder",
+    "aber",
+    "dann",
+    "da",
+    "das",
+    "dies",
+    "der",
+    "die",
+    "ist",
+    "es",
+    "war",
+    "sind",
+    "bin",
+    "ich",
+    "du",
+    "er",
+    "sie",
+    "wir",
+    "ihr",
+    "mir",
+    "dir",
+    "mich",
+    "dich",
+    "halt",
+    "mal",
+    "schon",
+    "auch",
+    "noch",
+    "nur",
+    "ganz",
+    "sehr",
+    "wohl",
+    "entschuldigung",
+    "sorry",
+    "tschüss",
+    "hallo",
+    "hey",
+    "he",
+    "woh",
+    "wow",
+    "boah",
+    "danke",
+    "bitte",
+    "jetzt",
+    "hier"
+  ],
+  "styles": {
+    "neutral": {
+      "light_on": [
+        "Licht ist an."
+      ],
+      "light_off": [
+        "Licht ist aus."
+      ],
+      "light_brightness": [
+        "Helligkeit ist eingestellt."
+      ],
+      "light_color": [
+        "Lichtfarbe ist eingestellt."
+      ],
+      "cover_open": [
+        "Fährt hoch."
+      ],
+      "cover_close": [
+        "Fährt runter."
+      ],
+      "cover_position": [
+        "Fährt auf Position."
+      ],
+      "device_on": [
+        "Ist eingeschaltet."
+      ],
+      "device_off": [
+        "Ist ausgeschaltet."
+      ],
+      "scene_on": [
+        "Ist gestartet."
+      ],
+      "climate_temperature": [
+        "{temperature} Grad sind eingestellt."
+      ],
+      "media_next": [
+        "Nächster Titel."
+      ],
+      "media_previous": [
+        "Voriger Titel."
+      ],
+      "media_pause": [
+        "Pause."
+      ],
+      "media_resume": [
+        "Wiedergabe läuft weiter."
+      ],
+      "volume": [
+        "Lautstärke ist eingestellt."
+      ],
+      "timer_cancel": [
+        "Timer ist gestoppt."
+      ],
+      "timer_pause": [
+        "Timer ist angehalten."
+      ],
+      "timer_resume": [
+        "Timer läuft weiter."
+      ],
+      "list_add": [
+        "{item} steht auf der Liste."
+      ],
+      "partly_failed": [
+        "Das hat nur teilweise geklappt."
+      ],
+      "failed": [
+        "Das hat nicht geklappt."
+      ],
+      "not_understood": [
+        "Das habe ich nicht verstanden."
+      ]
+    },
+    "casual": {
+      "light_on": [
+        "Licht ist an.",
+        "Bitte sehr, Licht.",
+        "Es werde Licht."
+      ],
+      "light_off": [
+        "Licht ist aus.",
+        "Und dunkel.",
+        "Aus die Maus.",
+        "Hab ich."
+      ],
+      "light_brightness": [
+        "Passt.",
+        "So ist's besser.",
+        "Hab ich."
+      ],
+      "light_color": [
+        "Neue Farbe, bitte sehr.",
+        "Schick.",
+        "Hab ich."
+      ],
+      "cover_open": [
+        "Fährt hoch.",
+        "Geht hoch.",
+        "Bin dran, geht hoch."
+      ],
+      "cover_close": [
+        "Fährt runter.",
+        "Geht runter.",
+        "Bin dran, geht runter."
+      ],
+      "cover_position": [
+        "Fährt hin.",
+        "Bin dran."
+      ],
+      "device_on": [
+        "Ist an.",
+        "Läuft.",
+        "Hab ich."
+      ],
+      "device_off": [
+        "Ist aus.",
+        "Und aus.",
+        "Hab ich."
+      ],
+      "scene_on": [
+        "Läuft.",
+        "Ist gestartet."
+      ],
+      "climate_temperature": [
+        "{temperature} Grad, kommt.",
+        "Alles klar, {temperature} Grad."
+      ],
+      "media_next": [
+        "Nächstes.",
+        "Weiter im Programm."
+      ],
+      "media_previous": [
+        "Noch mal zurück."
+      ],
+      "media_pause": [
+        "Pause.",
+        "Ich halte an."
+      ],
+      "media_resume": [
+        "Weiter geht's.",
+        "Läuft."
+      ],
+      "volume": [
+        "Passt."
+      ],
+      "timer_cancel": [
+        "Timer ist weg.",
+        "Timer gestoppt."
+      ],
+      "timer_pause": [
+        "Timer wartet."
+      ],
+      "timer_resume": [
+        "Timer läuft weiter."
+      ],
+      "list_add": [
+        "{item} steht drauf.",
+        "{item} ist notiert."
+      ],
+      "partly_failed": [
+        "Nicht alles hat geklappt."
+      ],
+      "failed": [
+        "Das hat nicht geklappt."
+      ],
+      "not_understood": [
+        "Wie bitte?",
+        "Das hab ich nicht verstanden."
+      ]
+    },
+    "butler": {
+      "light_on": [
+        "Sehr wohl, das Licht brennt.",
+        "Es werde Licht."
+      ],
+      "light_off": [
+        "Sehr wohl, das Licht ist aus.",
+        "Die Dunkelheit ist angerichtet."
+      ],
+      "light_brightness": [
+        "Sehr wohl, die Helligkeit stimmt."
+      ],
+      "light_color": [
+        "Eine vorzügliche Farbwahl.",
+        "Sehr wohl, die Farbe stimmt."
+      ],
+      "cover_open": [
+        "Sehr wohl, ich lasse die Welt herein.",
+        "Fährt nach oben."
+      ],
+      "cover_close": [
+        "Sehr wohl, ich lasse die Welt draußen.",
+        "Fährt nach unten."
+      ],
+      "cover_position": [
+        "Sehr wohl, ist unterwegs."
+      ],
+      "device_on": [
+        "Sehr wohl, ist eingeschaltet.",
+        "Steht zu Diensten."
+      ],
+      "device_off": [
+        "Sehr wohl, ist ausgeschaltet.",
+        "Hat jetzt Feierabend."
+      ],
+      "scene_on": [
+        "Sehr wohl, ist veranlasst."
+      ],
+      "climate_temperature": [
+        "Sehr wohl, {temperature} Grad.",
+        "{temperature} Grad, wie gewünscht."
+      ],
+      "media_next": [
+        "Der nächste Titel, bitte sehr."
+      ],
+      "media_previous": [
+        "Noch einmal der vorige Titel."
+      ],
+      "media_pause": [
+        "Ich lasse pausieren."
+      ],
+      "media_resume": [
+        "Es geht weiter."
+      ],
+      "volume": [
+        "Sehr wohl, die Lautstärke stimmt."
+      ],
+      "timer_cancel": [
+        "Der Timer ist entlassen."
+      ],
+      "timer_pause": [
+        "Der Timer wartet."
+      ],
+      "timer_resume": [
+        "Der Timer läuft weiter."
+      ],
+      "list_add": [
+        "{item} ist notiert."
+      ],
+      "partly_failed": [
+        "Ich bedaure, nicht alles hat geklappt."
+      ],
+      "failed": [
+        "Ich bedaure, das hat nicht geklappt."
+      ],
+      "not_understood": [
+        "Wie belieben?",
+        "Das habe ich leider nicht verstanden."
+      ]
+    }
+  }
+}

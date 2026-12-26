@@ -1,0 +1,19 @@
+{
+  "domain": "assist_butler",
+  "name": "Assist Butler",
+  "codeowners": [
+    "@777Timo"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "assist_pipeline",
+    "conversation"
+  ],
+  "documentation": "https://github.com/777Timo/assist-butler",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/777Timo/assist-butler/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}
