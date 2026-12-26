@@ -4,7 +4,7 @@ Friendlier replies for Home Assistant's voice assistant, and silence when nobody
 
 *Deutsche Anleitung: siehe [unten](#deutsch).*
 
-> **Early version.** It has automated tests, but little experience in real homes yet.
+> **Early version.** It has automated tests, but little experience in real homes yet. You install and use it at your own risk, without any warranty (see [LICENSE](LICENSE)).
 
 ## What it does
 
@@ -38,7 +38,7 @@ The file is marked with a BEGIN and an END line and tells the AI its limits: onl
 - To be sure your copy is unchanged, compare its SHA-256 checksum (`shasum -a 256 AI_SETUP.md`, on Windows `certutil -hashfile AI_SETUP.md SHA256`):
 
 ```text
-d26d8f741a33360ea725092b023c8c6bd17127eef15e28914fb91f83148f09df
+787c503bdb4948c301428c80afbc917751004a514d320f959f3d624007747f04
 ```
 
 - An AI that can only chat is enough. Be careful with giving one access to your Home Assistant.
@@ -202,6 +202,8 @@ uv pip install -r requirements_test.txt
 
 Freundlichere Antworten vom Sprachassistenten, und Stille, wenn niemand etwas wollte.
 
+> **Frühe Version.** Installation und Nutzung auf eigene Gefahr, ohne Gewährleistung (siehe [LICENSE](LICENSE)).
+
 - **Antworten, die dir gefallen:** drei Stile (Sachlich, Locker, Butler) und eigene Texte, einfach in der Oberfläche.
 - **Antworten schreiben lassen:** Stil beschreiben, KI auswählen, Vorschlag prüfen, speichern. Oder die Vorlage in einen beliebigen KI-Chat kopieren und das Ergebnis importieren.
 - **Schweigen bei Fehlalarm:** Hat nur der Fernseher das Aktivierungswort gesagt, bleibt es still.
@@ -228,4 +230,4 @@ Der Butler wird dort als Gesprächsagent eingetragen und *Befehle bevorzugt loka
 
 ## License
 
-MIT
+MIT. Provided as is, without warranty; installation and use are at your own risk. / Installation und Nutzung auf eigene Gefahr.

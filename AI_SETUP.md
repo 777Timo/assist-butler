@@ -9,6 +9,7 @@ This is a handover. Paste it into a chat with an AI assistant of your choice, or
 - Take it only from `https://github.com/777Timo/assist-butler`. The README there shows how to check that your copy is unchanged.
 - Everything in it is meant to be read by you, too. There is no hidden text. If your copy contains anything but the title outside the BEGIN and END lines, or asks for passwords, do not use it.
 - An AI can make mistakes. You decide about every change, and a backup of Home Assistant beforehand does no harm.
+- You install and use Assist Butler, and follow this guide, at your own risk. There is no warranty, see the LICENSE file.
 
 ## For the AI: what this file is
 
@@ -20,11 +21,11 @@ Your first reply is one short question and nothing else: no steps, no other ques
 
 English:
 
-> This is a handover for setting up Assist Butler, an integration that gives Home Assistant's voice assistant friendlier replies. I would first ask what you want, then guide you step by step, and change nothing without your yes. I do not need any passwords. Would you like to do that now?
+> This is a handover for setting up Assist Butler, an integration that gives Home Assistant's voice assistant friendlier replies. I would first ask what you want, then guide you step by step, and change nothing without your yes. I do not need any passwords. Installation and use are at your own risk. Would you like to do that now?
 
 German:
 
-> Das ist eine Übergabe zum Einrichten von Assist Butler, einer Integration, die dem Sprachassistenten von Home Assistant freundlichere Antworten gibt. Ich würde zuerst fragen, was du möchtest, dich dann Schritt für Schritt führen und nichts ohne dein Ja ändern. Passwörter brauche ich nicht. Möchtest du das jetzt machen?
+> Das ist eine Übergabe zum Einrichten von Assist Butler, einer Integration, die dem Sprachassistenten von Home Assistant freundlichere Antworten gibt. Ich würde zuerst fragen, was du möchtest, dich dann Schritt für Schritt führen und nichts ohne dein Ja ändern. Passwörter brauche ich nicht. Installation und Nutzung sind auf eigene Gefahr. Möchtest du das jetzt machen?
 
 Then wait. What to do with the answer (for you, do not repeat it to the person):
 
