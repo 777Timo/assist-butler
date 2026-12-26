@@ -28,6 +28,21 @@ In these assistants the butler becomes the conversation agent, and *Prefer handl
 
 **Already using an AI agent in that assistant?** Pick it as the agent to pass sentences on to, and everything keeps working: Home Assistant first, then your agent. If the agent uses an internet service, the sentences passed on leave your home, just as before.
 
+## Let an AI help you set it up
+
+[AI_SETUP.md](AI_SETUP.md) is a guide you can give to any AI assistant, such as a chat. It asks what you want, suggests only that, and explains each step.
+
+The file is marked with a BEGIN and an END line and tells the AI its limits: only Assist Butler, every change only after your yes, no passwords, no locks or alarms. Such marks help, but they cannot stop a forged copy or an AI that ignores them, so:
+
+- Take the file only from this repository, and read it. It is plain text without anything hidden, which is checked automatically with every change.
+- To be sure your copy is unchanged, compare its SHA-256 checksum (`shasum -a 256 AI_SETUP.md`, on Windows `certutil -hashfile AI_SETUP.md SHA256`):
+
+```text
+9addd49b6c8eb1f64b365bec6f92a89ca194a31c86b4c19d7731d730bce1a9d8
+```
+
+- An AI that can only chat is enough. Be careful with giving one access to your Home Assistant.
+
 ## Settings
 
 | Setting | Meaning | Default |
@@ -198,6 +213,14 @@ Freundlichere Antworten vom Sprachassistenten, und Stille, wenn niemand etwas wo
 - **Fehlende Geräte vorschlagen** (auf Wunsch): „Schreibtischlampe an“ → „Schreibtischlampe ist noch nicht freigegeben. Möchtest du das Gerät freigeben?“ Ein „Ja“ gibt das Gerät für Assist frei und führt den Befehl aus. Einschalten unter **Lesbare Werte und Vorschläge**. Schlösser, Alarmanlagen, Garagentore und Tore bietet er nie an.
 - **Beim Nachdenken etwas sagen** (auf Wunsch): „Ich wühle mal in deinen Geräten.“ Nur, wenn eine KI einen Moment braucht; Befehle bleiben so schnell wie vorher. Die Stimme und das Gerät müssen eine Antwort schon abspielen können, während sie entsteht (bei Echos mit TECHO5: **Reply delivery** auf **Early**, **Reply buffer** unter einer Sekunde).
 - **Ab Werk lokal:** Ohne Agenten oder KI aus dem Internet verlässt nichts dein Zuhause.
+
+- **Lernen** (auf Wunsch): Was die KI im selben Raum zweimal gleich übersetzt hat, führt der Butler danach sofort aus. „Falsch“ lässt ihn den Satz vergessen.
+- **Eigene Sätze und Routinen:** „Wir gehen ins Bett“ löst Befehle oder Aktionen aus, mit eigener Antwort.
+- **Rückfrage zum Gerät:** Ist nur der Name angekommen, fragt er: „Was soll ich mit Stehlampe machen?“ Dafür braucht er eine KI.
+- **Fernseher und Musik leiser:** Solange ein Sprachsatellit im selben Bereich zuhört oder spricht. Mit Schalter und einer Lautstärke je Gerät.
+- **Ja-Nein-Fragen für Automationen:** Die Aktion `assist_butler.ask_yes_no` versteht auch „jup“ oder „lass mal“.
+
+**Mit einer KI einrichten:** Gib die Datei [AI_SETUP.md](AI_SETUP.md) einem KI-Assistenten deiner Wahl. Er fragt, was du möchtest, und führt dich in deiner Sprache durch die Einrichtung. Nimm die Datei nur aus diesem Repository. Sie enthält klare Grenzen für die KI: nur Assist Butler, jede Änderung erst nach deinem Ja, keine Passwörter, keine Schlösser oder Alarmanlagen. Gegen eine gefälschte Kopie hilft eine solche Kennzeichnung allein nicht. Vergleiche deshalb die Prüfsumme [oben](#let-an-ai-help-you-set-it-up).
 
 **Installation** (ab Home Assistant 2026.10): im Marketplace oder in HACS `https://github.com/777Timo/assist-butler` als eigenes Repository vom Typ *Integration* hinzufügen, herunterladen, Home Assistant neu starten. Danach **Einstellungen → Geräte & Dienste → Integration hinzufügen → Assist Butler**, Stil und Sprachassistenten auswählen.
 

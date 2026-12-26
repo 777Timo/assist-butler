@@ -1,0 +1,49 @@
+"""The guide people hand to an AI: nothing hidden, nothing outdated."""
+
+import hashlib
+import json
+from pathlib import Path
+import re
+
+ROOT = Path(__file__).parent.parent
+GUIDE = (ROOT / "AI_SETUP.md").read_text(encoding="utf-8")
+BEGIN = "=== ASSIST BUTLER SETUP GUIDE, BEGIN ==="
+END = "=== ASSIST BUTLER SETUP GUIDE, END ==="
+
+
+def test_checksum():
+    """The README has the current one: shasum -a 256 AI_SETUP.md."""
+    checksum = hashlib.sha256((ROOT / "AI_SETUP.md").read_bytes()).hexdigest()
+    assert checksum in (ROOT / "README.md").read_text(encoding="utf-8")
+
+
+def test_nothing_hidden():
+    """Plain characters only, no comments, no links to somewhere else."""
+    assert set(re.findall(r"[^\n\x20-\x7e]", GUIDE)) == set()
+    assert not re.search(r"<[!/a-zA-Z]|\]\(|data:|base64", GUIDE)
+    assert set(re.findall(r"https?://[^\s`)]+", GUIDE)) == {
+        "https://github.com/777Timo/assist-butler"
+    }
+
+
+def test_marks():
+    """Everything but the title is between the marks."""
+    assert GUIDE.count(BEGIN) == GUIDE.count(END) == 1
+    assert re.fullmatch(r"# [^\n]+\n\n", GUIDE.split(BEGIN)[0])
+    assert GUIDE.split(END)[1] == "\n"
+
+
+def test_labels_exist():
+    """What the AI tells people to click has to be there."""
+    path = ROOT / "custom_components/assist_butler/strings.json"
+    options = json.loads(path.read_text(encoding="utf-8"))["options"]["step"]
+    labels = set(options["init"]["menu_options"].values())
+    for step in options.values():
+        labels |= set(step.get("data", {}).values())
+    table = GUIDE.split("## Step 3")[1].split("### Good hints")[0]
+    rows = [row.split("|")[2:4] for row in table.splitlines() if row.startswith("| ")]
+    names = {
+        name for row in rows[1:] for name in re.findall(r"\*\*(.+?)\*\*", " ".join(row))
+    }
+    assert len(names) > 12
+    assert names <= labels
