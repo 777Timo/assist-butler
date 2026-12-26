@@ -18,8 +18,8 @@ def test_checksum():
 
 
 def test_nothing_hidden():
-    """Plain characters only, no comments, no links to somewhere else."""
-    assert set(re.findall(r"[^\n\x20-\x7e]", GUIDE)) == set()
+    """Plain characters and German umlauts only, no comments, no links to somewhere else."""
+    assert set(re.findall(r"[^\n\x20-\x7eäöüÄÖÜß]", GUIDE)) == set()
     assert not re.search(r"<[!/a-zA-Z]|\]\(|data:|base64", GUIDE)
     assert set(re.findall(r"https?://[^\s`)]+", GUIDE)) == {
         "https://github.com/777Timo/assist-butler"
@@ -47,3 +47,9 @@ def test_labels_exist():
     }
     assert len(names) > 12
     assert names <= labels
+
+
+def test_asks_first():
+    """Whether help is wanted comes before everything the AI could do."""
+    question = GUIDE.index("Would you like to do that now?")
+    assert question < GUIDE.index("### Limits") < GUIDE.index("## Step 1")

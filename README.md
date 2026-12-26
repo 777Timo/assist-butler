@@ -30,7 +30,7 @@ In these assistants the butler becomes the conversation agent, and *Prefer handl
 
 ## Let an AI help you set it up
 
-[AI_SETUP.md](AI_SETUP.md) is a guide you can give to any AI assistant, such as a chat. It asks what you want, suggests only that, and explains each step.
+[AI_SETUP.md](AI_SETUP.md) is a handover you can paste into a chat with any AI assistant. The AI first asks whether you want its help. After your yes it finds out what you need, suggests only that, and explains each step.
 
 The file is marked with a BEGIN and an END line and tells the AI its limits: only Assist Butler, every change only after your yes, no passwords, no locks or alarms. Such marks help, but they cannot stop a forged copy or an AI that ignores them, so:
 
@@ -38,7 +38,7 @@ The file is marked with a BEGIN and an END line and tells the AI its limits: onl
 - To be sure your copy is unchanged, compare its SHA-256 checksum (`shasum -a 256 AI_SETUP.md`, on Windows `certutil -hashfile AI_SETUP.md SHA256`):
 
 ```text
-9addd49b6c8eb1f64b365bec6f92a89ca194a31c86b4c19d7731d730bce1a9d8
+d26d8f741a33360ea725092b023c8c6bd17127eef15e28914fb91f83148f09df
 ```
 
 - An AI that can only chat is enough. Be careful with giving one access to your Home Assistant.
@@ -220,7 +220,7 @@ Freundlichere Antworten vom Sprachassistenten, und Stille, wenn niemand etwas wo
 - **Fernseher und Musik leiser:** Solange ein Sprachsatellit im selben Bereich zuhört oder spricht. Mit Schalter und einer Lautstärke je Gerät.
 - **Ja-Nein-Fragen für Automationen:** Die Aktion `assist_butler.ask_yes_no` versteht auch „jup“ oder „lass mal“.
 
-**Mit einer KI einrichten:** Gib die Datei [AI_SETUP.md](AI_SETUP.md) einem KI-Assistenten deiner Wahl. Er fragt, was du möchtest, und führt dich in deiner Sprache durch die Einrichtung. Nimm die Datei nur aus diesem Repository. Sie enthält klare Grenzen für die KI: nur Assist Butler, jede Änderung erst nach deinem Ja, keine Passwörter, keine Schlösser oder Alarmanlagen. Gegen eine gefälschte Kopie hilft eine solche Kennzeichnung allein nicht. Vergleiche deshalb die Prüfsumme [oben](#let-an-ai-help-you-set-it-up).
+**Mit einer KI einrichten:** Die Datei [AI_SETUP.md](AI_SETUP.md) ist eine Übergabe an einen KI-Chat deiner Wahl: hineinkopieren oder anhängen. Die KI fragt zuerst, ob du das möchtest, und führt dich erst nach deinem Ja in deiner Sprache durch die Einrichtung. Antwortet sie auf Englisch, schreib „Bitte auf Deutsch“ dazu. Nimm die Datei nur aus diesem Repository. Sie enthält klare Grenzen für die KI: nur Assist Butler, jede Änderung erst nach deinem Ja, keine Passwörter, keine Schlösser oder Alarmanlagen. Gegen eine gefälschte Kopie hilft eine solche Kennzeichnung allein nicht. Vergleiche deshalb die Prüfsumme [oben](#let-an-ai-help-you-set-it-up).
 
 **Installation** (ab Home Assistant 2026.10): im Marketplace oder in HACS `https://github.com/777Timo/assist-butler` als eigenes Repository vom Typ *Integration* hinzufügen, herunterladen, Home Assistant neu starten. Danach **Einstellungen → Geräte & Dienste → Integration hinzufügen → Assist Butler**, Stil und Sprachassistenten auswählen.
 
