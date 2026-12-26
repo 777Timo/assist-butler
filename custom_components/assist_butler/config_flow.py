@@ -47,6 +47,8 @@ from .const import (
     OCCASIONS,
     PLACEHOLDERS,
     STYLES,
+    SUGGEST_MODES,
+    SUGGEST_READING,
     UNRECOGNIZED_MODES,
     UNRECOGNIZED_SILENT,
 )
@@ -60,7 +62,7 @@ from .exchange import (
     usable,
 )
 from .interpreter import CommandError, clean_commands
-from .readable import readable, split
+from .readable import readable, split, suggest_mode
 from .responses import ResponseError, clean_responses, pick_language
 
 _LOGGER = logging.getLogger(__name__)
@@ -332,12 +334,20 @@ class ButlerOptionsFlow(OptionsFlowWithReload):
                     {
                         probatio.Optional(CONF_HOME_ENTITIES): entities,
                         probatio.Required(
-                            CONF_SUGGEST, default=True
-                        ): selector.BooleanSelector(),
+                            CONF_SUGGEST, default=SUGGEST_READING
+                        ): selector.SelectSelector(
+                            selector.SelectSelectorConfig(
+                                options=SUGGEST_MODES, translation_key=CONF_SUGGEST
+                            )
+                        ),
                         probatio.Optional(CONF_DECLINED): entities,
                     }
                 ),
-                {**entry.options, CONF_HOME_ENTITIES: readable(self.hass, entry)},
+                {
+                    **entry.options,
+                    CONF_HOME_ENTITIES: readable(self.hass, entry),
+                    CONF_SUGGEST: suggest_mode(entry.options),
+                },
             ),
         )
 

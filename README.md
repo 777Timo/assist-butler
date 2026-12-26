@@ -65,15 +65,21 @@ Pick an **AI for questions about the home** on the same page. It first picks the
 
 It gets the names and values of everything exposed to Assist and of the **readable values** (a page of their own, see below). To keep that in your home, pick a local AI. Small models can be wrong, so do not rely on them for anything important, such as whether a door is locked. Allow for a few seconds per answer.
 
-#### Readable values
+#### Readable values and suggestions
 
-If there is a sensor for your question that cannot be read yet, the butler offers it: "There's Garage humidity, but I'm not allowed to read it yet. Shall I from now on?" After a "yes" it answers right away. After a "no" it does not offer that sensor again.
+If there is a sensor for your question that cannot be read yet, the butler offers it: "There's Garage humidity, but I'm not allowed to read it yet. Do you want to allow it?" After a "yes" it answers right away. After a "no" it does not offer that sensor again.
 
 - The search is local. No AI gets to see the names of devices that are not available to it, except for the one you just allowed.
-- Only reading can be allowed this way, never switching. Anyone in the room can say "yes".
+- Anyone in the room can say "yes". Reading a value never allows switching it.
 - Doors, locks, motion, presence, cameras and people are never suggested.
 
-What you allow gets the label "Assist Butler". **Configure → Readable values** shows the whole list: add or remove values there, take back a "no", or turn the suggestions off. Taking the label off an entity works, too.
+What you allow gets the label "Assist Butler". **Configure → Readable values and suggestions** shows the whole list: add or remove values there, take back a "no", or turn the suggestions off. Taking the label off an entity works, too.
+
+The butler can do the same for devices: "Turn on the desk lamp" → "Desk lamp isn't exposed to me yet. Do you want to expose the device?" This is off by default. To use it, set **Offer what is not allowed yet** to **For reading and switching**.
+
+- A "yes" exposes the device to Assist and carries out the command. From then on your other Assist agents can use it, too, including an AI on the internet if you have one there. Undo it under **Settings → Voice assistants → Expose**.
+- A "no" puts it on the list **Do not suggest again**.
+- Only lights, switches, covers, climate, fans, humidifiers and media players are offered, and only if the command could mean just one device. Never locks, alarms, garage doors or gates, nor switches whose name or device suggests one. A switch can control anything, so put the ones nobody should allow, such as the fridge, on the list **Do not suggest again**.
 
 If there is no answer and you have an agent to pass sentences on to, the butler offers to ask it. The agent then gets your question, but none of the values.
 
@@ -126,7 +132,8 @@ Freundlichere Antworten vom Sprachassistenten, und Stille, wenn niemand etwas wo
 - **Mit deiner KI oder ohne:** Auf Wunsch bekommt ein Agent deiner Wahl, was Home Assistant nicht versteht. Gesprächsfetzen werden vorher lokal aussortiert.
 - **Freie Sätze verstehen** (auf Wunsch): Eine KI übersetzt „Hier ist es zu dunkel“ in einen Befehl, den Home Assistant kennt. Ausgeführt wird nur, was auf der Liste erlaubter Befehle steht. Ist etwas unklar, fragt der Butler nach.
 - **Fragen ans Haus** (auf Wunsch): Eine KI beantwortet offene Fragen wie „Wie weit komme ich noch mit dem Auto?“ aus deinen Werten. Sie liest nur. Mit einer lokalen KI bleiben die Werte im Haus. Kleine Modelle können sich irren, verlass dich bei Wichtigem wie Türen und Schlössern nicht darauf.
-- **Fehlende Werte vorschlagen:** Gibt es zu deiner Frage einen Sensor, der noch nicht lesbar ist, bietet der Butler ihn an. Ein „Ja“ gibt ihn zum Lesen frei, nie zum Schalten. Unter **Lesbare Werte** nimmst du das wieder zurück.
+- **Fehlende Werte vorschlagen:** Gibt es zu deiner Frage einen Sensor, der noch nicht lesbar ist, bietet der Butler ihn an. Ein „Ja“ gibt ihn zum Lesen frei. Unter **Lesbare Werte und Vorschläge** nimmst du das wieder zurück.
+- **Fehlende Geräte vorschlagen** (auf Wunsch): „Schreibtischlampe an“ → „Schreibtischlampe ist noch nicht freigegeben. Möchtest du das Gerät freigeben?“ Ein „Ja“ gibt das Gerät für Assist frei und führt den Befehl aus. Einschalten unter **Lesbare Werte und Vorschläge**. Schlösser, Alarmanlagen, Garagentore und Tore bietet er nie an.
 - **Ab Werk lokal:** Ohne Agenten oder KI aus dem Internet verlässt nichts dein Zuhause.
 
 **Installation** (ab Home Assistant 2026.10): im Marketplace oder in HACS `https://github.com/777Timo/assist-butler` als eigenes Repository vom Typ *Integration* hinzufügen, herunterladen, Home Assistant neu starten. Danach **Einstellungen → Geräte & Dienste → Integration hinzufügen → Assist Butler**, Stil und Sprachassistenten auswählen.

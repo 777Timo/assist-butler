@@ -1,17 +1,21 @@
-"""Which values may be read, and which ones are worth asking for.
+"""What may be read or switched, and what is worth asking for.
 
-Nothing here leaves the home: values that are not available yet are searched
-locally. Only reading can be allowed by voice, never switching.
+Nothing here leaves the home: whatever is not available yet is searched locally.
+Switching can only be allowed by voice if that was turned on in the options.
 """
 
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import re
 from typing import TYPE_CHECKING, Any
 
-from homeassistant.components.homeassistant.exposed_entities import async_should_expose
+from homeassistant.components import conversation
+from homeassistant.components.homeassistant.exposed_entities import (
+    async_expose_entity,
+    async_should_expose,
+)
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant, State
 from homeassistant.helpers import area_registry as ar
@@ -19,7 +23,15 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import label_registry as lr
 
-from .const import CONF_DECLINED, CONF_HOME_ENTITIES, DATA_LABEL, LABEL_NAME
+from .const import (
+    CONF_DECLINED,
+    CONF_HOME_ENTITIES,
+    CONF_SUGGEST,
+    DATA_LABEL,
+    LABEL_NAME,
+    SUGGEST_OFF,
+    SUGGEST_READING,
+)
 
 if TYPE_CHECKING:
     from . import ButlerConfigEntry
@@ -40,6 +52,36 @@ _SENSITIVE = {
     "tamper",
 }
 _SENSITIVE_COVERS = {"door", "garage", "gate"}
+# What may be offered for switching. Never locks, alarms, valves or scripts.
+_SWITCHABLE = {
+    "climate",
+    "cover",
+    "fan",
+    "humidifier",
+    "light",
+    "media_player",
+    "switch",
+}
+# A gate opener is often a mere switch, so its name has to tell. Rather one lamp
+# too many than a gate. In German "Motor" and "Ventilator" are not.
+_SECURES = re.compile(
+    r"""\btor|(?<!mo|la|ra|ca|ak)tor(e|en|s)?\b|t(ü|ue)r|schlo(ss|ß)|schlöss|alarm|siren|scharf
+    |door|gate|\block|(?<!c)lock\b|\bdeur|deur\b|poort|\bslot
+    |\bporte\b|portail|serrure|puerta|port[oó]n\b|cerradura|\bporta\b|cancello|serratura
+    """,
+    re.IGNORECASE | re.VERBOSE,
+)
+# Commands for a single device. Questions are none of them.
+_ACTIONS = {
+    "HassClimateSetFanMode",
+    "HassClimateSetTemperature",
+    "HassFanSetSpeed",
+    "HassLightSet",
+    "HassSetPosition",
+    "HassSetVolume",
+    "HassTurnOff",
+    "HassTurnOn",
+}
 # Quantities an AI may name. Those of binary sensors are too vague for that.
 MEASURES = [
     "aqi",
@@ -72,10 +114,18 @@ _WORD = re.compile(r"[^\W\d_]{4,}")
 
 @dataclass(slots=True, frozen=True)
 class Suggestion:
-    """A value that exists but may not be read yet."""
+    """Something that exists but may not be read or switched yet."""
 
     entity_id: str
     name: str
+
+
+def suggest_mode(options: Mapping[str, Any]) -> str:
+    """What may be suggested. Until 0.4.2 this was only on or off."""
+    mode = options.get(CONF_SUGGEST, SUGGEST_READING)
+    if isinstance(mode, bool):
+        return SUGGEST_READING if mode else SUGGEST_OFF
+    return mode
 
 
 def labelled(hass: HomeAssistant, entry: ButlerConfigEntry) -> list[str]:
@@ -247,16 +297,98 @@ def suggest(
     return [item[2] for item in found[:MAX_SUGGESTIONS]]
 
 
+def expose(hass: HomeAssistant, entity_id: str) -> None:
+    """Allow switching, the same way as under Voice assistants > Expose."""
+    async_expose_entity(hass, "conversation", entity_id, True)
+
+
+def _secures(
+    hass: HomeAssistant, state: State, entity: er.RegistryEntry | None
+) -> bool:
+    """Whether this seems to have to do with a gate, a lock or an alarm."""
+    names = [state.entity_id, state.name]
+    if entity:
+        names += [entity.original_name or "", *map(str, entity.aliases)]
+    if entity and entity.device_id:
+        if device := dr.async_get(hass).async_get(entity.device_id):
+            names += [device.name or "", device.name_by_user or ""]
+        for other in er.async_entries_for_device(er.async_get(hass), entity.device_id):
+            kind = other.device_class or other.original_device_class
+            if other.domain in ("lock", "alarm_control_panel") or (
+                other.domain == "cover" and kind in _SENSITIVE_COVERS
+            ):
+                return True
+    return any(_SECURES.search(re.sub(r"[\W\d_]+", " ", name)) for name in names)
+
+
+def may_offer(
+    hass: HomeAssistant, entry: ButlerConfigEntry, suggestion: Suggestion
+) -> bool:
+    """Whether switching this may be offered."""
+    state = hass.states.get(suggestion.entity_id)
+    entity = er.async_get(hass).async_get(suggestion.entity_id)
+    return (
+        state is not None
+        and state.domain in _SWITCHABLE
+        and state.state != STATE_UNAVAILABLE
+        and state.attributes.get("device_class") not in _SENSITIVE_COVERS
+        and not (entity and (entity.hidden_by or entity.entity_category))
+        and state.entity_id not in entry.options.get(CONF_DECLINED, [])
+        and not _secures(hass, state, entity)
+        and not async_should_expose(hass, "conversation", state.entity_id)
+    )
+
+
+async def async_named_device(
+    hass: HomeAssistant,
+    entry: ButlerConfigEntry,
+    user_input: conversation.ConversationInput,
+) -> Suggestion | None:
+    """The device a command names, if it only needs to be exposed.
+
+    Home Assistant itself also looks at the names of what is not exposed, but
+    only to explain what went wrong. That way it works in every language.
+    """
+    agent = conversation.get_agent_manager(hass).default_agent
+    recognize = getattr(agent, "async_recognize_intents", None)
+    if recognize is None:
+        return None
+    # With a space, as it remembers that the exposed names led nowhere and would
+    # skip this step
+    results = await recognize(replace(user_input, text=f"{user_input.text} "))
+    names = {
+        str(name.value).lower()
+        for result in results
+        if result.intent.name in _ACTIONS
+        and not result.unmatched_entities
+        and (name := result.entities.get("name"))
+        and not name.is_wildcard
+    }
+    if not names:
+        return None
+    registry = er.async_get(hass)
+    found = []
+    for state in hass.states.async_all(_SWITCHABLE):
+        entity = registry.async_get(state.entity_id)
+        aliases = [a for a in entity.aliases if isinstance(a, str)] if entity else []
+        if names.isdisjoint(name.lower() for name in (state.name, *aliases)):
+            continue
+        suggestion = Suggestion(state.entity_id, state.name)
+        if may_offer(hass, entry, suggestion):
+            found.append(suggestion)
+    return found[0] if len(found) == 1 else None
+
+
 def not_exposed(
     hass: HomeAssistant, command: str, domains: Mapping[str, list[str]]
-) -> str | None:
-    """Name of the only device a command could have meant, if not exposed."""
+) -> Suggestion | None:
+    """The only device a command could have meant, if it is not exposed."""
     text = command.lower()
     wanted = {d for d, words in domains.items() if any(word in text for word in words)}
     areas = areas_in(hass, command)
     registry = er.async_get(hass)
-    names = [
-        state.name
+    found = [
+        Suggestion(state.entity_id, state.name)
         for state in hass.states.async_all(wanted)
         if wanted
         and areas
@@ -266,7 +398,7 @@ def not_exposed(
         and state.attributes.get("device_class") not in _SENSITIVE_COVERS
         and not async_should_expose(hass, "conversation", state.entity_id)
     ]
-    return names[0] if len(names) == 1 else None
+    return found[0] if len(found) == 1 else None
 
 
 def chosen(

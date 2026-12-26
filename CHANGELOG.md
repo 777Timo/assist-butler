@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.3
+
+- Offers devices, too: "Turn on the desk lamp" → "Desk lamp isn't exposed to me yet. Do you want to expose the device?" A "yes" exposes the device to Assist and carries out the command. Off by default: choose **Readable values and suggestions → Offer what is not allowed yet → For reading and switching**. Locks, alarms, garage doors and gates are never offered
+- If an answer to one of its own questions is not understood, the butler says so instead of falling silent (if it is set up to reply to what it does not understand)
+- Clearer questions: "Do you want to allow it?" instead of "Shall I from now on?"
+
 ## 0.4.2
 
 - Suggests sensors that would answer a question but cannot be read yet: "There's Garage humidity, but I'm not allowed to read it yet. Shall I from now on?" The search is local, only reading can be allowed by voice, and doors, locks, motion and presence are never suggested

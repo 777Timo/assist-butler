@@ -37,12 +37,13 @@ from .const import (
     CONF_INTERPRETER,
     CONF_MAX_WORDS,
     CONF_STYLE,
-    CONF_SUGGEST,
     CONF_UNRECOGNIZED,
     DEFAULT_MAX_WORDS,
     DEFAULT_STYLE,
     DOMAIN,
     FILTER_NORMAL,
+    SUGGEST_OFF,
+    SUGGEST_SWITCHING,
     UNRECOGNIZED_REPLY,
     UNRECOGNIZED_SILENT,
 )
@@ -62,11 +63,15 @@ from .questions import QuestionError, async_answer
 from .readable import (
     Suggestion,
     allow,
+    async_named_device,
     chosen,
     decline,
+    expose,
+    may_offer,
     not_exposed,
     readable,
     suggest,
+    suggest_mode,
 )
 from .responses import pick_language
 
@@ -133,6 +138,8 @@ class ButlerEntity(ConversationEntity):
         self._offers: dict[str, str] = {}
         # Values we asked to be allowed to read, and the question they are for
         self._readings: dict[str, tuple[str, list[Suggestion]]] = {}
+        # Devices we asked to be allowed to switch, and the command they are for
+        self._switching: dict[str, tuple[str, Suggestion]] = {}
         self._attr_unique_id = entry.entry_id
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
@@ -161,6 +168,13 @@ class ButlerEntity(ConversationEntity):
         history = self._take_questions(chat_log.conversation_id)
         offer = self._offers.pop(chat_log.conversation_id, None)
         reading = self._readings.pop(chat_log.conversation_id, None)
+        switching = self._switching.pop(chat_log.conversation_id, None)
+        if (
+            history
+            and switching
+            and (answer := self._yes_or_no(user_input)) is not None
+        ):
+            return await self._async_switch(answer, *switching, user_input, chat_log)
         if (
             history
             and reading
@@ -192,11 +206,16 @@ class ButlerEntity(ConversationEntity):
                 if allowed:
                     result = await self._async_ask_home_assistant(user_input, chat_log)
             if result is not None:
-                handled_by = _HOME_ASSISTANT
+                offered = chat_log.conversation_id in self._switching
+                handled_by = _SUGGESTION if offered else _HOME_ASSISTANT
                 self._reword(result.response, user_input.language)
 
         meant_for_us = bool(sentence) and (expected or not self._is_chatter(user_input))
         ask_agent = meant_for_us
+        if result is None and meant_for_us and not expected:
+            result = await self._async_offer_switching(user_input, chat_log)
+            if result is not None:
+                handled_by = _SUGGESTION
         if result is None and meant_for_us and self._interpreter and not waiting:
             # Not within itself: an automation may hand us the new sentence
             with _asking(_INTERPRETER, "") as allowed:
@@ -216,7 +235,8 @@ class ButlerEntity(ConversationEntity):
 
         if result is None:
             result = ConversationResult(
-                self._unrecognized(user_input), chat_log.conversation_id
+                self._unrecognized(user_input, answering=bool(history)),
+                chat_log.conversation_id,
             )
 
         return self._finish(result, handled_by, chat_log)
@@ -302,7 +322,8 @@ class ButlerEntity(ConversationEntity):
 
         if meaning.kind == COMMAND:
             result = await self._async_carry_out(meaning.commands, user_input, chat_log)
-            return result, _INTERPRETER
+            offered = chat_log.conversation_id in self._switching
+            return result, _SUGGESTION if offered else _INTERPRETER
         if meaning.kind == QUESTION and len(history) < _MAX_QUESTIONS:
             self._questions[chat_log.conversation_id] = (
                 monotonic(),
@@ -328,7 +349,7 @@ class ButlerEntity(ConversationEntity):
             )
         if meaning.kind == IMPOSSIBLE:
             return self._say("not_possible", language, chat_log), _INTERPRETER
-        if meaning.kind == CHATTER:
+        if meaning.kind == CHATTER and not history:
             return self._quiet(language, chat_log), _NOBODY
         return None, _AGENT if meaning.kind == KNOWLEDGE else _NOBODY
 
@@ -394,7 +415,7 @@ class ButlerEntity(ConversationEntity):
         unless_known: bool,
     ) -> ConversationResult | None:
         """Offer to read a value that is not available yet. None if there is none."""
-        if not self._entry.options.get(CONF_SUGGEST, True):
+        if suggest_mode(self._entry.options) == SUGGEST_OFF:
             return None
         found = suggest(
             self.hass, self._entry, question, measure, unless_known=unless_known
@@ -437,6 +458,53 @@ class ButlerEntity(ConversationEntity):
             question, None, user_input, chat_log
         )
         return self._finish(result, handled_by, chat_log)
+
+    async def _async_offer_switching(
+        self,
+        user_input: ConversationInput,
+        chat_log: ChatLog,
+        device: Suggestion | None = None,
+    ) -> ConversationResult | None:
+        """Offer to switch a device that is not exposed. None if there is none."""
+        if suggest_mode(self._entry.options) != SUGGEST_SWITCHING:
+            return None
+        device = await async_named_device(self.hass, self._entry, user_input) or device
+        if device is None or not may_offer(self.hass, self._entry, device):
+            return None
+        language = user_input.language
+        text = self._words(Occasion("offer_switching", {"name": device.name}), language)
+        conversation_id = chat_log.conversation_id
+        self._questions[conversation_id] = (
+            monotonic(),
+            [(user_input.text.strip(), text or "")],
+        )
+        self._switching[conversation_id] = (user_input.text, device)
+        response = intent.IntentResponse(language=language)
+        response.async_set_speech(text or "")
+        return ConversationResult(response, conversation_id, continue_conversation=True)
+
+    async def _async_switch(
+        self,
+        allowed: bool,
+        command: str,
+        device: Suggestion,
+        user_input: ConversationInput,
+        chat_log: ChatLog,
+    ) -> ConversationResult:
+        """Expose the device and carry out the command, or do not ask again."""
+        language = user_input.language
+        if not allowed:
+            decline(self.hass, self._entry, [device.entity_id])
+            return self._finish(self._quiet(language, chat_log), _NOBODY, chat_log)
+        expose(self.hass, device.entity_id)
+        result = await self._async_ask_home_assistant(
+            replace(user_input, text=command), chat_log
+        )
+        if result is None:
+            result = self._say("failed", language, chat_log)
+        else:
+            self._reword(result.response, language)
+        return self._finish(result, _HOME_ASSISTANT, chat_log)
 
     def _address(self, pack_language: str) -> str:
         """How the chosen style speaks to people, as a rule for an AI."""
@@ -509,6 +577,15 @@ class ButlerEntity(ConversationEntity):
             else:
                 responses.append(result.response)
 
+        if unavailable and len(commands) == 1:
+            offer = await self._async_offer_switching(
+                replace(user_input, text=commands[0]),
+                chat_log,
+                self._not_exposed(commands),
+            )
+            if offer is not None:
+                return offer
+
         # The same occasion several times is mentioned once
         spoken: dict[str, tuple[Occasion, str]] = {}
         texts: list[str] = []
@@ -540,15 +617,15 @@ class ButlerEntity(ConversationEntity):
             else:
                 key = "failed" if problems else "not_available"
             values = {}
-            if key == "not_available" and (name := self._not_exposed(commands)):
-                key, values = "not_exposed", {"name": name}
+            if key == "not_available" and (device := self._not_exposed(commands)):
+                key, values = "not_exposed", {"name": device.name}
             texts.append(self._words(Occasion(key, values), language) or "")
         summary.async_set_speech(" ".join(dict.fromkeys(t for t in texts if t)))
         summary.async_set_speech_slots({_COMMANDS: " | ".join(commands)})
         return ConversationResult(summary, chat_log.conversation_id)
 
-    def _not_exposed(self, commands: tuple[str, ...]) -> str | None:
-        """Name of the device a single command was about, if it is not exposed."""
+    def _not_exposed(self, commands: tuple[str, ...]) -> Suggestion | None:
+        """The device a single command was about, if it is not exposed."""
         packs = self._entry.runtime_data.packs
         pack = packs[pick_language(packs, self.hass.config.language)]
         if len(commands) != 1:
@@ -580,6 +657,9 @@ class ButlerEntity(ConversationEntity):
                 else None
             )
 
+        # Before it guesses: "desk lamp" is not just any lamp
+        if offer := await self._async_offer_switching(user_input, chat_log):
+            return offer
         result = await self._async_converse(user_input, chat_log, HOME_ASSISTANT_AGENT)
         if result.response.error_code is intent.IntentResponseErrorCode.NO_INTENT_MATCH:
             return None
@@ -649,15 +729,24 @@ class ButlerEntity(ConversationEntity):
             max_words=options.get(CONF_MAX_WORDS, DEFAULT_MAX_WORDS),
         )
 
-    def _unrecognized(self, user_input: ConversationInput) -> intent.IntentResponse:
-        """Answer something nobody understood, usually by saying nothing."""
+    def _unrecognized(
+        self, user_input: ConversationInput, *, answering: bool
+    ) -> intent.IntentResponse:
+        """Answer something nobody understood, usually by saying nothing.
+
+        Whoever is answering our question was talking to us, unless it is "no".
+        """
         response = intent.IntentResponse(language=user_input.language)
         text = ""
         if (
             self._entry.options.get(CONF_UNRECOGNIZED, UNRECOGNIZED_SILENT)
             == UNRECOGNIZED_REPLY
             and normalize(user_input.text)
-            and not self._is_chatter(user_input)
+            and (
+                self._yes_or_no(user_input) is not False
+                if answering
+                else not self._is_chatter(user_input)
+            )
         ):
             responder = self._entry.runtime_data.responder
             text = responder.choose("not_understood", user_input.language) or ""

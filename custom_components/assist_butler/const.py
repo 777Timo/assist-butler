@@ -26,6 +26,11 @@ DATA_ORIGINALS: Final = "originals"
 DATA_LABEL: Final = "label"
 LABEL_NAME: Final = "Assist Butler"
 
+SUGGEST_OFF: Final = "off"
+SUGGEST_READING: Final = "reading"
+SUGGEST_SWITCHING: Final = "switching"
+SUGGEST_MODES: Final = [SUGGEST_OFF, SUGGEST_READING, SUGGEST_SWITCHING]
+
 STYLES: Final = ["neutral", "casual", "butler"]
 DEFAULT_STYLE: Final = "casual"
 
@@ -89,6 +94,7 @@ OCCASIONS: Final[dict[str, dict[str, tuple[str, ...]]]] = {
         "offer_agent": (),
         "offer_reading": ("name",),
         "offer_reading_choice": ("name", "other"),
+        "offer_switching": ("name",),
         "not_understood": (),
     },
 }

@@ -228,10 +228,13 @@
         "Dazu finde ich im Haus nichts. Soll ich die KI fragen?"
       ],
       "offer_reading": [
-        "Dafür gibt es {name}, freigegeben ist das nicht. Künftig lesen?"
+        "Dafür gibt es {name}, freigegeben ist das nicht. Zum Lesen freigeben?"
       ],
       "offer_reading_choice": [
         "Dafür gibt es {name} und {other}, freigegeben ist beides nicht. Welches künftig lesen?"
+      ],
+      "offer_switching": [
+        "{name} ist nicht freigegeben. Gerät freigeben?"
       ],
       "not_understood": [
         "Das habe ich nicht verstanden."
@@ -357,10 +360,13 @@
         "Da muss ich passen. Soll ich die KI fragen?"
       ],
       "offer_reading": [
-        "Dafür gibt es {name}, das darf ich aber noch nicht lesen. Soll ich künftig?"
+        "Dafür gibt es {name}, das darf ich aber noch nicht lesen. Möchtest du es freigeben?"
       ],
       "offer_reading_choice": [
         "Dafür gibt es {name} und {other}. Beides darf ich noch nicht lesen. Welches soll ich nehmen?"
+      ],
+      "offer_switching": [
+        "{name} ist noch nicht freigegeben. Möchtest du das Gerät freigeben?"
       ],
       "not_understood": [
         "Wie bitte?",
@@ -467,10 +473,13 @@
         "Dazu liegt mir im Haus nichts vor. Darf ich die KI befragen?"
       ],
       "offer_reading": [
-        "Dafür gäbe es {name}, das zu lesen mir noch nicht gestattet ist. Darf ich künftig?"
+        "Dafür gäbe es {name}, das zu lesen mir noch nicht gestattet ist. Möchten Sie es freigeben?"
       ],
       "offer_reading_choice": [
         "Dafür gäbe es {name} und {other}, beides ist mir noch nicht gestattet. Welches darf ich künftig lesen?"
+      ],
+      "offer_switching": [
+        "{name} ist mir noch nicht anvertraut. Möchten Sie das Gerät freigeben?"
       ],
       "not_understood": [
         "Wie belieben?",
@@ -526,6 +535,7 @@
     "offer_agent": "im Haus war keine Antwort zu finden; hier wird angeboten, die Frage an eine KI weiterzugeben. Muss eine Ja-Nein-Frage sein",
     "offer_reading": "ein passender Sensor ist da, darf aber noch nicht gelesen werden; hier wird gefragt, ob er künftig gelesen werden darf. Muss eine Ja-Nein-Frage sein",
     "offer_reading_choice": "zwei passende Sensoren sind da, dürfen aber noch nicht gelesen werden; hier wird gefragt, welcher der beiden künftig gelesen werden darf",
+    "offer_switching": "ein genanntes Gerät ist da, darf aber noch nicht geschaltet werden; hier wird gefragt, ob es künftig geschaltet werden darf. Muss eine Ja-Nein-Frage sein",
     "not_understood": "der Satz wurde nicht verstanden, hier ist eine Rückfrage wie „Wie bitte?“ erlaubt"
   },
   "interpreter": {

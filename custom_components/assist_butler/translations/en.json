@@ -26,7 +26,7 @@
         "menu_options": {
           "general": "Style and behavior",
           "interpreter": "Understand loosely worded sentences",
-          "readable": "Readable values",
+          "readable": "Readable values and suggestions",
           "responses": "Your own responses",
           "write": "Have responses written",
           "import": "Import responses",
@@ -72,16 +72,16 @@
         }
       },
       "readable": {
-        "title": "Readable values",
-        "description": "The AI may read these values to answer questions about the home, in addition to everything exposed to Assist. Nothing can be switched this way.\n\nWhat you allow by voice gets the label \"Assist Butler\" and shows up here, too. To undo it, remove it from the list or take the label off.",
+        "title": "Readable values and suggestions",
+        "description": "The AI may read these values to answer questions about the home, in addition to everything exposed to Assist. Nothing can be switched this way.\n\nValues you allow by voice get the label \"Assist Butler\" and show up here, too. To undo it, remove them from the list or take the label off. Devices you allow for switching are exposed to Assist; undo that under **Settings > Voice assistants > Expose**.",
         "data": {
           "home_entities": "Readable values",
-          "suggest": "Suggest missing values",
+          "suggest": "Offer what is not allowed yet",
           "declined": "Do not suggest again"
         },
         "data_description": {
           "home_entities": "For example values of your car or the price of electricity.",
-          "suggest": "If there is a sensor for a question that cannot be read yet, the butler offers it. A \"yes\" allows it, and anyone in the room can say that. The search is local. Doors, locks, motion and presence are never suggested.",
+          "suggest": "If a question or command is about something the butler has no access to, it offers it. A \"yes\" allows it, and anyone in the room can say that. The search is local. A device allowed for switching is also available to your other Assist agents. Locks, alarms, garage doors and gates are never offered, nor is reading doors, motion and presence.",
           "declined": "What you declined ends up here."
         }
       },
@@ -171,13 +171,15 @@
           "offer_agent": "Offer to ask the AI",
           "offer_reading": "Value cannot be read yet",
           "offer_reading_choice": "Two values cannot be read yet",
+          "offer_switching": "Offer to switch a device",
           "not_understood": "Not understood"
         },
         "data_description": {
           "list_add": "Placeholders, in curly braces: item",
           "not_exposed": "Placeholders, in curly braces: name",
           "offer_reading": "Placeholders, in curly braces: name",
-          "offer_reading_choice": "Placeholders, in curly braces: name, other"
+          "offer_reading_choice": "Placeholders, in curly braces: name, other",
+          "offer_switching": "Placeholders, in curly braces: name"
         }
       },
       "export": {
@@ -299,6 +301,13 @@
       "options": {
         "add": "Keep and add to them",
         "replace": "Replace them with these"
+      }
+    },
+    "suggest": {
+      "options": {
+        "off": "Never",
+        "reading": "Only for reading",
+        "switching": "For reading and switching"
       }
     }
   }

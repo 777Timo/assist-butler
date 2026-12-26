@@ -207,10 +207,13 @@
         "I find nothing about that in the home. Shall I ask the AI?"
       ],
       "offer_reading": [
-        "There is {name}, but it is not available to me. Read it from now on?"
+        "There is {name}, but it is not available to me. Allow reading it?"
       ],
       "offer_reading_choice": [
         "There are {name} and {other}, but neither is available to me. Which one to read from now on?"
+      ],
+      "offer_switching": [
+        "{name} is not exposed. Expose the device?"
       ],
       "not_understood": [
         "I did not understand that."
@@ -333,10 +336,13 @@
         "I'll have to pass. Shall I ask the AI?"
       ],
       "offer_reading": [
-        "There's {name}, but I'm not allowed to read it yet. Shall I from now on?"
+        "There's {name}, but I'm not allowed to read it yet. Do you want to allow it?"
       ],
       "offer_reading_choice": [
         "There's {name} and {other}. I'm not allowed to read either yet. Which one shall I use?"
+      ],
+      "offer_switching": [
+        "{name} isn't exposed to me yet. Do you want to expose the device?"
       ],
       "not_understood": [
         "Sorry?",
@@ -443,10 +449,13 @@
         "I find nothing about that in the house. May I consult the AI?"
       ],
       "offer_reading": [
-        "There would be {name}, which I am not yet permitted to read. May I from now on?"
+        "There would be {name}, which I am not yet permitted to read. Would you like to allow it?"
       ],
       "offer_reading_choice": [
         "There would be {name} and {other}, neither of which I am yet permitted to read. Which one may I use?"
+      ],
+      "offer_switching": [
+        "{name} has not been entrusted to me yet. Would you like to expose the device?"
       ],
       "not_understood": [
         "I beg your pardon?",
@@ -502,6 +511,7 @@
     "offer_agent": "no answer was found in the home; this offers to pass the question on to an AI. Has to be a yes-or-no question",
     "offer_reading": "a fitting sensor exists but may not be read yet; this asks whether it may be read from now on. Has to be a yes-or-no question",
     "offer_reading_choice": "two fitting sensors exist but may not be read yet; this asks which of the two may be read from now on",
+    "offer_switching": "a device that was named exists but may not be switched yet; this asks whether it may be switched from now on. Has to be a yes-or-no question",
     "not_understood": "the sentence was not understood; here a question such as \"Sorry?\" is allowed"
   },
   "interpreter": {

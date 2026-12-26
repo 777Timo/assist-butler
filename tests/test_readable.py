@@ -249,10 +249,11 @@ async def test_edit_list(home, setup_butler, garage, ai):  # noqa: F811
     assert shown["home_entities"] == ["sensor.car_range", *sorted(garage)]
     await flow.async_configure(
         result["flow_id"],
-        {"home_entities": [garage[0]], "suggest": True, "declined": garage},
+        {"home_entities": [garage[0]], "suggest": "switching", "declined": garage},
     )
     await home.async_block_till_done()
     assert readable(home, entry) == [garage[0]]
     assert entry.options["home_entities"] == []
+    assert entry.options["suggest"] == "switching"
     assert entry.options["declined"] == [garage[1]]
     assert er.async_get(home).async_get(garage[1]).labels == set()
