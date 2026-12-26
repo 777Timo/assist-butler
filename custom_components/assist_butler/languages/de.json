@@ -83,6 +83,12 @@
       "light_off": [
         "Licht ist aus."
       ],
+      "light_all_on": [
+        "Alle Lichter sind an."
+      ],
+      "light_all_off": [
+        "Alle Lichter sind aus."
+      ],
       "light_brightness": [
         "Helligkeit ist eingestellt."
       ],
@@ -158,6 +164,13 @@
         "Und dunkel.",
         "Aus die Maus.",
         "Hab ich."
+      ],
+      "light_all_on": [
+        "Festbeleuchtung läuft."
+      ],
+      "light_all_off": [
+        "Alles dunkel.",
+        "Überall Licht aus."
       ],
       "light_brightness": [
         "Passt.",
@@ -252,6 +265,12 @@
       "light_off": [
         "Sehr wohl, das Licht ist aus.",
         "Die Dunkelheit ist angerichtet."
+      ],
+      "light_all_on": [
+        "Sehr wohl, alle Lichter brennen."
+      ],
+      "light_all_off": [
+        "Sehr wohl, alle Lichter sind aus."
       ],
       "light_brightness": [
         "Sehr wohl, die Helligkeit stimmt."

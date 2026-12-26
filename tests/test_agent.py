@@ -38,6 +38,14 @@ async def test_german(home, setup_butler, light_on):
     assert len(light_on) == 1
 
 
+async def test_all_lights(home, setup_butler):
+    """Switching everything off gets its own text."""
+    async_mock_service(home, "light", "turn_off")
+    await setup_butler(style="neutral")
+    assert await say(home, "turn off all the lights") == "All lights are off."
+    assert await say(home, "turn off the lights in the kitchen") == "The light is off."
+
+
 async def test_cover_is_not_a_light(home, setup_butler):
     """Covers use the same intent as lights but get their own text."""
     calls = async_mock_service(home, "cover", "open_cover")
@@ -85,6 +93,12 @@ async def test_not_understood(home, setup_butler, options, text, spoken):
     """Silence by default; chatter is never answered."""
     await setup_butler(**options)
     assert bool(await say(home, text)) is spoken
+
+
+async def test_helpful_error_is_kept(home, setup_butler):
+    """Without an agent, Home Assistant explains what it could not find."""
+    await setup_butler()
+    assert "garden" in await say(home, "turn on the lights in the garden")
 
 
 async def test_sentence_trigger_keeps_text(home, setup_butler):

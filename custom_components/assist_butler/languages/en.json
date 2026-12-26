@@ -75,6 +75,12 @@
       "light_off": [
         "The light is off."
       ],
+      "light_all_on": [
+        "All lights are on."
+      ],
+      "light_all_off": [
+        "All lights are off."
+      ],
       "light_brightness": [
         "Brightness is set."
       ],
@@ -150,6 +156,13 @@
         "And dark.",
         "Lights out.",
         "Got it."
+      ],
+      "light_all_on": [
+        "Lit up like a Christmas tree."
+      ],
+      "light_all_off": [
+        "All dark.",
+        "Lights out everywhere."
       ],
       "light_brightness": [
         "There we go.",
@@ -242,6 +255,12 @@
       "light_off": [
         "Very good, the light is off.",
         "Darkness is served."
+      ],
+      "light_all_on": [
+        "Very good, every light is on."
+      ],
+      "light_all_off": [
+        "Very good, every light is off."
       ],
       "light_brightness": [
         "Very good, the brightness is set."

@@ -6,9 +6,11 @@
         "description": "Freundlichere Antworten von Assist, und Stille, wenn niemand etwas wollte. Alles lässt sich später ändern.",
         "data": {
           "style": "Antwortstil",
+          "fallback_agent": "Nicht Verstandenes weitergeben an",
           "assistants": "Sprachassistenten"
         },
         "data_description": {
+          "fallback_agent": "Optional. Dieser Agent bekommt nur Sätze, die Home Assistant nicht selbst versteht und die kein Gesprächsfetzen sind. Nutzt er einen Internetdienst, verlassen diese Sätze dein Zuhause. Was der Agent darf, legst du bei ihm fest.",
           "assistants": "Der Butler wird dort als Gesprächsagent eingetragen und „Befehle bevorzugt lokal verarbeiten“ ausgeschaltet. Die bisherigen Einstellungen kommen zurück, wenn du den Haken entfernst oder die Integration löschst."
         }
       }
@@ -31,6 +33,7 @@
         "title": "Stil und Verhalten",
         "data": {
           "style": "Antwortstil",
+          "fallback_agent": "Nicht Verstandenes weitergeben an",
           "unrecognized": "Wenn etwas nicht verstanden wurde",
           "filter": "Filter für Gesprächsfetzen",
           "extra_fillers": "Zusätzliche Füllwörter",
@@ -38,6 +41,7 @@
           "assistants": "Sprachassistenten"
         },
         "data_description": {
+          "fallback_agent": "Optional. Dieser Agent bekommt nur Sätze, die Home Assistant nicht selbst versteht und die kein Gesprächsfetzen sind. Nutzt er einen Internetdienst, verlassen diese Sätze dein Zuhause. Was der Agent darf, legst du bei ihm fest.",
           "unrecognized": "Auch bei „Kurz antworten“ bleiben erkannte Gesprächsfetzen still.",
           "filter": "Der Filter arbeitet nur lokal mit dem erkannten Text.",
           "extra_fillers": "Sätze, die nur aus Füllwörtern bestehen, gelten als Gesprächsfetzen.",
@@ -68,6 +72,8 @@
         "data": {
           "light_on": "Licht an",
           "light_off": "Licht aus",
+          "light_all_on": "Alle Lichter an",
+          "light_all_off": "Alle Lichter aus",
           "light_brightness": "Helligkeit geändert",
           "light_color": "Lichtfarbe geändert"
         },

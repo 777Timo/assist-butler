@@ -92,6 +92,9 @@ def find_occasion(response: intent.IntentResponse) -> Occasion | None:
         key: str | None = None
         if len(domains) == 1 and (single := next(iter(domains))) in _ON_OFF:
             key = _ON_OFF[single][index]
+            # "All lights" comes without saying which ones
+            if single == "light" and not {"area", "floor", "name"} & slots.keys():
+                key = ("light_all_on", "light_all_off")[index]
         elif domains and domains <= _PLAIN_DEVICES:
             key = ("device_on", "device_off")[index]
         return Occasion(key, values) if key else None

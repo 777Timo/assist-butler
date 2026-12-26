@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any, override
 
+from homeassistant.components.conversation import HOME_ASSISTANT_AGENT
 from homeassistant.config_entries import (
     ConfigEntry,
     ConfigFlow,
@@ -11,6 +12,7 @@ from homeassistant.config_entries import (
     OptionsFlowWithReload,
 )
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import selector
 import probatio
 
@@ -18,6 +20,7 @@ from .assistants import list_assistants
 from .const import (
     CONF_ASSISTANTS,
     CONF_EXTRA_FILLERS,
+    CONF_FALLBACK_AGENT,
     CONF_FILTER,
     CONF_MAX_WORDS,
     CONF_RESPONSES,
@@ -59,11 +62,26 @@ def _assistants(hass: HomeAssistant) -> selector.SelectSelector:
     )
 
 
+def _agents(hass: HomeAssistant) -> selector.EntitySelector:
+    """Any agent except ourselves and Home Assistant, which is asked anyway."""
+    own = [
+        entity.entity_id
+        for entity in er.async_get(hass).entities.values()
+        if entity.platform == DOMAIN
+    ]
+    return selector.EntitySelector(
+        selector.EntitySelectorConfig(
+            domain="conversation",
+            exclude_entities=[*own, HOME_ASSISTANT_AGENT],
+        )
+    )
+
+
 _TEXTS = selector.TextSelector(selector.TextSelectorConfig(multiple=True))
 
 
 class ButlerConfigFlow(ConfigFlow, domain=DOMAIN):
-    """Two questions, both with a sensible answer already filled in."""
+    """Three questions, none of which needs an answer to get going."""
 
     VERSION = 1
 
@@ -83,6 +101,7 @@ class ButlerConfigFlow(ConfigFlow, domain=DOMAIN):
                     probatio.Required(CONF_STYLE, default=DEFAULT_STYLE): _choice(
                         STYLES, CONF_STYLE
                     ),
+                    probatio.Optional(CONF_FALLBACK_AGENT): _agents(self.hass),
                     probatio.Optional(CONF_ASSISTANTS, default=[]): _assistants(
                         self.hass
                     ),
@@ -119,12 +138,14 @@ class ButlerOptionsFlow(OptionsFlowWithReload):
         """Style, silence and assistants."""
         if user_input is not None:
             user_input[CONF_MAX_WORDS] = int(user_input[CONF_MAX_WORDS])
-            return self._save(user_input)
+            # A cleared field is missing from the input
+            return self._save({CONF_FALLBACK_AGENT: None, **user_input})
         schema = probatio.Schema(
             {
                 probatio.Required(CONF_STYLE, default=DEFAULT_STYLE): _choice(
                     STYLES, CONF_STYLE
                 ),
+                probatio.Optional(CONF_FALLBACK_AGENT): _agents(self.hass),
                 probatio.Required(
                     CONF_UNRECOGNIZED, default=UNRECOGNIZED_SILENT
                 ): _choice(UNRECOGNIZED_MODES, CONF_UNRECOGNIZED),

@@ -6,9 +6,11 @@
         "description": "Friendlier replies from Assist, and silence when nobody asked for anything. Everything can be changed later.",
         "data": {
           "style": "Response style",
+          "fallback_agent": "Pass on what was not understood to",
           "assistants": "Voice assistants"
         },
         "data_description": {
+          "fallback_agent": "Optional. This agent only gets sentences that Home Assistant does not understand itself and that are no scraps of conversation. If it uses an internet service, those sentences leave your home. What the agent may do is set up there.",
           "assistants": "The butler becomes the conversation agent there, and \"Prefer handling commands locally\" is turned off. The previous settings return when you clear the checkbox or delete the integration."
         }
       }
@@ -31,6 +33,7 @@
         "title": "Style and behavior",
         "data": {
           "style": "Response style",
+          "fallback_agent": "Pass on what was not understood to",
           "unrecognized": "When something was not understood",
           "filter": "Filter for scraps of conversation",
           "extra_fillers": "Additional filler words",
@@ -38,6 +41,7 @@
           "assistants": "Voice assistants"
         },
         "data_description": {
+          "fallback_agent": "Optional. This agent only gets sentences that Home Assistant does not understand itself and that are no scraps of conversation. If it uses an internet service, those sentences leave your home. What the agent may do is set up there.",
           "unrecognized": "Scraps of conversation stay unanswered even with \"Reply briefly\".",
           "filter": "The filter works locally, on the recognized text only.",
           "extra_fillers": "Sentences made up of filler words only count as scraps of conversation.",
@@ -68,6 +72,8 @@
         "data": {
           "light_on": "Light on",
           "light_off": "Light off",
+          "light_all_on": "All lights on",
+          "light_all_off": "All lights off",
           "light_brightness": "Brightness changed",
           "light_color": "Light color changed"
         },

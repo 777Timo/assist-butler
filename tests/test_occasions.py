@@ -29,8 +29,10 @@ def make(intent_type, good=(), bad=(), **slots):
 @pytest.mark.parametrize(
     ("response", "expected"),
     [
-        (make("HassTurnOn", ["light.a", "light.b"]), "light_on"),
+        (make("HassTurnOn", ["light.a", "light.b"], area="x"), "light_on"),
         (make("HassTurnOff", ["cover.a"]), "cover_close"),
+        (make("HassTurnOff", ["light.a"]), "light_all_off"),
+        (make("HassTurnOff", ["light.a"], floor="x"), "light_off"),
         (make("HassTurnOn", ["light.a", "switch.b"]), "device_on"),
         (make("HassTurnOn", ["light.a", "cover.b"]), None),
         (make("HassTurnOn", ["lock.a"]), None),

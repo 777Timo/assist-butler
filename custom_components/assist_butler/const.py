@@ -6,6 +6,7 @@ DOMAIN: Final = "assist_butler"
 
 CONF_STYLE: Final = "style"
 CONF_ASSISTANTS: Final = "assistants"
+CONF_FALLBACK_AGENT: Final = "fallback_agent"
 CONF_UNRECOGNIZED: Final = "unrecognized"
 CONF_FILTER: Final = "filter"
 CONF_EXTRA_FILLERS: Final = "extra_fillers"
@@ -38,6 +39,8 @@ OCCASIONS: Final[dict[str, dict[str, tuple[str, ...]]]] = {
     "lights": {
         "light_on": ("area", "name"),
         "light_off": ("area", "name"),
+        "light_all_on": (),
+        "light_all_off": (),
         "light_brightness": ("area", "name", "brightness"),
         "light_color": ("area", "name"),
     },
