@@ -63,7 +63,17 @@ The AI gets the sentence, the area of the speaker, the names of your areas, the 
 
 Pick an **AI for questions about the home** on the same page. It first picks the values it needs from a list of names and then answers from those values only. It cannot switch anything. An answer with a number that is not among the values is thrown away.
 
-It gets the names and values of everything exposed to Assist and of the **additional values to read**. To keep that in your home, pick a local AI. Small models can be wrong, so do not rely on them for anything important, such as whether a door is locked. Allow for a few seconds per answer.
+It gets the names and values of everything exposed to Assist and of the **readable values** (a page of their own, see below). To keep that in your home, pick a local AI. Small models can be wrong, so do not rely on them for anything important, such as whether a door is locked. Allow for a few seconds per answer.
+
+#### Readable values
+
+If there is a sensor for your question that cannot be read yet, the butler offers it: "There's Garage humidity, but I'm not allowed to read it yet. Shall I from now on?" After a "yes" it answers right away. After a "no" it does not offer that sensor again.
+
+- The search is local. No AI gets to see the names of devices that are not available to it, except for the one you just allowed.
+- Only reading can be allowed this way, never switching. Anyone in the room can say "yes".
+- Doors, locks, motion, presence, cameras and people are never suggested.
+
+What you allow gets the label "Assist Butler". **Configure → Readable values** shows the whole list: add or remove values there, take back a "no", or turn the suggestions off. Taking the label off an entity works, too.
 
 If there is no answer and you have an agent to pass sentences on to, the butler offers to ask it. The agent then gets your question, but none of the values.
 
@@ -116,6 +126,7 @@ Freundlichere Antworten vom Sprachassistenten, und Stille, wenn niemand etwas wo
 - **Mit deiner KI oder ohne:** Auf Wunsch bekommt ein Agent deiner Wahl, was Home Assistant nicht versteht. Gesprächsfetzen werden vorher lokal aussortiert.
 - **Freie Sätze verstehen** (auf Wunsch): Eine KI übersetzt „Hier ist es zu dunkel“ in einen Befehl, den Home Assistant kennt. Ausgeführt wird nur, was auf der Liste erlaubter Befehle steht. Ist etwas unklar, fragt der Butler nach.
 - **Fragen ans Haus** (auf Wunsch): Eine KI beantwortet offene Fragen wie „Wie weit komme ich noch mit dem Auto?“ aus deinen Werten. Sie liest nur. Mit einer lokalen KI bleiben die Werte im Haus. Kleine Modelle können sich irren, verlass dich bei Wichtigem wie Türen und Schlössern nicht darauf.
+- **Fehlende Werte vorschlagen:** Gibt es zu deiner Frage einen Sensor, der noch nicht lesbar ist, bietet der Butler ihn an. Ein „Ja“ gibt ihn zum Lesen frei, nie zum Schalten. Unter **Lesbare Werte** nimmst du das wieder zurück.
 - **Ab Werk lokal:** Ohne Agenten oder KI aus dem Internet verlässt nichts dein Zuhause.
 
 **Installation** (ab Home Assistant 2026.10): im Marketplace oder in HACS `https://github.com/777Timo/assist-butler` als eigenes Repository vom Typ *Integration* hinzufügen, herunterladen, Home Assistant neu starten. Danach **Einstellungen → Geräte & Dienste → Integration hinzufügen → Assist Butler**, Stil und Sprachassistenten auswählen.

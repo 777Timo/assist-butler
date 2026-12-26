@@ -98,6 +98,37 @@
     "egal",
     "stopp"
   ],
+  "both": [
+    "beide",
+    "beiden",
+    "alle"
+  ],
+  "first": [
+    "erste",
+    "ersten",
+    "erster",
+    "erstes"
+  ],
+  "second": [
+    "zweite",
+    "zweiten",
+    "zweiter",
+    "zweites"
+  ],
+  "domains": {
+    "light": [
+      "licht",
+      "helligkeit"
+    ],
+    "cover": [
+      "rollläden",
+      "rollladen"
+    ],
+    "climate": [
+      "temperatur",
+      "heizung"
+    ]
+  },
   "ask": [
     "frag",
     "frage"
@@ -184,6 +215,9 @@
       "not_available": [
         "Dafür ist nichts freigegeben."
       ],
+      "not_exposed": [
+        "{name} ist nicht für Assist freigegeben."
+      ],
       "not_possible": [
         "Das geht nicht per Sprache."
       ],
@@ -192,6 +226,12 @@
       ],
       "offer_agent": [
         "Dazu finde ich im Haus nichts. Soll ich die KI fragen?"
+      ],
+      "offer_reading": [
+        "Dafür gibt es {name}, freigegeben ist das nicht. Künftig lesen?"
+      ],
+      "offer_reading_choice": [
+        "Dafür gibt es {name} und {other}, freigegeben ist beides nicht. Welches künftig lesen?"
       ],
       "not_understood": [
         "Das habe ich nicht verstanden."
@@ -300,6 +340,10 @@
         "Dafür ist hier nichts freigegeben.",
         "Darauf habe ich keinen Zugriff."
       ],
+      "not_exposed": [
+        "{name} hast du noch nicht für mich freigegeben.",
+        "An {name} darf ich noch nicht ran."
+      ],
       "not_possible": [
         "Das kann ich leider nicht.",
         "Das geht nicht per Sprache."
@@ -311,6 +355,12 @@
       "offer_agent": [
         "Dazu finde ich hier nichts. Soll ich die KI fragen?",
         "Da muss ich passen. Soll ich die KI fragen?"
+      ],
+      "offer_reading": [
+        "Dafür gibt es {name}, das darf ich aber noch nicht lesen. Soll ich künftig?"
+      ],
+      "offer_reading_choice": [
+        "Dafür gibt es {name} und {other}. Beides darf ich noch nicht lesen. Welches soll ich nehmen?"
       ],
       "not_understood": [
         "Wie bitte?",
@@ -402,6 +452,9 @@
         "Darauf habe ich leider keinen Zugriff.",
         "Dafür wurde mir nichts freigegeben."
       ],
+      "not_exposed": [
+        "{name} wurde mir noch nicht anvertraut."
+      ],
       "not_possible": [
         "Das liegt leider nicht in meiner Macht.",
         "Damit kann ich nicht dienen."
@@ -412,6 +465,12 @@
       ],
       "offer_agent": [
         "Dazu liegt mir im Haus nichts vor. Darf ich die KI befragen?"
+      ],
+      "offer_reading": [
+        "Dafür gäbe es {name}, das zu lesen mir noch nicht gestattet ist. Darf ich künftig?"
+      ],
+      "offer_reading_choice": [
+        "Dafür gäbe es {name} und {other}, beides ist mir noch nicht gestattet. Welches darf ich künftig lesen?"
       ],
       "not_understood": [
         "Wie belieben?",
@@ -461,9 +520,12 @@
     "partly_failed": "der Befehl hat nur zum Teil geklappt",
     "failed": "der Befehl hat nicht geklappt",
     "not_available": "der Befehl ist klar, aber kein passendes Gerät ist für die Sprachsteuerung freigegeben",
+    "not_exposed": "ein Gerät, das gemeint war, ist nicht für den Sprachassistenten freigegeben",
     "not_possible": "der Wunsch ist verständlich, lässt sich aber nicht per Sprache erfüllen",
     "no_answer": "eine Frage zum Zuhause lässt sich nicht sicher beantworten",
     "offer_agent": "im Haus war keine Antwort zu finden; hier wird angeboten, die Frage an eine KI weiterzugeben. Muss eine Ja-Nein-Frage sein",
+    "offer_reading": "ein passender Sensor ist da, darf aber noch nicht gelesen werden; hier wird gefragt, ob er künftig gelesen werden darf. Muss eine Ja-Nein-Frage sein",
+    "offer_reading_choice": "zwei passende Sensoren sind da, dürfen aber noch nicht gelesen werden; hier wird gefragt, welcher der beiden künftig gelesen werden darf",
     "not_understood": "der Satz wurde nicht verstanden, hier ist eine Rückfrage wie „Wie bitte?“ erlaubt"
   },
   "interpreter": {
@@ -492,7 +554,9 @@
       "Fehlt eine Zahl, die der Befehl braucht: question, nie eine erfinden.",
       "Die Rückfrage ist ein kurzer Satz zum Vorlesen.",
       "Gibt es einen vorigen Satz mit deiner Rückfrage, verbinde alles zu einem vollständigen Befehl. Lehnt der Sprecher ab: chatter.",
-      "Bestätigt der Sprecher deine Deutung, gilt sie. Frage nie nach, wenn der Satz ein Gespräch oder ein Bruchstück sein könnte: chatter oder unclear."
+      "Bestätigt der Sprecher deine Deutung, gilt sie. Frage nie nach, wenn der Satz ein Gespräch oder ein Bruchstück sein könnte: chatter oder unclear.",
+      "Ein vollständiger Fragesatz nach einem Messwert oder Zustand im Haus ist an dich gerichtet, auch wenn genau ein Wort darin keinen Sinn ergibt: Ersetze es durch das ähnlich klingende, das passt. Passt keines sicher: question mit deiner Deutung. Ergeben mehrere Wörter keinen Sinn: unclear.",
+      "Fragen, was jemand getan hat oder tut („Hast du …“, „Wo schlafen die Kinder“), sind ein Gespräch zwischen Menschen: chatter."
     ],
     "hints_title": "Hinweise zu diesem Zuhause:",
     "speaker_area": "Raum des Sprechers",
@@ -519,7 +583,8 @@
       "Musik weiterspielen",
       "Nächster Titel",
       "Stelle die Lautstärke auf {number} Prozent"
-    ]
+    ],
+    "measure_field": "Nur bei home: die gefragte Messgröße, zum Beispiel humidity bei „Wie feucht ist es“. Sonst weglassen"
   },
   "questions": {
     "pick": "Wähle aus der Liste alle Werte, die man braucht, um die Frage zu beantworten. Bei Vergleichen („wo ist es am kältesten“) alle vergleichbaren Werte. Höchstens 25. Antworte nur mit den Nummern.",

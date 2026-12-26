@@ -26,6 +26,7 @@
         "menu_options": {
           "general": "Style and behavior",
           "interpreter": "Understand loosely worded sentences",
+          "readable": "Readable values",
           "responses": "Your own responses",
           "write": "Have responses written",
           "import": "Import responses",
@@ -61,15 +62,27 @@
           "interpreter": "AI",
           "extra_commands": "More allowed commands",
           "hints": "Hints about your home",
-          "home_ai": "AI for questions about the home",
-          "home_entities": "Additional values to read"
+          "home_ai": "AI for questions about the home"
         },
         "data_description": {
           "interpreter": "Empty: off. General questions are answered by the agent picked under \"Style and behavior\".",
           "extra_commands": "Sentences Home Assistant already understands, including those of your automations. Round brackets with a vertical bar: one of them. Square brackets: can be left out. Placeholders in curly brackets: area, number, text. Be careful with locks and gates: whatever is listed here can also be triggered by a recognition mistake.",
           "hints": "For example: \"upstairs\" means the bedroom.",
-          "home_ai": "Empty: off. Answers open questions such as \"How far can I still get with the car?\". It only reads and cannot switch anything. It gets the question and the names and values of everything exposed to Assist and of the values below. Pick a local AI to keep that in your home. Small models can be wrong.",
-          "home_entities": "For example values of your car or the price of electricity. This does not expose them to commands."
+          "home_ai": "Empty: off. Answers open questions such as \"How far can I still get with the car?\". It only reads and cannot switch anything. It gets the question and the names and values of everything exposed to Assist and of the values below. Pick a local AI to keep that in your home. Small models can be wrong."
+        }
+      },
+      "readable": {
+        "title": "Readable values",
+        "description": "The AI may read these values to answer questions about the home, in addition to everything exposed to Assist. Nothing can be switched this way.\n\nWhat you allow by voice gets the label \"Assist Butler\" and shows up here, too. To undo it, remove it from the list or take the label off.",
+        "data": {
+          "home_entities": "Readable values",
+          "suggest": "Suggest missing values",
+          "declined": "Do not suggest again"
+        },
+        "data_description": {
+          "home_entities": "For example values of your car or the price of electricity.",
+          "suggest": "If there is a sensor for a question that cannot be read yet, the butler offers it. A \"yes\" allows it, and anyone in the room can say that. The search is local. Doors, locks, motion and presence are never suggested.",
+          "declined": "What you declined ends up here."
         }
       },
       "responses": {
@@ -152,13 +165,19 @@
           "partly_failed": "Only partly worked",
           "failed": "Did not work",
           "not_available": "Nothing exposed for it",
+          "not_exposed": "Device is not exposed",
           "not_possible": "Not possible by voice",
           "no_answer": "No certain answer",
           "offer_agent": "Offer to ask the AI",
+          "offer_reading": "Value cannot be read yet",
+          "offer_reading_choice": "Two values cannot be read yet",
           "not_understood": "Not understood"
         },
         "data_description": {
-          "list_add": "Placeholders, in curly braces: item"
+          "list_add": "Placeholders, in curly braces: item",
+          "not_exposed": "Placeholders, in curly braces: name",
+          "offer_reading": "Placeholders, in curly braces: name",
+          "offer_reading_choice": "Placeholders, in curly braces: name, other"
         }
       },
       "export": {

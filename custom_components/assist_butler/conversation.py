@@ -34,10 +34,10 @@ from .const import (
     CONF_FILTER,
     CONF_HINTS,
     CONF_HOME_AI,
-    CONF_HOME_ENTITIES,
     CONF_INTERPRETER,
     CONF_MAX_WORDS,
     CONF_STYLE,
+    CONF_SUGGEST,
     CONF_UNRECOGNIZED,
     DEFAULT_MAX_WORDS,
     DEFAULT_STYLE,
@@ -59,6 +59,15 @@ from .interpreter import (
 )
 from .occasions import Occasion, find_occasion
 from .questions import QuestionError, async_answer
+from .readable import (
+    Suggestion,
+    allow,
+    chosen,
+    decline,
+    not_exposed,
+    readable,
+    suggest,
+)
 from .responses import pick_language
 
 _LOGGER = logging.getLogger(__name__)
@@ -74,6 +83,7 @@ _HOME_ASSISTANT = "home_assistant"
 _INTERPRETER = "interpreter"
 _HOME_AI = "home_ai"
 _AGENT = "agent"
+_SUGGESTION = "suggestion"
 _NOBODY = "nobody"
 # Speech slot with what the interpreter made of a sentence
 _COMMANDS = f"{DOMAIN}_commands"
@@ -121,6 +131,8 @@ class ButlerEntity(ConversationEntity):
         self._questions: dict[str, tuple[float, list[tuple[str, str]]]] = {}
         # Sentences we offered to pass on to the agent
         self._offers: dict[str, str] = {}
+        # Values we asked to be allowed to read, and the question they are for
+        self._readings: dict[str, tuple[str, list[Suggestion]]] = {}
         self._attr_unique_id = entry.entry_id
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
@@ -148,6 +160,13 @@ class ButlerEntity(ConversationEntity):
         self._waiting.discard(chat_log.conversation_id)
         history = self._take_questions(chat_log.conversation_id)
         offer = self._offers.pop(chat_log.conversation_id, None)
+        reading = self._readings.pop(chat_log.conversation_id, None)
+        if (
+            history
+            and reading
+            and (result := await self._async_decide(*reading, user_input, chat_log))
+        ):
+            return result
         if history and offer and (answer := self._yes_or_no(user_input)) is not None:
             if not answer:
                 return self._finish(
@@ -299,9 +318,13 @@ class ButlerEntity(ConversationEntity):
             )
         if meaning.kind == HOME and options.get(CONF_HOME_AI):
             question = meaning.question or user_input.text.strip()
-            return (
-                await self._async_ask_home_ai(question, user_input, chat_log),
-                _HOME_AI,
+            result = self._suggest(
+                question, meaning.measure, user_input, chat_log, unless_known=True
+            )
+            if result is not None:
+                return result, _SUGGESTION
+            return await self._async_ask_home_ai(
+                question, meaning.measure, user_input, chat_log
             )
         if meaning.kind == IMPOSSIBLE:
             return self._say("not_possible", language, chat_log), _INTERPRETER
@@ -310,8 +333,12 @@ class ButlerEntity(ConversationEntity):
         return None, _AGENT if meaning.kind == KNOWLEDGE else _NOBODY
 
     async def _async_ask_home_ai(
-        self, question: str, user_input: ConversationInput, chat_log: ChatLog
-    ) -> ConversationResult:
+        self,
+        question: str,
+        measure: str | None,
+        user_input: ConversationInput,
+        chat_log: ChatLog,
+    ) -> tuple[ConversationResult, str]:
         """Have a question about the home answered from its values."""
         options = self._entry.options
         packs = self._entry.runtime_data.packs
@@ -323,7 +350,7 @@ class ButlerEntity(ConversationEntity):
                 options[CONF_HOME_AI],
                 pack=packs[pack_language],
                 question=question,
-                extra=options.get(CONF_HOME_ENTITIES, []),
+                extra=readable(self.hass, self._entry),
                 hints=options.get(CONF_HINTS) or "",
                 speaker_area=speaker_area_name(self.hass, user_input.device_id),
                 context=user_input.context,
@@ -331,8 +358,13 @@ class ButlerEntity(ConversationEntity):
             )
         except QuestionError as err:
             _LOGGER.info("A question about the home was not answered: %s", err)
+            suggestion = self._suggest(
+                question, measure, user_input, chat_log, unless_known=False
+            )
+            if suggestion is not None:
+                return suggestion, _SUGGESTION
             if not self._fallback_agent:
-                return self._say("no_answer", language, chat_log)
+                return self._say("no_answer", language, chat_log), _HOME_AI
             result = self._say("offer_agent", language, chat_log)
             asked = result.response.speech["plain"]["speech"]
             self._questions[chat_log.conversation_id] = (
@@ -340,12 +372,71 @@ class ButlerEntity(ConversationEntity):
                 [(question, asked)],
             )
             self._offers[chat_log.conversation_id] = question
-            return ConversationResult(
-                result.response, chat_log.conversation_id, continue_conversation=True
+            return (
+                ConversationResult(
+                    result.response,
+                    chat_log.conversation_id,
+                    continue_conversation=True,
+                ),
+                _HOME_AI,
             )
         response = intent.IntentResponse(language=language)
         response.async_set_speech(text)
-        return ConversationResult(response, chat_log.conversation_id)
+        return ConversationResult(response, chat_log.conversation_id), _HOME_AI
+
+    def _suggest(
+        self,
+        question: str,
+        measure: str | None,
+        user_input: ConversationInput,
+        chat_log: ChatLog,
+        *,
+        unless_known: bool,
+    ) -> ConversationResult | None:
+        """Offer to read a value that is not available yet. None if there is none."""
+        if not self._entry.options.get(CONF_SUGGEST, True):
+            return None
+        found = suggest(
+            self.hass, self._entry, question, measure, unless_known=unless_known
+        )
+        if not found:
+            return None
+        names = {"name": found[0].name, "other": found[-1].name}
+        key = "offer_reading" if len(found) == 1 else "offer_reading_choice"
+        text = self._words(Occasion(key, names), user_input.language) or ""
+        conversation_id = chat_log.conversation_id
+        self._questions[conversation_id] = (monotonic(), [(question, text)])
+        self._readings[conversation_id] = (question, found)
+        response = intent.IntentResponse(language=user_input.language)
+        response.async_set_speech(text)
+        return ConversationResult(response, conversation_id, continue_conversation=True)
+
+    async def _async_decide(
+        self,
+        question: str,
+        suggestions: list[Suggestion],
+        user_input: ConversationInput,
+        chat_log: ChatLog,
+    ) -> ConversationResult | None:
+        """Handle the answer to a suggestion. None if it was something else."""
+        packs = self._entry.runtime_data.packs
+        language = user_input.language
+        picked = chosen(
+            user_input.text, suggestions, packs[pick_language(packs, language)]
+        )
+        if not picked:
+            answer = self._yes_or_no(user_input)
+            if answer is None:
+                return None
+            if not answer:
+                decline(self.hass, self._entry, [s.entity_id for s in suggestions])
+                return self._finish(self._quiet(language, chat_log), _NOBODY, chat_log)
+            picked = suggestions
+        allow(self.hass, self._entry, [s.entity_id for s in picked])
+        result, handled_by = await self._async_ask_home_ai(
+            question, None, user_input, chat_log
+        )
+        return self._finish(result, handled_by, chat_log)
 
     def _address(self, pack_language: str) -> str:
         """How the chosen style speaks to people, as a rule for an AI."""
@@ -448,10 +539,21 @@ class ButlerEntity(ConversationEntity):
                 key = "partly_failed"
             else:
                 key = "failed" if problems else "not_available"
-            texts.append(self._words(Occasion(key), language) or "")
+            values = {}
+            if key == "not_available" and (name := self._not_exposed(commands)):
+                key, values = "not_exposed", {"name": name}
+            texts.append(self._words(Occasion(key, values), language) or "")
         summary.async_set_speech(" ".join(dict.fromkeys(t for t in texts if t)))
         summary.async_set_speech_slots({_COMMANDS: " | ".join(commands)})
         return ConversationResult(summary, chat_log.conversation_id)
+
+    def _not_exposed(self, commands: tuple[str, ...]) -> str | None:
+        """Name of the device a single command was about, if it is not exposed."""
+        packs = self._entry.runtime_data.packs
+        pack = packs[pick_language(packs, self.hass.config.language)]
+        if len(commands) != 1:
+            return None
+        return not_exposed(self.hass, commands[0], pack["domains"])
 
     async def _async_ask_home_assistant(
         self, user_input: ConversationInput, chat_log: ChatLog

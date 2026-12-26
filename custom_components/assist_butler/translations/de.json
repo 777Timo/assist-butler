@@ -26,6 +26,7 @@
         "menu_options": {
           "general": "Stil und Verhalten",
           "interpreter": "Freie Sätze verstehen",
+          "readable": "Lesbare Werte",
           "responses": "Eigene Antworten",
           "write": "Antworten schreiben lassen",
           "import": "Antworten importieren",
@@ -61,15 +62,27 @@
           "interpreter": "KI",
           "extra_commands": "Weitere erlaubte Befehle",
           "hints": "Hinweise zu deinem Zuhause",
-          "home_ai": "KI für Fragen ans Haus",
-          "home_entities": "Zusätzlich lesbare Werte"
+          "home_ai": "KI für Fragen ans Haus"
         },
         "data_description": {
           "interpreter": "Leer: aus. Auf Wissensfragen antwortet der Agent, der unter „Stil und Verhalten“ eingetragen ist.",
           "extra_commands": "Sätze, die Home Assistant schon versteht, auch aus deinen Automationen. Runde Klammern mit senkrechtem Strich: eines davon. Eckige Klammern: kann entfallen. Platzhalter in geschweiften Klammern: area, number, text. Vorsicht bei Schlössern und Toren: Was hier steht, kann auch durch einen Hörfehler ausgelöst werden.",
           "hints": "Zum Beispiel: Mit „oben“ ist das Schlafzimmer gemeint.",
-          "home_ai": "Leer: aus. Beantwortet offene Fragen wie „Wie weit komme ich noch mit dem Auto?“. Sie liest nur und kann nichts schalten. Sie bekommt die Frage sowie Namen und Werte von allem, was für Assist freigegeben ist, und von den Werten unten. Damit das im Haus bleibt, wähle eine lokale KI. Kleine Modelle können sich irren.",
-          "home_entities": "Zum Beispiel Werte vom Auto oder der Strompreis. Sie werden dadurch nicht für Befehle freigegeben."
+          "home_ai": "Leer: aus. Beantwortet offene Fragen wie „Wie weit komme ich noch mit dem Auto?“. Sie liest nur und kann nichts schalten. Sie bekommt die Frage sowie Namen und Werte von allem, was für Assist freigegeben ist, und von den Werten unten. Damit das im Haus bleibt, wähle eine lokale KI. Kleine Modelle können sich irren."
+        }
+      },
+      "readable": {
+        "title": "Lesbare Werte",
+        "description": "Diese Werte darf die KI für Fragen zum Zuhause lesen, zusätzlich zu allem, was für Assist freigegeben ist. Schalten lässt sich damit nichts.\n\nWas du per Sprache freigibst, bekommt das Label „Assist Butler“ und steht ebenfalls hier. Zum Zurücknehmen entfernst du es aus der Liste oder nimmst das Label weg.",
+        "data": {
+          "home_entities": "Lesbare Werte",
+          "suggest": "Fehlende Werte vorschlagen",
+          "declined": "Nicht mehr vorschlagen"
+        },
+        "data_description": {
+          "home_entities": "Zum Beispiel Werte vom Auto oder der Strompreis.",
+          "suggest": "Gibt es zu einer Frage einen Sensor, der noch nicht lesbar ist, bietet der Butler ihn an. Ein „Ja“ gibt ihn frei, und das kann jeder im Raum sagen. Gesucht wird nur lokal. Türen, Schlösser, Bewegung und Anwesenheit schlägt er nie vor.",
+          "declined": "Hier landet, was du abgelehnt hast."
         }
       },
       "responses": {
@@ -152,13 +165,19 @@
           "partly_failed": "Nur teilweise geklappt",
           "failed": "Nicht geklappt",
           "not_available": "Nichts dafür freigegeben",
+          "not_exposed": "Gerät ist nicht freigegeben",
           "not_possible": "Geht nicht per Sprache",
           "no_answer": "Keine sichere Antwort",
           "offer_agent": "Angebot, die KI zu fragen",
+          "offer_reading": "Wert ist noch nicht lesbar",
+          "offer_reading_choice": "Zwei Werte sind noch nicht lesbar",
           "not_understood": "Nicht verstanden"
         },
         "data_description": {
-          "list_add": "Platzhalter in geschweiften Klammern: item"
+          "list_add": "Platzhalter in geschweiften Klammern: item",
+          "not_exposed": "Platzhalter in geschweiften Klammern: name",
+          "offer_reading": "Platzhalter in geschweiften Klammern: name",
+          "offer_reading_choice": "Platzhalter in geschweiften Klammern: name, other"
         }
       },
       "export": {

@@ -13,6 +13,8 @@ CONF_EXTRA_COMMANDS: Final = "extra_commands"
 CONF_HINTS: Final = "hints"
 CONF_HOME_AI: Final = "home_ai"
 CONF_HOME_ENTITIES: Final = "home_entities"
+CONF_SUGGEST: Final = "suggest"
+CONF_DECLINED: Final = "declined"
 CONF_UNRECOGNIZED: Final = "unrecognized"
 CONF_FILTER: Final = "filter"
 CONF_EXTRA_FILLERS: Final = "extra_fillers"
@@ -20,6 +22,9 @@ CONF_MAX_WORDS: Final = "max_words"
 CONF_RESPONSES: Final = "responses"
 # Original settings of the assistants we changed, so they can be put back
 DATA_ORIGINALS: Final = "originals"
+# Entities with this label may be read
+DATA_LABEL: Final = "label"
+LABEL_NAME: Final = "Assist Butler"
 
 STYLES: Final = ["neutral", "casual", "butler"]
 DEFAULT_STYLE: Final = "casual"
@@ -78,9 +83,12 @@ OCCASIONS: Final[dict[str, dict[str, tuple[str, ...]]]] = {
         "partly_failed": (),
         "failed": (),
         "not_available": (),
+        "not_exposed": ("name",),
         "not_possible": (),
         "no_answer": (),
         "offer_agent": (),
+        "offer_reading": ("name",),
+        "offer_reading_choice": ("name", "other"),
         "not_understood": (),
     },
 }

@@ -87,6 +87,28 @@
     "stop",
     "mind"
   ],
+  "both": [
+    "both",
+    "all"
+  ],
+  "first": [
+    "first"
+  ],
+  "second": [
+    "second"
+  ],
+  "domains": {
+    "light": [
+      "light",
+      "brightness"
+    ],
+    "cover": [
+      "blinds"
+    ],
+    "climate": [
+      "temperature"
+    ]
+  },
   "ask": [
     "ask"
   ],
@@ -172,6 +194,9 @@
       "not_available": [
         "Nothing is exposed for that."
       ],
+      "not_exposed": [
+        "{name} is not exposed to Assist."
+      ],
       "not_possible": [
         "That cannot be done by voice."
       ],
@@ -180,6 +205,12 @@
       ],
       "offer_agent": [
         "I find nothing about that in the home. Shall I ask the AI?"
+      ],
+      "offer_reading": [
+        "There is {name}, but it is not available to me. Read it from now on?"
+      ],
+      "offer_reading_choice": [
+        "There are {name} and {other}, but neither is available to me. Which one to read from now on?"
       ],
       "not_understood": [
         "I did not understand that."
@@ -286,6 +317,9 @@
         "I don't have access to anything like that.",
         "Nothing is exposed for that."
       ],
+      "not_exposed": [
+        "You haven't exposed {name} to me yet."
+      ],
       "not_possible": [
         "Sorry, I can't do that.",
         "That doesn't work by voice."
@@ -297,6 +331,12 @@
       "offer_agent": [
         "I can't find that here. Shall I ask the AI?",
         "I'll have to pass. Shall I ask the AI?"
+      ],
+      "offer_reading": [
+        "There's {name}, but I'm not allowed to read it yet. Shall I from now on?"
+      ],
+      "offer_reading_choice": [
+        "There's {name} and {other}. I'm not allowed to read either yet. Which one shall I use?"
       ],
       "not_understood": [
         "Sorry?",
@@ -388,6 +428,9 @@
         "I am afraid I have no access to that.",
         "Nothing has been entrusted to me for that."
       ],
+      "not_exposed": [
+        "{name} has not been entrusted to me yet."
+      ],
       "not_possible": [
         "I am afraid that is beyond my powers.",
         "I regret that I cannot do that."
@@ -398,6 +441,12 @@
       ],
       "offer_agent": [
         "I find nothing about that in the house. May I consult the AI?"
+      ],
+      "offer_reading": [
+        "There would be {name}, which I am not yet permitted to read. May I from now on?"
+      ],
+      "offer_reading_choice": [
+        "There would be {name} and {other}, neither of which I am yet permitted to read. Which one may I use?"
       ],
       "not_understood": [
         "I beg your pardon?",
@@ -447,9 +496,12 @@
     "partly_failed": "the command only partly worked",
     "failed": "the command did not work",
     "not_available": "the command is clear, but no matching device is exposed to the voice assistant",
+    "not_exposed": "a device that was meant is not exposed to the voice assistant",
     "not_possible": "the wish is clear, but cannot be fulfilled by voice",
     "no_answer": "a question about the home cannot be answered with certainty",
     "offer_agent": "no answer was found in the home; this offers to pass the question on to an AI. Has to be a yes-or-no question",
+    "offer_reading": "a fitting sensor exists but may not be read yet; this asks whether it may be read from now on. Has to be a yes-or-no question",
+    "offer_reading_choice": "two fitting sensors exist but may not be read yet; this asks which of the two may be read from now on",
     "not_understood": "the sentence was not understood; here a question such as \"Sorry?\" is allowed"
   },
   "interpreter": {
@@ -478,7 +530,9 @@
       "If a number the command needs is missing: question, never make one up.",
       "Your question is one short sentence to be read aloud.",
       "If there is an earlier sentence with your question, combine everything into one complete command. If the speaker declines: chatter.",
-      "If the speaker confirms your reading, act on it. Never ask back if the sentence could be a conversation or a fragment: chatter or unclear."
+      "If the speaker confirms your reading, act on it. Never ask back if the sentence could be a conversation or a fragment: chatter or unclear.",
+      "A complete question about a value or state in the home is addressed to you even if exactly one word in it makes no sense: replace it with the similar sounding one that fits. If none fits for certain: question with your reading. If several words make no sense: unclear.",
+      "Questions about what somebody did or does (\"Did you …\", \"Where do the kids sleep\") are people talking to each other: chatter."
     ],
     "hints_title": "About this home:",
     "speaker_area": "Area of the speaker",
@@ -505,7 +559,8 @@
       "Resume the music",
       "Next track",
       "Set the volume to {number} percent"
-    ]
+    ],
+    "measure_field": "Only for home: the quantity asked for, for example humidity for \"how damp is it\". Otherwise leave out"
   },
   "questions": {
     "pick": "Pick all values from the list that are needed to answer the question. For comparisons (\"where is it coldest\") all values to compare. 25 at most. Answer with the numbers only.",

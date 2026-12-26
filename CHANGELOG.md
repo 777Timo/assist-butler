@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.2
+
+- Suggests sensors that would answer a question but cannot be read yet: "There's Garage humidity, but I'm not allowed to read it yet. Shall I from now on?" The search is local, only reading can be allowed by voice, and doors, locks, motion and presence are never suggested
+- What you allow gets the label "Assist Butler". New page **Readable values** to edit the list and to undo what was allowed or declined
+- Names the device if it only needs to be exposed to Assist
+- Understands questions about the home with one misheard word
+- Fewer reactions to questions people ask each other
+
 ## 0.4.1
 
 - The response style also decides how the AI speaks to you: casual, or formal like a butler

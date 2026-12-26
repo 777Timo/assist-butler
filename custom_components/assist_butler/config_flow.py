@@ -25,6 +25,7 @@ from .assistants import list_assistants
 from .const import (
     CONF_AGENT_NAMES,
     CONF_ASSISTANTS,
+    CONF_DECLINED,
     CONF_EXTRA_COMMANDS,
     CONF_EXTRA_FILLERS,
     CONF_FALLBACK_AGENT,
@@ -36,6 +37,7 @@ from .const import (
     CONF_MAX_WORDS,
     CONF_RESPONSES,
     CONF_STYLE,
+    CONF_SUGGEST,
     CONF_UNRECOGNIZED,
     DEFAULT_MAX_WORDS,
     DEFAULT_STYLE,
@@ -58,6 +60,7 @@ from .exchange import (
     usable,
 )
 from .interpreter import CommandError, clean_commands
+from .readable import readable, split
 from .responses import ResponseError, clean_responses, pick_language
 
 _LOGGER = logging.getLogger(__name__)
@@ -184,8 +187,8 @@ class ButlerOptionsFlow(OptionsFlowWithReload):
         """Show the menu."""
         options = ["general", "responses", "import", "export"]
         if self.hass.states.async_entity_ids("ai_task"):
-            options[1:1] = ["interpreter"]
-            options.insert(3, "write")
+            options[1:1] = ["interpreter", "readable"]
+            options.insert(4, "write")
         return self.async_show_menu(step_id="init", menu_options=options)
 
     @property
@@ -274,7 +277,6 @@ class ButlerOptionsFlow(OptionsFlowWithReload):
                         CONF_EXTRA_COMMANDS: commands,
                         CONF_HINTS: user_input.get(CONF_HINTS, "").strip(),
                         CONF_HOME_AI: user_input.get(CONF_HOME_AI),
-                        CONF_HOME_ENTITIES: user_input.get(CONF_HOME_ENTITIES, []),
                     }
                 )
             except CommandError as err:
@@ -295,15 +297,48 @@ class ButlerOptionsFlow(OptionsFlowWithReload):
                         probatio.Optional(CONF_HOME_AI): selector.EntitySelector(
                             selector.EntitySelectorConfig(domain="ai_task")
                         ),
-                        probatio.Optional(CONF_HOME_ENTITIES): selector.EntitySelector(
-                            selector.EntitySelectorConfig(multiple=True)
-                        ),
                     }
                 ),
                 user_input if user_input is not None else self.config_entry.options,
             ),
             errors=errors,
             description_placeholders=placeholders,
+        )
+
+    async def async_step_readable(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Edit what may be read, however it got onto the list."""
+        entry = self.config_entry
+        if user_input is not None:
+            selected = user_input.get(CONF_HOME_ENTITIES, [])
+            return self._save(
+                {
+                    CONF_HOME_ENTITIES: split(self.hass, entry, selected),
+                    # Whoever adds a value by hand has changed their mind
+                    CONF_DECLINED: [
+                        entity_id
+                        for entity_id in user_input.get(CONF_DECLINED, [])
+                        if entity_id not in selected
+                    ],
+                    CONF_SUGGEST: user_input[CONF_SUGGEST],
+                }
+            )
+        entities = selector.EntitySelector(selector.EntitySelectorConfig(multiple=True))
+        return self.async_show_form(
+            step_id="readable",
+            data_schema=self.add_suggested_values_to_schema(
+                probatio.Schema(
+                    {
+                        probatio.Optional(CONF_HOME_ENTITIES): entities,
+                        probatio.Required(
+                            CONF_SUGGEST, default=True
+                        ): selector.BooleanSelector(),
+                        probatio.Optional(CONF_DECLINED): entities,
+                    }
+                ),
+                {**entry.options, CONF_HOME_ENTITIES: readable(self.hass, entry)},
+            ),
         )
 
     async def async_step_responses(

@@ -21,6 +21,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 
 from .const import MAX_COMMANDS
+from .readable import MEASURES
 
 # Somebody is standing there, waiting
 TIMEOUT = 15
@@ -53,6 +54,7 @@ class Interpretation:
     kind: str
     commands: tuple[str, ...] = ()
     question: str = ""
+    measure: str | None = None
 
 
 def _tidy(command: str) -> str:
@@ -191,7 +193,10 @@ def _read(data: Any, allowed: list[re.Pattern[str]]) -> Interpretation:
         # Without recognition mistakes, and complete if it was an answer to us
         question = data.get("question")
         text = " ".join(question.split())[:200] if isinstance(question, str) else ""
-        return Interpretation(kind, question=text)
+        measure = data.get("measure")
+        return Interpretation(
+            kind, question=text, measure=measure if measure in MEASURES else None
+        )
     if kind != COMMAND:
         return Interpretation(kind)
 
@@ -268,6 +273,16 @@ async def async_interpret(
                             "description": texts["question_field"],
                             "selector": {"text": {}},
                         },
+                        **(
+                            {
+                                "measure": {
+                                    "description": texts["measure_field"],
+                                    "selector": {"select": {"options": MEASURES}},
+                                }
+                            }
+                            if home_questions
+                            else {}
+                        ),
                     },
                 },
                 blocking=True,
