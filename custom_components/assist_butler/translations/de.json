@@ -43,7 +43,8 @@
           "filter": "Filter für Gesprächsfetzen",
           "extra_fillers": "Zusätzliche Füllwörter",
           "max_words": "Höchstlänge in Wörtern",
-          "assistants": "Sprachassistenten"
+          "assistants": "Sprachassistenten",
+          "think_aloud": "Beim Nachdenken etwas sagen"
         },
         "data_description": {
           "fallback_agent": "Optional. Dieser Agent bekommt nur Sätze, die Home Assistant nicht selbst versteht und die kein Gesprächsfetzen sind. Nutzt er einen Internetdienst, verlassen diese Sätze dein Zuhause. Was der Agent darf, legst du bei ihm fest.",
@@ -52,7 +53,8 @@
           "filter": "Der Filter arbeitet nur lokal mit dem erkannten Text.",
           "extra_fillers": "Sätze, die nur aus Füllwörtern bestehen, gelten als Gesprächsfetzen.",
           "max_words": "Längere Sätze, die Home Assistant nicht versteht, gelten als Gesprächsfetzen.",
-          "assistants": "Der Butler wird dort als Gesprächsagent eingetragen und „Befehle bevorzugt lokal verarbeiten“ ausgeschaltet. Die bisherigen Einstellungen kommen zurück, wenn du den Haken entfernst oder die Integration löschst."
+          "assistants": "Der Butler wird dort als Gesprächsagent eingetragen und „Befehle bevorzugt lokal verarbeiten“ ausgeschaltet. Die bisherigen Einstellungen kommen zurück, wenn du den Haken entfernst oder die Integration löschst.",
+          "think_aloud": "Braucht eine KI einen Moment, überbrückt der Butler die Stille: „Ich wühle mal in deinen Geräten.“ Befehle werden dadurch nie langsamer. Nötig sind eine Stimme, die früh beginnen kann, etwa Home Assistant Cloud oder Piper, und ein Gerät, das die Antwort schon abspielt, während sie entsteht. Sonst hörst du den Satz erst zusammen mit der Antwort."
         }
       },
       "interpreter": {
@@ -172,7 +174,9 @@
           "offer_reading": "Wert ist noch nicht lesbar",
           "offer_reading_choice": "Zwei Werte sind noch nicht lesbar",
           "offer_switching": "Angebot, ein Gerät zu schalten",
-          "not_understood": "Nicht verstanden"
+          "not_understood": "Nicht verstanden",
+          "thinking_home": "Nachdenken, übers Zuhause",
+          "thinking_agent": "Nachdenken, alles andere"
         },
         "data_description": {
           "list_add": "Platzhalter in geschweiften Klammern: item",
@@ -242,10 +246,16 @@
           "partly_failed": "Nur teilweise geklappt",
           "failed": "Nicht geklappt",
           "not_available": "Nichts dafür freigegeben",
+          "not_exposed": "Gerät ist nicht freigegeben",
           "not_possible": "Geht nicht per Sprache",
           "no_answer": "Keine sichere Antwort",
           "offer_agent": "Angebot, die KI zu fragen",
+          "offer_reading": "Wert ist noch nicht lesbar",
+          "offer_reading_choice": "Zwei Werte sind noch nicht lesbar",
+          "offer_switching": "Angebot, ein Gerät zu schalten",
           "not_understood": "Nicht verstanden",
+          "thinking_home": "Nachdenken, übers Zuhause",
+          "thinking_agent": "Nachdenken, alles andere",
           "mode": "Vorhandene eigene Antworten"
         },
         "data_description": {

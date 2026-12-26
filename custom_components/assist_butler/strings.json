@@ -43,7 +43,8 @@
           "filter": "Filter for scraps of conversation",
           "extra_fillers": "Additional filler words",
           "max_words": "Maximum length in words",
-          "assistants": "Voice assistants"
+          "assistants": "Voice assistants",
+          "think_aloud": "Say something while thinking"
         },
         "data_description": {
           "fallback_agent": "Optional. This agent only gets sentences that Home Assistant does not understand itself and that are no scraps of conversation. If it uses an internet service, those sentences leave your home. What the agent may do is set up there.",
@@ -52,7 +53,8 @@
           "filter": "The filter works locally, on the recognized text only.",
           "extra_fillers": "Sentences made up of filler words only count as scraps of conversation.",
           "max_words": "Longer sentences that Home Assistant does not understand count as scraps of conversation.",
-          "assistants": "The butler becomes the conversation agent there, and \"Prefer handling commands locally\" is turned off. The previous settings return when you clear the checkbox or delete the integration."
+          "assistants": "The butler becomes the conversation agent there, and \"Prefer handling commands locally\" is turned off. The previous settings return when you clear the checkbox or delete the integration.",
+          "think_aloud": "If an AI needs a moment, the butler bridges the silence: \"Let me dig through your devices.\" Commands are never delayed. This needs a voice that can start early, such as Home Assistant Cloud or Piper, and a satellite that plays an answer while it is still being written. Otherwise you hear it only together with the answer."
         }
       },
       "interpreter": {
@@ -172,7 +174,9 @@
           "offer_reading": "Value cannot be read yet",
           "offer_reading_choice": "Two values cannot be read yet",
           "offer_switching": "Offer to switch a device",
-          "not_understood": "Not understood"
+          "not_understood": "Not understood",
+          "thinking_home": "Thinking, about the home",
+          "thinking_agent": "Thinking, anything else"
         },
         "data_description": {
           "list_add": "Placeholders, in curly braces: item",
@@ -242,10 +246,16 @@
           "partly_failed": "Only partly worked",
           "failed": "Did not work",
           "not_available": "Nothing exposed for it",
+          "not_exposed": "Device is not exposed",
           "not_possible": "Not possible by voice",
           "no_answer": "No certain answer",
           "offer_agent": "Offer to ask the AI",
+          "offer_reading": "Value cannot be read yet",
+          "offer_reading_choice": "Two values cannot be read yet",
+          "offer_switching": "Offer to switch a device",
           "not_understood": "Not understood",
+          "thinking_home": "Thinking, about the home",
+          "thinking_agent": "Thinking, anything else",
           "mode": "Existing responses of your own"
         },
         "data_description": {

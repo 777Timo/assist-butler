@@ -38,6 +38,7 @@ from .const import (
     CONF_RESPONSES,
     CONF_STYLE,
     CONF_SUGGEST,
+    CONF_THINK_ALOUD,
     CONF_UNRECOGNIZED,
     DEFAULT_MAX_WORDS,
     DEFAULT_STYLE,
@@ -231,6 +232,9 @@ class ButlerOptionsFlow(OptionsFlowWithReload):
                 probatio.Required(
                     CONF_UNRECOGNIZED, default=UNRECOGNIZED_SILENT
                 ): _choice(UNRECOGNIZED_MODES, CONF_UNRECOGNIZED),
+                probatio.Required(
+                    CONF_THINK_ALOUD, default=False
+                ): selector.BooleanSelector(),
                 probatio.Required(CONF_FILTER, default=FILTER_NORMAL): _choice(
                     FILTER_MODES, CONF_FILTER
                 ),

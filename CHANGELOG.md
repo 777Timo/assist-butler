@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.4
+
+- Says something while an AI is thinking: "Let me dig through your devices." Many different texts, never the same one twice in a row, and your own if you like. Only for questions that take a moment; commands are as fast as before. Off by default, under **Style and behavior → Say something while thinking**
+
 ## 0.4.3
 
 - Offers devices, too: "Turn on the desk lamp" → "Desk lamp isn't exposed to me yet. Do you want to expose the device?" A "yes" exposes the device to Assist and carries out the command. Off by default: choose **Readable values and suggestions → Offer what is not allowed yet → For reading and switching**. Locks, alarms, garage doors and gates are never offered

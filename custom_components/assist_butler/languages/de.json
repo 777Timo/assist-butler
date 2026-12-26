@@ -238,6 +238,16 @@
       ],
       "not_understood": [
         "Das habe ich nicht verstanden."
+      ],
+      "thinking_home": [
+        "Einen Moment.",
+        "Ich sehe nach.",
+        "Wird geprüft."
+      ],
+      "thinking_agent": [
+        "Einen Moment.",
+        "Ich überlege.",
+        "Augenblick."
       ]
     },
     "casual": {
@@ -371,6 +381,60 @@
       "not_understood": [
         "Wie bitte?",
         "Das hab ich nicht verstanden."
+      ],
+      "thinking_home": [
+        "Warte mal, ich mache mich auf die Suche.",
+        "Ich wühle mal in deinen Geräten.",
+        "Moment, ich schau nach.",
+        "Sekunde, ich frag mal das Haus.",
+        "Das haben wir gleich.",
+        "Ich gehe mal kurz durchs Haus.",
+        "Augenblick, ich lese die Werte ab.",
+        "Ich schau mal, was die Sensoren sagen.",
+        "Mal sehen.",
+        "Kleinen Moment, ich krame kurz.",
+        "Ich frag mal rum.",
+        "Da muss ich kurz nachsehen.",
+        "Warte, irgendwo hab ich das.",
+        "Ich sehe mal nach dem Rechten.",
+        "Einen Moment, ich blättere kurz.",
+        "Ich hör mich mal im Haus um.",
+        "Gleich hab ich's.",
+        "Moment, ich klopfe mal die Geräte ab.",
+        "Lass mich kurz schauen.",
+        "Bin schon unterwegs.",
+        "Ich werfe mal einen Blick drauf.",
+        "Sekunde, das haben wir irgendwo.",
+        "Ich such dir das mal raus.",
+        "Mal schauen, was deine Geräte so erzählen.",
+        "Hm, Moment."
+      ],
+      "thinking_agent": [
+        "Da muss ich kurz überlegen.",
+        "Hm, lass mich nachdenken.",
+        "Gute Frage, Moment.",
+        "Warte, das fällt mir gleich ein.",
+        "Moment, ich denke nach.",
+        "Da muss ich kurz in mich gehen.",
+        "Sekunde, ich sortiere mal meine Gedanken.",
+        "Das haben wir gleich.",
+        "Einen Augenblick.",
+        "Lass mich mal überlegen.",
+        "Ich krame kurz in meinem Wissen.",
+        "Moment, das weiß ich bestimmt.",
+        "Hm, mal sehen.",
+        "Kleinen Moment noch.",
+        "Ich grüble kurz.",
+        "Da frag ich mal mein Gedächtnis.",
+        "Ich muss kurz den Kopf anstrengen.",
+        "Warte mal kurz.",
+        "Eine Sekunde, ich hab's gleich.",
+        "Na, da muss ich überlegen.",
+        "Moment, die Zahnräder drehen sich.",
+        "Ich schlage mal kurz nach.",
+        "Das will ich dir richtig sagen, Moment.",
+        "Kurz nachdenken.",
+        "Mal überlegen."
       ]
     },
     "butler": {
@@ -484,6 +548,30 @@
       "not_understood": [
         "Wie belieben?",
         "Das habe ich leider nicht verstanden."
+      ],
+      "thinking_home": [
+        "Einen Augenblick, bitte.",
+        "Ich sehe sogleich nach.",
+        "Ich werfe einen Blick auf die Geräte.",
+        "Gestatten Sie mir einen Moment.",
+        "Ich erkundige mich im Hause.",
+        "Ich gehe kurz durch die Räume.",
+        "Sofort, ich sehe nach.",
+        "Ich ziehe die Messwerte zurate.",
+        "Ich eile.",
+        "Ich prüfe das umgehend."
+      ],
+      "thinking_agent": [
+        "Gestatten Sie mir einen Gedanken.",
+        "Einen Augenblick, bitte.",
+        "Lassen Sie mich kurz nachdenken.",
+        "Eine vortreffliche Frage, einen Moment.",
+        "Ich ziehe die Bibliothek zurate.",
+        "Ich sammle kurz meine Gedanken.",
+        "Einen Moment Geduld, bitte.",
+        "Das will wohlüberlegt sein.",
+        "Ich schlage kurz nach.",
+        "Sogleich."
       ]
     }
   },
@@ -536,7 +624,9 @@
     "offer_reading": "ein passender Sensor ist da, darf aber noch nicht gelesen werden; hier wird gefragt, ob er künftig gelesen werden darf. Muss eine Ja-Nein-Frage sein",
     "offer_reading_choice": "zwei passende Sensoren sind da, dürfen aber noch nicht gelesen werden; hier wird gefragt, welcher der beiden künftig gelesen werden darf",
     "offer_switching": "ein genanntes Gerät ist da, darf aber noch nicht geschaltet werden; hier wird gefragt, ob es künftig geschaltet werden darf. Muss eine Ja-Nein-Frage sein",
-    "not_understood": "der Satz wurde nicht verstanden, hier ist eine Rückfrage wie „Wie bitte?“ erlaubt"
+    "not_understood": "der Satz wurde nicht verstanden, hier ist eine Rückfrage wie „Wie bitte?“ erlaubt",
+    "thinking_home": "eine KI sucht noch in den Werten des Hauses nach der Antwort; ein kurzer Satz, der die Stille überbrückt, höchstens acht Wörter. Bitte viele verschiedene",
+    "thinking_agent": "eine KI denkt noch über eine allgemeine Frage nach; ein kurzer Satz, der die Stille überbrückt, höchstens acht Wörter. Bitte viele verschiedene"
   },
   "interpreter": {
     "task": "Du übersetzt gesprochene Sätze in feste Befehle für eine Haussteuerung. Die Sätze kommen aus einer Spracherkennung und können Hörfehler enthalten. Du führst nichts aus und plauderst nicht. Jeder Befehl von dir wird sofort ausgeführt.",

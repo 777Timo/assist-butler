@@ -16,6 +16,7 @@ CONF_HOME_ENTITIES: Final = "home_entities"
 CONF_SUGGEST: Final = "suggest"
 CONF_DECLINED: Final = "declined"
 CONF_UNRECOGNIZED: Final = "unrecognized"
+CONF_THINK_ALOUD: Final = "think_aloud"
 CONF_FILTER: Final = "filter"
 CONF_EXTRA_FILLERS: Final = "extra_fillers"
 CONF_MAX_WORDS: Final = "max_words"
@@ -96,6 +97,8 @@ OCCASIONS: Final[dict[str, dict[str, tuple[str, ...]]]] = {
         "offer_reading_choice": ("name", "other"),
         "offer_switching": ("name",),
         "not_understood": (),
+        "thinking_home": (),
+        "thinking_agent": (),
     },
 }
 PLACEHOLDERS: Final = {

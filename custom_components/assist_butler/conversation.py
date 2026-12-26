@@ -37,6 +37,7 @@ from .const import (
     CONF_INTERPRETER,
     CONF_MAX_WORDS,
     CONF_STYLE,
+    CONF_THINK_ALOUD,
     CONF_UNRECOGNIZED,
     DEFAULT_MAX_WORDS,
     DEFAULT_STYLE,
@@ -74,6 +75,7 @@ from .readable import (
     suggest_mode,
 )
 from .responses import pick_language
+from .thinking import ThinkingAloud
 
 _LOGGER = logging.getLogger(__name__)
 PARALLEL_UPDATES = 0
@@ -353,6 +355,17 @@ class ButlerEntity(ConversationEntity):
             return self._quiet(language, chat_log), _NOBODY
         return None, _AGENT if meaning.kind == KNOWLEDGE else _NOBODY
 
+    def _thinking_aloud(
+        self, occasion: str, user_input: ConversationInput, chat_log: ChatLog
+    ) -> ThinkingAloud:
+        """Bridge the silence while an AI is working, if that is wanted."""
+
+        def choose_text() -> str | None:
+            return self._words(Occasion(occasion), user_input.language)
+
+        wanted = self._entry.options.get(CONF_THINK_ALOUD, False)
+        return ThinkingAloud(self.hass, chat_log, choose_text if wanted else None)
+
     async def _async_ask_home_ai(
         self,
         question: str,
@@ -361,6 +374,21 @@ class ButlerEntity(ConversationEntity):
         chat_log: ChatLog,
     ) -> tuple[ConversationResult, str]:
         """Have a question about the home answered from its values."""
+        with self._thinking_aloud("thinking_home", user_input, chat_log) as thinking:
+            result, handled_by = await self._async_read_and_answer(
+                question, measure, user_input, chat_log
+            )
+            thinking.answer(result)
+        return result, handled_by
+
+    async def _async_read_and_answer(
+        self,
+        question: str,
+        measure: str | None,
+        user_input: ConversationInput,
+        chat_log: ChatLog,
+    ) -> tuple[ConversationResult, str]:
+        """Ask the AI for the home. If it does not know, offer something else."""
         options = self._entry.options
         packs = self._entry.runtime_data.packs
         language = user_input.language
@@ -669,6 +697,15 @@ class ButlerEntity(ConversationEntity):
         self, user_input: ConversationInput, chat_log: ChatLog
     ) -> ConversationResult:
         """Pass the sentence on to the agent the user picked."""
+        with self._thinking_aloud("thinking_agent", user_input, chat_log) as thinking:
+            result = await self._async_pass_on(user_input, chat_log)
+            thinking.answer(result)
+        return result
+
+    async def _async_pass_on(
+        self, user_input: ConversationInput, chat_log: ChatLog
+    ) -> ConversationResult:
+        """Get the answer of the agent, or say that it did not work."""
         agent = self._fallback_agent
         assert agent is not None
         try:

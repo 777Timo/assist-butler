@@ -217,6 +217,16 @@
       ],
       "not_understood": [
         "I did not understand that."
+      ],
+      "thinking_home": [
+        "One moment.",
+        "Checking.",
+        "Looking it up."
+      ],
+      "thinking_agent": [
+        "One moment.",
+        "Thinking.",
+        "Just a moment."
       ]
     },
     "casual": {
@@ -347,6 +357,38 @@
       "not_understood": [
         "Sorry?",
         "I didn't catch that."
+      ],
+      "thinking_home": [
+        "Hang on, let me look around.",
+        "Let me dig through your devices.",
+        "One sec, I'll check.",
+        "Let me ask the house.",
+        "Won't be a moment.",
+        "Let me see what the sensors say.",
+        "Let me have a look.",
+        "Hold on, I'll find it.",
+        "I'll go and check.",
+        "Give me a second.",
+        "Let me ask around.",
+        "Almost there.",
+        "It must be here somewhere.",
+        "Taking a quick look."
+      ],
+      "thinking_agent": [
+        "Let me think.",
+        "Hmm, good question.",
+        "Give me a second.",
+        "Hang on, I'm thinking.",
+        "Let me think about that.",
+        "One moment.",
+        "It'll come to me.",
+        "Hmm, let's see.",
+        "Let me rack my brain.",
+        "Just a second.",
+        "The wheels are turning.",
+        "Let me get this right.",
+        "Hold that thought.",
+        "Thinking."
       ]
     },
     "butler": {
@@ -460,6 +502,24 @@
       "not_understood": [
         "I beg your pardon?",
         "I am afraid I did not understand."
+      ],
+      "thinking_home": [
+        "One moment, please.",
+        "I shall take a look.",
+        "Allow me to consult the instruments.",
+        "I shall enquire about the house.",
+        "At once, let me see.",
+        "Allow me a moment.",
+        "I shall check directly."
+      ],
+      "thinking_agent": [
+        "Allow me a moment's thought.",
+        "One moment, please.",
+        "An excellent question, one moment.",
+        "I shall consult the library.",
+        "Permit me to reflect.",
+        "Let me gather my thoughts.",
+        "This deserves some thought."
       ]
     }
   },
@@ -512,7 +572,9 @@
     "offer_reading": "a fitting sensor exists but may not be read yet; this asks whether it may be read from now on. Has to be a yes-or-no question",
     "offer_reading_choice": "two fitting sensors exist but may not be read yet; this asks which of the two may be read from now on",
     "offer_switching": "a device that was named exists but may not be switched yet; this asks whether it may be switched from now on. Has to be a yes-or-no question",
-    "not_understood": "the sentence was not understood; here a question such as \"Sorry?\" is allowed"
+    "not_understood": "the sentence was not understood; here a question such as \"Sorry?\" is allowed",
+    "thinking_home": "an AI is still looking for the answer in the values of the home; a short sentence to bridge the silence, eight words at most. Please write many different ones",
+    "thinking_agent": "an AI is still thinking about a general question; a short sentence to bridge the silence, eight words at most. Please write many different ones"
   },
   "interpreter": {
     "task": "You translate spoken sentences into fixed commands for a home control system. The sentences come from speech recognition and may contain mistakes. You do not carry out anything and do not chat. Every command you write is carried out at once.",

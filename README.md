@@ -83,6 +83,14 @@ The butler can do the same for devices: "Turn on the desk lamp" → "Desk lamp i
 
 If there is no answer and you have an agent to pass sentences on to, the butler offers to ask it. The agent then gets your question, but none of the values.
 
+### Thinking aloud
+
+An AI may need a few seconds. With **Style and behavior → Say something while thinking** the butler bridges the silence: "Let me dig through your devices." It does so once per question and only if the answer is not there right away. Commands Home Assistant understands never wait for it, and neither do sentences nobody meant for the butler.
+
+- The voice has to be able to start before the answer is complete, such as Home Assistant Cloud or Piper.
+- The satellite has to play an answer while it is still being written. On Echo devices with TECHO5, set **Reply delivery** to **Early** and **Reply buffer** to less than a second, or the text is over before it starts to play.
+- If one of them cannot do that, you hear the text only together with the answer, so better leave it off.
+
 ## Your own responses
 
 **Configure → Your own responses**, then pick a group. Leave an occasion empty to use the text of the style. A single `-` means: do it, but say nothing.
@@ -134,6 +142,7 @@ Freundlichere Antworten vom Sprachassistenten, und Stille, wenn niemand etwas wo
 - **Fragen ans Haus** (auf Wunsch): Eine KI beantwortet offene Fragen wie „Wie weit komme ich noch mit dem Auto?“ aus deinen Werten. Sie liest nur. Mit einer lokalen KI bleiben die Werte im Haus. Kleine Modelle können sich irren, verlass dich bei Wichtigem wie Türen und Schlössern nicht darauf.
 - **Fehlende Werte vorschlagen:** Gibt es zu deiner Frage einen Sensor, der noch nicht lesbar ist, bietet der Butler ihn an. Ein „Ja“ gibt ihn zum Lesen frei. Unter **Lesbare Werte und Vorschläge** nimmst du das wieder zurück.
 - **Fehlende Geräte vorschlagen** (auf Wunsch): „Schreibtischlampe an“ → „Schreibtischlampe ist noch nicht freigegeben. Möchtest du das Gerät freigeben?“ Ein „Ja“ gibt das Gerät für Assist frei und führt den Befehl aus. Einschalten unter **Lesbare Werte und Vorschläge**. Schlösser, Alarmanlagen, Garagentore und Tore bietet er nie an.
+- **Beim Nachdenken etwas sagen** (auf Wunsch): „Ich wühle mal in deinen Geräten.“ Nur, wenn eine KI einen Moment braucht; Befehle bleiben so schnell wie vorher. Die Stimme und das Gerät müssen eine Antwort schon abspielen können, während sie entsteht (bei Echos mit TECHO5: **Reply delivery** auf **Early**, **Reply buffer** unter einer Sekunde).
 - **Ab Werk lokal:** Ohne Agenten oder KI aus dem Internet verlässt nichts dein Zuhause.
 
 **Installation** (ab Home Assistant 2026.10): im Marketplace oder in HACS `https://github.com/777Timo/assist-butler` als eigenes Repository vom Typ *Integration* hinzufügen, herunterladen, Home Assistant neu starten. Danach **Einstellungen → Geräte & Dienste → Integration hinzufügen → Assist Butler**, Stil und Sprachassistenten auswählen.
