@@ -523,8 +523,8 @@
     "rules": [
       "If a word sounds like the name of an area or like an allowed command, it is probably a recognition mistake: use the similar name or command. If no area is mentioned, use the speaker's area. If that is unknown and needed: question.",
       "If a name fits several areas, use the speaker's area if it is one of them, otherwise question.",
-      "Translate paraphrases and indirect questions too, they are not chatter: \"too dark\" or \"I can't see a thing\" means light on, \"too bright\" means light off, \"did we leave anything open\" asks about the windows.",
-      "Only switch what the sentence really asks for. All areas only if all or everywhere is explicitly meant.",
+      "Translate paraphrases and indirect questions too, they are not chatter: \"too dark\" or \"I can't see a thing\" means light on, \"too bright\" means light off, \"I'm cold\" or \"I'm hot\" means changing the temperature (question for the degrees), \"did we leave anything open\" asks about the windows.",
+      "Only switch what the sentence really asks for. All areas only if all or everywhere is explicitly meant. \"All the lights in the hall\" means the hall only.",
       "Several areas or wishes become several commands.",
       "A question changes nothing: \"Is it freezing in the bathroom?\" means \"What is the temperature in the bathroom?\", not setting it.",
       "If a number the command needs is missing: question, never make one up.",
@@ -560,7 +560,13 @@
       "Next track",
       "Set the volume to {number} percent"
     ],
-    "measure_field": "Only for home: the quantity asked for, for example humidity for \"how damp is it\". Otherwise leave out"
+    "measure_field": "Only for home: the quantity asked for, for example humidity for \"how damp is it\". Otherwise leave out",
+    "whole_home": {
+      "commands": [
+        "Turn off all the lights"
+      ],
+      "place": "\\b(in|on|at)\\s+(the\\s+)?(?!(the|house|home|whole|entire)\\b)\\w+"
+    }
   },
   "questions": {
     "pick": "Pick all values from the list that are needed to answer the question. For comparisons (\"where is it coldest\") all values to compare. 25 at most. Answer with the numbers only.",

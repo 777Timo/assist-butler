@@ -18,9 +18,11 @@ from custom_components.assist_butler import interpreter
 from custom_components.assist_butler.conversation import _ANSWER_WITHIN
 from custom_components.assist_butler.interpreter import (
     CommandError,
+    Interpretation,
     clean_commands,
     compile_command,
     known_areas,
+    too_much,
 )
 from custom_components.assist_butler.responses import load_languages
 
@@ -454,3 +456,24 @@ async def test_home_assistant_knows_our_commands(home, language, text):
     results = await agent.async_recognize_intents(user_input, strict_intents_only=True)
     assert results, text
     assert not results[0].unmatched_entities
+
+
+@pytest.mark.parametrize(
+    ("language", "sentence", "expected"),
+    [
+        ("en", "kill all the lights in the study", True),
+        ("en", "kill all the lights in the house", False),
+        ("en", "kill all the lights in the whole house", False),
+        ("en", "lights out everywhere", False),
+        ("de", "Mach alle Lichter im Büro aus", True),
+        ("de", "Mach alle Lichter in der Küche aus", True),
+        ("de", "Mach im ganzen Haus alles aus", False),
+        ("de", "Mach alle Lichter im Haus aus", False),
+        ("de", "Alle Lichter aus", False),
+    ],
+)
+def test_not_the_whole_home(language, sentence, expected):
+    """All lights of one room must never become all lights."""
+    whole_home = load_languages()[language]["interpreter"]["whole_home"]
+    meaning = Interpretation("command", tuple(whole_home["commands"]))
+    assert too_much(meaning, sentence, whole_home) is expected

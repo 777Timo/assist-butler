@@ -214,6 +214,16 @@ def _read(data: Any, allowed: list[re.Pattern[str]]) -> Interpretation:
     return Interpretation(kind, commands)
 
 
+def too_much(
+    meaning: Interpretation, sentence: str, whole_home: Mapping[str, Any]
+) -> bool:
+    """Whether "all the lights in the hall" became all the lights."""
+    everywhere = {command.lower() for command in whole_home["commands"]}
+    return any(command.lower() in everywhere for command in meaning.commands) and (
+        re.search(whole_home["place"], sentence, re.IGNORECASE) is not None
+    )
+
+
 async def async_interpret(
     hass: HomeAssistant,
     entity_id: str,
@@ -293,4 +303,7 @@ async def async_interpret(
         raise InterpreterError("no answer in time") from err
     except HomeAssistantError as err:
         raise InterpreterError(str(err) or type(err).__name__) from err
-    return _read((result or {}).get("data"), allowed)
+    meaning = _read((result or {}).get("data"), allowed)
+    if own_language and too_much(meaning, sentence, texts["whole_home"]):
+        raise InterpreterError("the whole home instead of one area")
+    return meaning

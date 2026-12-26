@@ -7,6 +7,7 @@
 - Names the device if it only needs to be exposed to Assist
 - Understands questions about the home with one misheard word
 - Fewer reactions to questions people ask each other
+- Safeguard: "all the lights in the hall" can no longer turn into all the lights of the home
 
 ## 0.4.1
 

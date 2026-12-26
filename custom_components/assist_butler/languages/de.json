@@ -547,8 +547,8 @@
     "rules": [
       "Klingt ein Wort wie ein Raumname oder ein erlaubter Befehl, ist es vermutlich ein Hörfehler: Dann gilt der ähnliche Name oder Befehl. Ohne genannten Raum gilt der Raum des Sprechers. Ist er unbekannt und wird gebraucht: question.",
       "Passt ein Name auf mehrere Räume, gilt der Raum des Sprechers, wenn er einer davon ist, sonst question.",
-      "Übersetze auch Umschreibungen und indirekte Fragen, sie sind kein chatter: „zu dunkel“ oder „man sieht ja nichts“ heißt Licht an, „zu hell“ heißt Licht aus, „haben wir was offen gelassen“ fragt nach den Fenstern.",
-      "Schalte nur, was der Satz wirklich verlangt. Alle Räume nur, wenn ausdrücklich alle oder überall gemeint sind.",
+      "Übersetze auch Umschreibungen und indirekte Fragen, sie sind kein chatter: „zu dunkel“ oder „man sieht ja nichts“ heißt Licht an, „zu hell“ heißt Licht aus, „mir ist kalt“ oder „mir ist warm“ heißt Temperatur ändern (question nach der Gradzahl), „haben wir was offen gelassen“ fragt nach den Fenstern.",
+      "Schalte nur, was der Satz wirklich verlangt. Alle Räume nur, wenn ausdrücklich alle oder überall gemeint sind. „Alle Lichter im Flur“ meint nur den Flur.",
       "Mehrere Räume oder Wünsche ergeben mehrere Befehle.",
       "Eine Frage ändert nichts: „Friert man im Bad?“ heißt „Wie warm ist es im Bad?“, nicht die Temperatur einstellen.",
       "Fehlt eine Zahl, die der Befehl braucht: question, nie eine erfinden.",
@@ -584,7 +584,13 @@
       "Nächster Titel",
       "Stelle die Lautstärke auf {number} Prozent"
     ],
-    "measure_field": "Nur bei home: die gefragte Messgröße, zum Beispiel humidity bei „Wie feucht ist es“. Sonst weglassen"
+    "measure_field": "Nur bei home: die gefragte Messgröße, zum Beispiel humidity bei „Wie feucht ist es“. Sonst weglassen",
+    "whole_home": {
+      "commands": [
+        "Schalte alle Lichter aus"
+      ],
+      "place": "\\b(im|in der|in dem|am|auf der|auf dem)\\s+(?!haus|ganzen|gesamten)\\w+"
+    }
   },
   "questions": {
     "pick": "Wähle aus der Liste alle Werte, die man braucht, um die Frage zu beantworten. Bei Vergleichen („wo ist es am kältesten“) alle vergleichbaren Werte. Höchstens 25. Antworte nur mit den Nummern.",
