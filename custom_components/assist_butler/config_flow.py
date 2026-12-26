@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+import asyncio
+from collections.abc import Iterable
+import logging
 from typing import Any, override
 
 from homeassistant.components.conversation import HOME_ASSISTANT_AGENT
+from homeassistant.components.file_upload import process_uploaded_file
 from homeassistant.config_entries import (
     ConfigEntry,
     ConfigFlow,
@@ -12,6 +16,7 @@ from homeassistant.config_entries import (
     OptionsFlowWithReload,
 )
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import selector
 import probatio
@@ -32,11 +37,25 @@ from .const import (
     FILTER_MODES,
     FILTER_NORMAL,
     OCCASIONS,
+    PLACEHOLDERS,
     STYLES,
     UNRECOGNIZED_MODES,
     UNRECOGNIZED_SILENT,
 )
+from .exchange import (
+    MAX_SIZE,
+    ai_task_data,
+    from_text,
+    merge,
+    request_for_any_ai,
+    to_text,
+    usable,
+)
 from .responses import ResponseError, clean_responses
+
+_LOGGER = logging.getLogger(__name__)
+# Local models may have to be loaded first
+AI_TIMEOUT = 120
 
 
 def _choice(options: list[str], key: str) -> selector.SelectSelector:
@@ -77,7 +96,35 @@ def _agents(hass: HomeAssistant) -> selector.EntitySelector:
     )
 
 
+def _read_fields(
+    occasions: Iterable[str], user_input: dict[str, Any]
+) -> tuple[dict[str, list[str]], dict[str, str], str]:
+    """Return the valid texts, the errors by field, and the last wrong text."""
+    texts: dict[str, list[str]] = {}
+    errors: dict[str, str] = {}
+    wrong = ""
+    for occasion in occasions:
+        try:
+            texts |= clean_responses({occasion: user_input.get(occasion)})
+        except ResponseError as err:
+            errors[occasion] = err.key
+            wrong = err.text
+    return texts, errors, wrong
+
+
+def _read_upload(hass: HomeAssistant, file_id: str) -> str:
+    """Read an uploaded file (blocking)."""
+    with process_uploaded_file(hass, file_id) as path:
+        if path.stat().st_size > MAX_SIZE:
+            raise ResponseError("too_long", path.name)
+        try:
+            return path.read_text(encoding="utf-8-sig")
+        except UnicodeDecodeError as err:
+            raise ResponseError("invalid_format", path.name) from err
+
+
 _TEXTS = selector.TextSelector(selector.TextSelectorConfig(multiple=True))
+_MODE = _choice(["add", "replace"], "mode")
 
 
 class ButlerConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -120,17 +167,38 @@ class ButlerConfigFlow(ConfigFlow, domain=DOMAIN):
 class ButlerOptionsFlow(OptionsFlowWithReload):
     """Everything that can be changed later."""
 
+    _draft: dict[str, list[str]]
+    _dropped = 0
+
     @override
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Show the menu."""
-        return self.async_show_menu(
-            step_id="init", menu_options=["general", "responses", "share"]
-        )
+        options = ["general", "responses", "import", "export"]
+        if self.hass.states.async_entity_ids("ai_task"):
+            options.insert(2, "write")
+        return self.async_show_menu(step_id="init", menu_options=options)
+
+    @property
+    def _own(self) -> dict[str, list[str]]:
+        return self.config_entry.options.get(CONF_RESPONSES, {})
+
+    @property
+    def _packs(self) -> dict[str, dict[str, Any]]:
+        return self.config_entry.runtime_data.packs
+
+    @property
+    def _language(self) -> str:
+        return self.hass.config.language
 
     def _save(self, changes: dict[str, Any]) -> ConfigFlowResult:
         return self.async_create_entry(data={**self.config_entry.options, **changes})
+
+    def _save_responses(self, new: dict[str, list[str]], mode: str) -> ConfigFlowResult:
+        return self._save(
+            {CONF_RESPONSES: merge(self._own, new) if mode == "add" else new}
+        )
 
     async def async_step_general(
         self, user_input: dict[str, Any] | None = None
@@ -186,15 +254,11 @@ class ButlerOptionsFlow(OptionsFlowWithReload):
         """Edit the responses of one group."""
         errors: dict[str, str] = {}
         placeholders = {"text": ""}
-        own = self.config_entry.options.get(CONF_RESPONSES, {})
+        own = self._own
         if user_input is not None:
-            changed: dict[str, list[str]] = {}
-            for occasion in OCCASIONS[group]:
-                try:
-                    changed |= clean_responses({occasion: user_input.get(occasion)})
-                except ResponseError as err:
-                    errors[occasion] = err.key
-                    placeholders["text"] = err.text
+            changed, errors, placeholders["text"] = _read_fields(
+                OCCASIONS[group], user_input
+            )
             if not errors:
                 others = {k: v for k, v in own.items() if k not in OCCASIONS[group]}
                 return self._save({CONF_RESPONSES: {**others, **changed}})
@@ -240,27 +304,134 @@ class ButlerOptionsFlow(OptionsFlowWithReload):
         """Responses about timers, lists and problems."""
         return await self._async_step_group("other", user_input)
 
-    async def async_step_share(
+    async def async_step_export(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """All own responses as YAML, to copy out or paste in."""
+        """Show texts to copy. Nothing in here is saved."""
+        if user_input is not None:
+            return await self.async_step_init()
+        multiline = selector.TextSelector(selector.TextSelectorConfig(multiline=True))
+        return self.async_show_form(
+            step_id="export",
+            data_schema=self.add_suggested_values_to_schema(
+                probatio.Schema(
+                    {
+                        probatio.Optional("own"): multiline,
+                        probatio.Optional("request"): multiline,
+                    }
+                ),
+                {
+                    "own": to_text(self._own),
+                    "request": request_for_any_ai(self._packs, self._language),
+                },
+            ),
+            last_step=False,
+        )
+
+    async def async_step_import(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Read responses from a text or a file."""
         errors: dict[str, str] = {}
         placeholders = {"text": ""}
-        current = self.config_entry.options.get(CONF_RESPONSES, {})
         if user_input is not None:
-            current = user_input.get(CONF_RESPONSES) or {}
             try:
-                return self._save({CONF_RESPONSES: clean_responses(current)})
+                text = user_input.get("content") or ""
+                if file_id := user_input.get("file"):
+                    text = await self.hass.async_add_executor_job(
+                        _read_upload, self.hass, file_id
+                    )
+                return self._save_responses(from_text(text), user_input["mode"])
             except ResponseError as err:
                 errors["base"] = err.key
                 placeholders["text"] = err.text
+            # The uploaded file is gone once it was read
+            user_input.pop("file", None)
         return self.async_show_form(
-            step_id="share",
+            step_id="import",
             data_schema=self.add_suggested_values_to_schema(
                 probatio.Schema(
-                    {probatio.Optional(CONF_RESPONSES): selector.ObjectSelector()}
+                    {
+                        probatio.Optional("content"): selector.TextSelector(
+                            selector.TextSelectorConfig(multiline=True)
+                        ),
+                        probatio.Optional("file"): selector.FileSelector(
+                            selector.FileSelectorConfig(accept=".yaml,.yml,.txt")
+                        ),
+                        probatio.Required("mode", default="add"): _MODE,
+                    }
                 ),
-                {CONF_RESPONSES: current},
+                user_input,
+            ),
+            errors=errors,
+            description_placeholders=placeholders,
+        )
+
+    async def async_step_write(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Have an AI write responses."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            data = ai_task_data(self._packs, self._language, user_input["wish"])
+            try:
+                async with asyncio.timeout(AI_TIMEOUT):
+                    result = await self.hass.services.async_call(
+                        "ai_task",
+                        "generate_data",
+                        {**data, "entity_id": user_input["ai_task"]},
+                        blocking=True,
+                        return_response=True,
+                    )
+                self._draft, self._dropped = usable((result or {}).get("data"))
+            except TimeoutError:
+                errors["base"] = "ai_timeout"
+            except (HomeAssistantError, probatio.Invalid) as err:
+                _LOGGER.warning("Could not have responses written: %s", err)
+                errors["base"] = "ai_failed"
+            else:
+                if self._draft:
+                    return await self.async_step_review()
+                errors["base"] = "ai_failed"
+        return self.async_show_form(
+            step_id="write",
+            data_schema=self.add_suggested_values_to_schema(
+                probatio.Schema(
+                    {
+                        probatio.Required("wish"): selector.TextSelector(
+                            selector.TextSelectorConfig(multiline=True)
+                        ),
+                        probatio.Required("ai_task"): selector.EntitySelector(
+                            selector.EntitySelectorConfig(domain="ai_task")
+                        ),
+                    }
+                ),
+                user_input,
+            ),
+            errors=errors,
+            last_step=False,
+        )
+
+    async def async_step_review(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Let the user check and change the draft before it is saved."""
+        errors: dict[str, str] = {}
+        placeholders = {"text": "", "dropped": str(self._dropped)}
+        if user_input is not None:
+            texts, errors, placeholders["text"] = _read_fields(PLACEHOLDERS, user_input)
+            if not errors:
+                return self._save_responses(texts, user_input["mode"])
+        return self.async_show_form(
+            step_id="review",
+            data_schema=self.add_suggested_values_to_schema(
+                probatio.Schema(
+                    {
+                        **{probatio.Optional(o): _TEXTS for o in PLACEHOLDERS},
+                        probatio.Required("mode", default="replace"): _MODE,
+                    }
+                ),
+                user_input if user_input is not None else self._draft,
             ),
             errors=errors,
             description_placeholders=placeholders,

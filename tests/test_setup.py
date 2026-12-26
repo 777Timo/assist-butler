@@ -90,8 +90,8 @@ async def test_users_later_choice_wins(home, pipeline, setup_butler):
     assert settings(home, pipeline)[0] == "conversation.other"
 
 
-async def test_edit_and_share_responses(home, setup_butler):
-    """Edit one group, refuse mistakes, import YAML, keep other options."""
+async def test_edit_responses(home, setup_butler):
+    """Edit one group, refuse mistakes, keep other options."""
     entry = await setup_butler(style="butler", responses={"volume": ["Louder"]})
     options = home.config_entries.options
 
@@ -106,15 +106,6 @@ async def test_edit_and_share_responses(home, setup_butler):
         "style": "butler",
         "responses": {"volume": ["Louder"], "light_on": ["Hi"]},
     }
-
-    flow = await options.async_init(entry.entry_id)
-    flow = await options.async_configure(flow["flow_id"], {"next_step_id": "share"})
-    flow = await options.async_configure(flow["flow_id"], {"responses": {"x": ["y"]}})
-    assert flow["errors"] == {"base": "unknown_occasion"}
-    flow = await options.async_configure(
-        flow["flow_id"], {"responses": {"light_off": "Bye"}}
-    )
-    assert entry.options["responses"] == {"light_off": ["Bye"]}
 
 
 async def test_diagnostics_are_private(home, setup_butler):

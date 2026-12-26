@@ -26,7 +26,9 @@
         "menu_options": {
           "general": "Style and behavior",
           "responses": "Your own responses",
-          "share": "Export and import responses"
+          "write": "Have responses written",
+          "import": "Import responses",
+          "export": "Export responses, template for an AI"
         }
       },
       "general": {
@@ -57,13 +59,6 @@
           "devices": "Devices, scenes and heating",
           "media": "Media",
           "other": "Timers, lists and problems"
-        }
-      },
-      "share": {
-        "title": "Export and import responses",
-        "description": "Your own responses as YAML, to copy or paste. Saving replaces all of your own responses with this content.",
-        "data": {
-          "responses": "Your own responses"
         }
       },
       "lights": {
@@ -140,13 +135,94 @@
         "data_description": {
           "list_add": "Placeholders, in curly braces: item"
         }
+      },
+      "export": {
+        "title": "To copy",
+        "description": "Nothing is saved here. **Your own responses:** to back up or share. **Request for an AI:** paste it into any AI chat, add your wish, and paste the result under \"Import responses\".",
+        "data": {
+          "own": "Your own responses",
+          "request": "Request for an AI"
+        }
+      },
+      "import": {
+        "title": "Import responses",
+        "description": "Paste the text or pick a file. You can paste the whole answer of an AI if the list is in a code block.",
+        "data": {
+          "content": "Text",
+          "file": "File",
+          "mode": "Existing responses of your own"
+        },
+        "data_description": {
+          "file": "A file takes precedence over the text."
+        }
+      },
+      "write": {
+        "title": "Have responses written",
+        "description": "Describe what the responses should sound like. You see them before anything is saved. The AI only gets your description and the list of occasions, nothing about your home. This can take up to two minutes.",
+        "data": {
+          "wish": "Wish",
+          "ai_task": "AI"
+        },
+        "data_description": {
+          "wish": "For example: like a cheerful pirate, short and cheeky"
+        }
+      },
+      "review": {
+        "title": "Check the draft",
+        "description": "Change or delete what you do not like. Empty: text of the chosen style. Sorted out as unusable: {dropped}",
+        "data": {
+          "light_on": "Light on",
+          "light_off": "Light off",
+          "light_all_on": "All lights on",
+          "light_all_off": "All lights off",
+          "light_brightness": "Brightness changed",
+          "light_color": "Light color changed",
+          "cover_open": "Cover opened",
+          "cover_close": "Cover closed",
+          "cover_position": "Cover moved to position",
+          "device_on": "Device on",
+          "device_off": "Device off",
+          "scene_on": "Scene or script started",
+          "climate_temperature": "Temperature set",
+          "media_next": "Next track",
+          "media_previous": "Previous track",
+          "media_pause": "Media paused",
+          "media_resume": "Media resumed",
+          "volume": "Volume changed",
+          "timer_cancel": "Timer canceled",
+          "timer_pause": "Timer paused",
+          "timer_resume": "Timer resumed",
+          "list_add": "Added to a list",
+          "partly_failed": "Only partly worked",
+          "failed": "Did not work",
+          "not_understood": "Not understood",
+          "mode": "Existing responses of your own"
+        },
+        "data_description": {
+          "light_on": "Placeholders, in curly braces: area, name",
+          "light_off": "Placeholders, in curly braces: area, name",
+          "light_brightness": "Placeholders, in curly braces: area, name, brightness",
+          "light_color": "Placeholders, in curly braces: area, name",
+          "cover_open": "Placeholders, in curly braces: area, name",
+          "cover_close": "Placeholders, in curly braces: area, name",
+          "cover_position": "Placeholders, in curly braces: area, name, position",
+          "device_on": "Placeholders, in curly braces: area, name",
+          "device_off": "Placeholders, in curly braces: area, name",
+          "scene_on": "Placeholders, in curly braces: name",
+          "climate_temperature": "Placeholders, in curly braces: area, name, temperature",
+          "list_add": "Placeholders, in curly braces: item"
+        }
       }
     },
     "error": {
       "invalid_braces": "Curly braces are only for placeholders: \"{text}\"",
       "unknown_placeholder": "This placeholder does not exist here: \"{text}\"",
       "unknown_occasion": "This occasion does not exist: \"{text}\"",
-      "invalid_format": "Expected a list of texts per occasion: \"{text}\""
+      "invalid_format": "Expected a list of texts per occasion: \"{text}\"",
+      "too_long": "This is too long: \"{text}\"",
+      "nothing_found": "No responses were found in there.",
+      "ai_failed": "The AI did not come up with usable responses. See the log for details.",
+      "ai_timeout": "The AI took too long. Try again."
     }
   },
   "selector": {
@@ -168,6 +244,12 @@
         "off": "Off",
         "normal": "Normal",
         "strict": "Strict"
+      }
+    },
+    "mode": {
+      "options": {
+        "add": "Keep and add to them",
+        "replace": "Replace them with these"
       }
     }
   }

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- Have responses written: describe the style, pick an AI set up in Home Assistant, check the draft, save
+- Template to copy into any other AI chat
+- Import from a text or a file, adding to your own responses or replacing them
+
 ## 0.2.0
 
 - Pass on what Home Assistant does not understand to an agent of your choice

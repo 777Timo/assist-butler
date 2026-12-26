@@ -343,5 +343,48 @@
         "Das habe ich leider nicht verstanden."
       ]
     }
+  },
+  "prompt": {
+    "task": "Schreibe kurze Antworten für einen Sprachassistenten im Haus. Er sagt sie laut, nachdem er einen Befehl ausgeführt hat.",
+    "language": "Sprache",
+    "wish": "Gewünschter Stil",
+    "your_wish": "HIER DEINEN WUNSCH EINTRAGEN, z. B. wie ein Pirat",
+    "placeholders": "mögliche Platzhalter",
+    "rules": [
+      "Je Anlass 2 bis 4 verschiedene Antworten, höchstens etwa 6 Wörter.",
+      "Keine Rückfragen, keine Emojis, keine Regieanweisungen, keine Abkürzungen: alles wird vorgelesen.",
+      "Nichts behaupten, was der Anlass nicht hergibt. Nicht erwähnen, welches Gerät gemeint war, außer über einen Platzhalter.",
+      "Bei Fehlern muss sofort klar sein, dass es nicht geklappt hat.",
+      "Platzhalter genau so schreiben wie angegeben, mit geschweiften Klammern, und nur beim jeweiligen Anlass. Je Anlass mindestens eine Antwort ohne Platzhalter.",
+      "Für {area} und {name} wird der reine Name eingesetzt, z. B. „Küche“ oder „Stehlampe“. Darum nie Artikel oder Wörter wie „im“ davor, sondern z. B. „{name}: läuft.“"
+    ],
+    "format": "Antworte nur mit einem YAML-Codeblock in genau diesem Aufbau. Die Schlüssel bleiben unverändert, jede Antwort steht in Anführungszeichen:"
+  },
+  "occasions": {
+    "light_on": "Licht wurde eingeschaltet",
+    "light_off": "Licht wurde ausgeschaltet",
+    "light_all_on": "alle Lichter wurden eingeschaltet",
+    "light_all_off": "alle Lichter wurden ausgeschaltet",
+    "light_brightness": "Helligkeit wurde geändert, heller oder dunkler",
+    "light_color": "Lichtfarbe wurde geändert",
+    "cover_open": "Rollladen, Vorhang oder Markise öffnet sich gerade",
+    "cover_close": "Rollladen, Vorhang oder Markise schließt sich gerade",
+    "cover_position": "Rollladen fährt auf eine Position in Prozent",
+    "device_on": "ein Gerät wurde eingeschaltet",
+    "device_off": "ein Gerät wurde ausgeschaltet",
+    "scene_on": "eine Szene oder ein Skript wurde gestartet",
+    "climate_temperature": "Solltemperatur wurde eingestellt",
+    "media_next": "nächster Titel wird gespielt",
+    "media_previous": "voriger Titel wird gespielt",
+    "media_pause": "Wiedergabe wurde angehalten",
+    "media_resume": "Wiedergabe läuft weiter",
+    "volume": "Lautstärke wurde geändert, lauter oder leiser",
+    "timer_cancel": "ein Timer wurde gestoppt",
+    "timer_pause": "ein Timer wurde angehalten",
+    "timer_resume": "ein angehaltener Timer läuft weiter",
+    "list_add": "etwas wurde auf eine Liste gesetzt",
+    "partly_failed": "der Befehl hat nur zum Teil geklappt",
+    "failed": "der Befehl hat nicht geklappt",
+    "not_understood": "der Satz wurde nicht verstanden, hier ist eine Rückfrage wie „Wie bitte?“ erlaubt"
   }
 }

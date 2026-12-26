@@ -333,5 +333,48 @@
         "I am afraid I did not understand."
       ]
     }
+  },
+  "prompt": {
+    "task": "Write short replies for a voice assistant in a home. It says them out loud after carrying out a command.",
+    "language": "Language",
+    "wish": "Style",
+    "your_wish": "PUT YOUR WISH HERE, e.g. like a pirate",
+    "placeholders": "possible placeholders",
+    "rules": [
+      "2 to 4 different replies per occasion, about 6 words at most.",
+      "No questions back, no emojis, no stage directions, no abbreviations: everything is read out.",
+      "Do not claim anything the occasion does not say. Do not mention which device was meant, except with a placeholder.",
+      "For problems it must be clear at once that it did not work.",
+      "Write placeholders exactly as given, in curly braces, and only for their occasion. At least one reply per occasion without a placeholder.",
+      "{area} and {name} are replaced by the bare name, such as \"Hallway\" or \"Reading corner\". The reply must still be correct with any name."
+    ],
+    "format": "Answer with a YAML code block only, in exactly this structure. Keep the keys as they are and put every reply in quotes:"
+  },
+  "occasions": {
+    "light_on": "a light was turned on",
+    "light_off": "a light was turned off",
+    "light_all_on": "all lights were turned on",
+    "light_all_off": "all lights were turned off",
+    "light_brightness": "brightness was changed, brighter or darker",
+    "light_color": "light color was changed",
+    "cover_open": "a blind, curtain or awning is opening",
+    "cover_close": "a blind, curtain or awning is closing",
+    "cover_position": "a cover is moving to a position in percent",
+    "device_on": "a device was turned on",
+    "device_off": "a device was turned off",
+    "scene_on": "a scene or script was started",
+    "climate_temperature": "target temperature was set",
+    "media_next": "the next track is played",
+    "media_previous": "the previous track is played",
+    "media_pause": "playback was paused",
+    "media_resume": "playback continues",
+    "volume": "volume was changed, louder or quieter",
+    "timer_cancel": "a timer was canceled",
+    "timer_pause": "a timer was paused",
+    "timer_resume": "a paused timer continues",
+    "list_add": "something was added to a list",
+    "partly_failed": "the command only partly worked",
+    "failed": "the command did not work",
+    "not_understood": "the sentence was not understood; here a question such as \"Sorry?\" is allowed"
   }
 }

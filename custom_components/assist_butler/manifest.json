@@ -7,7 +7,8 @@
   "config_flow": true,
   "dependencies": [
     "assist_pipeline",
-    "conversation"
+    "conversation",
+    "file_upload"
   ],
   "documentation": "https://github.com/777Timo/assist-butler",
   "integration_type": "service",
@@ -15,5 +16,5 @@
   "issue_tracker": "https://github.com/777Timo/assist-butler/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.2.0"
+  "version": "0.3.0"
 }

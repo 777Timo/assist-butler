@@ -26,7 +26,9 @@
         "menu_options": {
           "general": "Stil und Verhalten",
           "responses": "Eigene Antworten",
-          "share": "Antworten exportieren und importieren"
+          "write": "Antworten schreiben lassen",
+          "import": "Antworten importieren",
+          "export": "Antworten exportieren, Vorlage für eine KI"
         }
       },
       "general": {
@@ -57,13 +59,6 @@
           "devices": "Geräte, Szenen und Heizung",
           "media": "Musik",
           "other": "Timer, Listen und Fehler"
-        }
-      },
-      "share": {
-        "title": "Antworten exportieren und importieren",
-        "description": "Deine eigenen Antworten als YAML, zum Kopieren oder Einfügen. Beim Speichern ersetzt der Inhalt alle eigenen Antworten.",
-        "data": {
-          "responses": "Eigene Antworten"
         }
       },
       "lights": {
@@ -140,13 +135,94 @@
         "data_description": {
           "list_add": "Platzhalter in geschweiften Klammern: item"
         }
+      },
+      "export": {
+        "title": "Zum Kopieren",
+        "description": "Hier wird nichts gespeichert. **Eigene Antworten:** zum Sichern oder Teilen. **Auftrag für eine KI:** in einen beliebigen KI-Chat einfügen, deinen Wunsch ergänzen und das Ergebnis unter „Antworten importieren“ einfügen.",
+        "data": {
+          "own": "Eigene Antworten",
+          "request": "Auftrag für eine KI"
+        }
+      },
+      "import": {
+        "title": "Antworten importieren",
+        "description": "Füge den Text ein oder wähle eine Datei. Von einer KI kannst du die ganze Antwort einfügen, sofern die Liste in einem Codeblock steht.",
+        "data": {
+          "content": "Text",
+          "file": "Datei",
+          "mode": "Vorhandene eigene Antworten"
+        },
+        "data_description": {
+          "file": "Eine Datei hat Vorrang vor dem Text."
+        }
+      },
+      "write": {
+        "title": "Antworten schreiben lassen",
+        "description": "Beschreibe, wie die Antworten klingen sollen. Du siehst sie, bevor etwas gespeichert wird. Die KI bekommt nur deine Beschreibung und die Liste der Anlässe, nichts über dein Zuhause. Das kann bis zu zwei Minuten dauern.",
+        "data": {
+          "wish": "Wunsch",
+          "ai_task": "KI"
+        },
+        "data_description": {
+          "wish": "Zum Beispiel: wie ein gut gelaunter Pirat, kurz und frech"
+        }
+      },
+      "review": {
+        "title": "Vorschlag prüfen",
+        "description": "Ändere oder lösche, was dir nicht gefällt. Leer: Text aus dem gewählten Stil. Aussortiert, weil unbrauchbar: {dropped}",
+        "data": {
+          "light_on": "Licht an",
+          "light_off": "Licht aus",
+          "light_all_on": "Alle Lichter an",
+          "light_all_off": "Alle Lichter aus",
+          "light_brightness": "Helligkeit geändert",
+          "light_color": "Lichtfarbe geändert",
+          "cover_open": "Rollladen auf",
+          "cover_close": "Rollladen zu",
+          "cover_position": "Rollladen auf Position",
+          "device_on": "Gerät an",
+          "device_off": "Gerät aus",
+          "scene_on": "Szene oder Skript gestartet",
+          "climate_temperature": "Temperatur eingestellt",
+          "media_next": "Nächster Titel",
+          "media_previous": "Voriger Titel",
+          "media_pause": "Musik angehalten",
+          "media_resume": "Musik läuft weiter",
+          "volume": "Lautstärke geändert",
+          "timer_cancel": "Timer gestoppt",
+          "timer_pause": "Timer angehalten",
+          "timer_resume": "Timer läuft weiter",
+          "list_add": "Auf die Liste gesetzt",
+          "partly_failed": "Nur teilweise geklappt",
+          "failed": "Nicht geklappt",
+          "not_understood": "Nicht verstanden",
+          "mode": "Vorhandene eigene Antworten"
+        },
+        "data_description": {
+          "light_on": "Platzhalter in geschweiften Klammern: area, name",
+          "light_off": "Platzhalter in geschweiften Klammern: area, name",
+          "light_brightness": "Platzhalter in geschweiften Klammern: area, name, brightness",
+          "light_color": "Platzhalter in geschweiften Klammern: area, name",
+          "cover_open": "Platzhalter in geschweiften Klammern: area, name",
+          "cover_close": "Platzhalter in geschweiften Klammern: area, name",
+          "cover_position": "Platzhalter in geschweiften Klammern: area, name, position",
+          "device_on": "Platzhalter in geschweiften Klammern: area, name",
+          "device_off": "Platzhalter in geschweiften Klammern: area, name",
+          "scene_on": "Platzhalter in geschweiften Klammern: name",
+          "climate_temperature": "Platzhalter in geschweiften Klammern: area, name, temperature",
+          "list_add": "Platzhalter in geschweiften Klammern: item"
+        }
       }
     },
     "error": {
       "invalid_braces": "Geschweifte Klammern sind nur für Platzhalter da: „{text}“",
       "unknown_placeholder": "Diesen Platzhalter gibt es hier nicht: „{text}“",
       "unknown_occasion": "Diesen Anlass gibt es nicht: „{text}“",
-      "invalid_format": "Erwartet wird je Anlass eine Liste von Texten: „{text}“"
+      "invalid_format": "Erwartet wird je Anlass eine Liste von Texten: „{text}“",
+      "too_long": "Das ist zu lang: „{text}“",
+      "nothing_found": "Darin waren keine Antworten zu finden.",
+      "ai_failed": "Die KI hat keine brauchbaren Antworten geliefert. Einzelheiten stehen im Protokoll.",
+      "ai_timeout": "Die KI hat zu lange gebraucht. Versuche es noch einmal."
     }
   },
   "selector": {
@@ -168,6 +244,12 @@
         "off": "Aus",
         "normal": "Normal",
         "strict": "Streng"
+      }
+    },
+    "mode": {
+      "options": {
+        "add": "Behalten und ergänzen",
+        "replace": "Durch diese ersetzen"
       }
     }
   }

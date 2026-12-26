@@ -43,7 +43,15 @@ In these assistants the butler becomes the conversation agent, and *Prefer handl
 
 Some occasions know more and can use placeholders such as `{area}`, `{name}` or `{temperature}`. A text is only used if all of its placeholders are known, so add at least one without any.
 
-**Export and import** shows all of your own texts as YAML, to share or back up:
+### Have them written
+
+**Configure → Have responses written:** describe the style ("like a cheerful pirate"), pick an AI that is set up in Home Assistant (AI Task), check the draft, save. The AI writes the texts once; after that they are used locally. It only gets your description and the list of occasions, nothing about your home.
+
+Any other AI works too: **Configure → Export responses** has a ready-made request to copy. Add your wish, then paste the answer under **Import responses**.
+
+### Share and import
+
+**Export responses** shows your own texts, **Import responses** takes a text or a file and adds to your own responses or replaces them:
 
 ```yaml
 light_on:
@@ -72,6 +80,7 @@ uv pip install -r requirements_test.txt
 Freundlichere Antworten vom Sprachassistenten, und Stille, wenn niemand etwas wollte.
 
 - **Antworten, die dir gefallen:** drei Stile (Sachlich, Locker, Butler) und eigene Texte, einfach in der Oberfläche.
+- **Antworten schreiben lassen:** Stil beschreiben, KI auswählen, Vorschlag prüfen, speichern. Oder die Vorlage in einen beliebigen KI-Chat kopieren und das Ergebnis importieren.
 - **Schweigen bei Fehlalarm:** Hat nur der Fernseher das Aktivierungswort gesagt, bleibt es still.
 - **Home Assistant behält die Kontrolle:** Der Butler ändert nur den Wortlaut der Antwort. Erfolg meldet er nur, wenn Home Assistant Erfolg meldet. Auskünfte und Antworten eigener Automationen bleiben unverändert.
 - **Mit deiner KI oder ohne:** Auf Wunsch bekommt ein Agent deiner Wahl, was Home Assistant nicht versteht. Gesprächsfetzen werden vorher lokal aussortiert.
