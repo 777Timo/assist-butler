@@ -149,6 +149,7 @@ def instructions(
     history: Iterable[tuple[str, str]],
     sentence: str,
     kinds: Iterable[str] = KINDS,
+    address: str = "",
 ) -> str:
     """Everything the AI gets to know."""
     texts = pack["interpreter"]
@@ -166,7 +167,7 @@ def instructions(
         *(f"- {' = '.join(names)}" for names in areas),
         "",
         texts["rules_title"],
-        *(f"- {rule}" for rule in texts["rules"]),
+        *(f"- {rule}" for rule in (*texts["rules"], address) if rule),
     ]
     if hints.strip():
         lines += ["", texts["hints_title"], hints.strip()]
@@ -186,6 +187,11 @@ def _read(data: Any, allowed: list[re.Pattern[str]]) -> Interpretation:
         if not isinstance(question, str) or not question.strip():
             raise InterpreterError("a question without a text")
         return Interpretation(kind, question=" ".join(question.split())[:200])
+    if kind == HOME:
+        # Without recognition mistakes, and complete if it was an answer to us
+        question = data.get("question")
+        text = " ".join(question.split())[:200] if isinstance(question, str) else ""
+        return Interpretation(kind, question=text)
     if kind != COMMAND:
         return Interpretation(kind)
 
@@ -217,6 +223,7 @@ async def async_interpret(
     device_id: str | None,
     context: Context,
     home_questions: bool,
+    address: str = "",
 ) -> Interpretation:
     """Ask the AI what was meant. Raises InterpreterError."""
     # Built-in commands only help in the language they are written in
@@ -245,6 +252,7 @@ async def async_interpret(
                         history=history,
                         sentence=sentence,
                         kinds=kinds,
+                        address=address,
                     ),
                     "structure": {
                         "kind": {

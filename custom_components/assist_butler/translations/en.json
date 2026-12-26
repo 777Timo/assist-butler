@@ -37,6 +37,7 @@
         "data": {
           "style": "Response style",
           "fallback_agent": "Pass on what was not understood to",
+          "agent_names": "Names of the agent",
           "unrecognized": "When something was not understood",
           "filter": "Filter for scraps of conversation",
           "extra_fillers": "Additional filler words",
@@ -45,6 +46,7 @@
         },
         "data_description": {
           "fallback_agent": "Optional. This agent only gets sentences that Home Assistant does not understand itself and that are no scraps of conversation. If it uses an internet service, those sentences leave your home. What the agent may do is set up there.",
+          "agent_names": "For asking the agent directly: \"Ask Jeeves why the sky is blue\". Add spellings that speech recognition comes up with, too.",
           "unrecognized": "Scraps of conversation stay unanswered even with \"Reply briefly\".",
           "filter": "The filter works locally, on the recognized text only.",
           "extra_fillers": "Sentences made up of filler words only count as scraps of conversation.",

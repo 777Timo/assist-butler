@@ -274,3 +274,93 @@ def test_small_helpers():
     assert tidy_numbers(text, comma) == "21 °C, 0,2 kWh, 24.12.2026 at 22:15"
     with pytest.raises(QuestionError):
         check("unknown", facts, TEXTS)
+
+
+async def test_corrected_question(home, setup_butler, ai):
+    """The local AI gets the question without recognition mistakes."""
+    await setup_butler(**OPTIONS)
+    ai.kinds = [{"kind": "home", "question": "How far will the car go?"}]
+    ai.local = ["1, 2, 3, 4", "It can go 164 km."]
+    assert spoken(await say(home, "how far will the cat go")) == "It can go 164 km."
+    assert all("the car go?" in text for text in ai.asked[LOCAL])
+    assert "the cat go" not in ai.asked[LOCAL][1]
+
+
+@pytest.mark.parametrize(
+    ("style", "rule"),
+    [("casual", "Be casual"), ("butler", "Be formal"), ("neutral", "matter-of-fact")],
+)
+async def test_address(home, setup_butler, ai, style, rule):
+    """Both AIs speak to people the way the chosen style does."""
+    await setup_butler(**{**OPTIONS, "style": style})
+    ai.kinds = [HOME]
+    ai.local = ["1", "UNKNOWN"]
+    await say(home, "how far will the car get me")
+    assert rule in ai.asked[AI][0]
+    assert rule in ai.asked[LOCAL][1]
+
+
+async def test_picking_takes_too_long(home, setup_butler, monkeypatch):
+    """A model that lists numbers forever does not use up all the time."""
+    calls = []
+
+    async def answer(call):
+        if call.data["entity_id"] == AI:
+            return {"data": HOME}
+        calls.append(call)
+        if len(calls) == 1:
+            return await home.loop.create_future()
+        return {"data": "It is on."}
+
+    home.services.async_register(
+        "ai_task", "generate_data", answer, supports_response=SupportsResponse.ONLY
+    )
+    monkeypatch.setattr(questions, "PICK_TIMEOUT", 0.01)
+    await setup_butler(**OPTIONS)
+    assert spoken(await say(home, "is the lamp fine")) == "It is on."
+
+
+def test_topics():
+    """People and temperatures are found whatever they are called."""
+    facts = [
+        Fact("Person Tim", "Home", "person"),
+        Fact("Thermostat (Hall)", "heat, measured 16", "temperature"),
+        Fact("Power", "900 W", "sensor"),
+    ]
+    assert picked([], "is anyone at home", facts, TEXTS) == [facts[0]]
+    assert picked([], "which room is the coldest", facts, TEXTS) == [facts[1]]
+
+
+def test_extremes():
+    """Comparing is not left to the AI."""
+    rooms = [
+        Fact(name, f"heat, measured {value}, set to 30", "temperature")
+        for name, value in (("Hall", 16), ("Attic", 21), ("Cellar", 16))
+    ]
+    warmest, coldest = questions.extremes(rooms, TEXTS)
+    assert warmest.startswith("Warmest: Attic")
+    assert "Hall" in coldest
+    assert "Cellar" in coldest
+    assert "Attic" not in coldest
+    assert questions.extremes(rooms[:2], TEXTS) == []
+    thermostats = [Fact(f"Room {n}", f"measured {n}", "climate") for n in (18, 19, 20)]
+    warmest, coldest = questions.extremes([*rooms, *thermostats], TEXTS)
+    assert warmest.startswith("Warmest: Room 20")
+    assert coldest.startswith("Coldest: Room 18")
+
+
+def test_no_idea_in_other_words():
+    """Saying so in a sentence is still no answer."""
+    with pytest.raises(QuestionError):
+        check("I don't know how full it is.", [], TEXTS)
+
+
+async def test_topic_needs_no_picking(home, setup_butler, ai):
+    """If the topic says which values it takes, the AI is asked only once."""
+    home.states.async_set("person.tim", "home", {"friendly_name": "Tim"})
+    await setup_butler(**{**OPTIONS, "home_entities": ["person.tim"]})
+    ai.kinds = [HOME]
+    ai.local = ["Tim is at home."]
+    assert spoken(await say(home, "is anyone at home")) == "Tim is at home."
+    assert len(ai.asked[LOCAL]) == 1
+    assert "Person Tim: " in ai.asked[LOCAL][0]

@@ -87,6 +87,14 @@
     "stop",
     "mind"
   ],
+  "ask": [
+    "ask"
+  ],
+  "address": {
+    "neutral": "Be matter-of-fact.",
+    "casual": "Be casual and friendly.",
+    "butler": "Be formal and polite, like a butler."
+  },
   "styles": {
     "neutral": {
       "light_on": [
@@ -451,7 +459,7 @@
     "kinds": {
       "command": "a wish or a question that can be met with the allowed commands",
       "question": "a wish to the home is clearly meant, but something is missing, for example the area or the temperature. Also: the sentence is clearly addressed to you, but because of a recognition mistake you are not sure what is meant. Then offer your reading: \"Did you mean …?\"",
-      "home": "a question about the home, its devices, cars, consumption, waste collection or the people in it for which there is no allowed command",
+      "home": "a question about the home, its devices, cars, consumption, waste collection or the people in it for which there is no allowed command. Write the corrected question into question",
       "knowledge": "a complete question or request to an assistant that has nothing to do with the home: general knowledge, maths, translations, TV, \"how are you\"",
       "impossible": "a clear request to the home for which there is no allowed command, for example opening a lock",
       "chatter": "understandable, but neither a wish nor a question to you: statements, people talking to each other. The wake word often triggers by mistake",
@@ -479,7 +487,7 @@
     "you_asked": "Your question about it",
     "sentence": "Sentence",
     "commands_field": "Only for command: the commands in the allowed wording, one per item",
-    "question_field": "Only for question: the short question",
+    "question_field": "For question: your short question. For home: the speaker's question as a complete sentence, recognition mistakes corrected, paraphrases replaced with the names from the hints and what is missing filled in from the earlier sentence, otherwise unchanged",
     "commands": [
       "Turn (on|off) the lights {area}",
       "Turn off all the lights",
@@ -552,6 +560,45 @@
       "curtain",
       "awning",
       "cover"
+    ],
+    "topics": [
+      {
+        "kinds": [
+          "climate",
+          "temperature"
+        ],
+        "words": [
+          "cold",
+          "cool",
+          "warm",
+          "hot",
+          "temperature"
+        ]
+      },
+      {
+        "kinds": [
+          "person"
+        ],
+        "words": [
+          "anyone",
+          "anybody",
+          "someone",
+          "somebody",
+          "nobody",
+          "at home",
+          "who is"
+        ]
+      }
+    ],
+    "highest": "Warmest",
+    "lowest": "Coldest",
+    "no_idea": [
+      "do not know",
+      "don't know",
+      "no information",
+      "not known",
+      "cannot say",
+      "can't say"
     ]
   }
 }

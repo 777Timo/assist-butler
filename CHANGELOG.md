@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.1
+
+- The response style also decides how the AI speaks to you: casual, or formal like a butler
+- Ask your agent by name: "Ask Jeeves why the sky is blue" (**Style and behavior → Names of the agent**)
+- Questions about the home are corrected before they go to the AI that answers them, and an answer to "Which one?" is combined with the question before
+- "Where is it coldest?" and "Is anyone at home?" are faster and no longer left to the AI to work out
+- An AI that takes too long to pick values is cut short
+- Fix: "I don't know how full it is" counted as an answer
+
 ## 0.4.0
 
 - Understand loosely worded sentences: an AI translates them into commands Home Assistant knows. Only allowed commands are carried out, and your own response style applies to them too

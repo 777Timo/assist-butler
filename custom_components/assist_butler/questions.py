@@ -30,6 +30,8 @@ _LOGGER = logging.getLogger(__name__)
 
 # Somebody is standing there, waiting; a local model may take a while
 TIMEOUT = 25
+# Small models sometimes go on listing numbers forever
+PICK_TIMEOUT = 6
 MAX_PICKED = 25
 MAX_SIMILAR = 12
 # Local models forget the beginning of long texts
@@ -55,6 +57,11 @@ _SKIPPED = {
 _OPENINGS = {"door", "garage_door", "opening", "window"}
 OPENING = "opening"
 COVER = "cover"
+PERSON = "person"
+TEMPERATURE = "temperature"
+CLIMATE = "climate"
+# From here on it is worth saying which value is the highest
+_MANY = 3
 # What matters is in the attributes: attribute -> key of its label
 _ATTRIBUTES = {
     "climate": {"current_temperature": "measured", "temperature": "target"},
@@ -180,8 +187,42 @@ def collect(
         kind = state.domain
         if state.attributes.get("device_class") in _OPENINGS:
             kind = OPENING
+        elif area and state.attributes.get("device_class") == TEMPERATURE:
+            kind = TEMPERATURE
         facts.append(Fact(label, _value(hass, state, texts), kind))
     return list(dict.fromkeys(facts))
+
+
+def about(question: str, facts: list[Fact], texts: Mapping[str, Any]) -> list[int]:
+    """Facts that belong to the topic of a question, whatever they are called."""
+    asked = question.lower()
+    kinds = {
+        kind
+        for topic in texts["topics"]
+        if any(word in asked for word in topic["words"])
+        for kind in topic["kinds"]
+    }
+    return [index for index, fact in enumerate(facts) if fact.kind in kinds]
+
+
+def extremes(facts: list[Fact], texts: Mapping[str, Any]) -> list[str]:
+    """Say which room is the warmest and the coldest. Models get that wrong."""
+    # Thermostats stand for rooms, a sensor may as well be in a fridge
+    thermostats = [fact for fact in facts if fact.kind == CLIMATE]
+    if len(thermostats) >= _MANY:
+        facts = thermostats
+    rooms = [
+        (numbers[0][0], fact)
+        for fact in facts
+        if fact.kind in (CLIMATE, TEMPERATURE) and (numbers := _numbers(fact.value))
+    ]
+    if len(rooms) < _MANY:
+        return []
+    values = [value for value, _ in rooms]
+    return [
+        f"{texts[key]}: {', '.join(str(f) for value, f in rooms if value == limit)}"
+        for key, limit in (("highest", max(values)), ("lowest", min(values)))
+    ]
 
 
 def _alike(word: str, label: str) -> bool:
@@ -230,7 +271,12 @@ def picked(
     """The values the AI picked, and those that look like the question."""
     numbers = [int(n) - 1 for a in answers for n in re.findall(r"\d{1,5}", a)]
     chosen = [n for n in dict.fromkeys(numbers) if 0 <= n < len(facts)][:MAX_PICKED]
-    result = [facts[n] for n in dict.fromkeys([*chosen, *similar(question, facts)])]
+    result = [
+        facts[n]
+        for n in dict.fromkeys(
+            [*about(question, facts, texts), *chosen, *similar(question, facts)]
+        )
+    ]
     asked = question.lower()
     if any(fact.kind == OPENING for fact in result) and not any(
         word in asked for word in texts["covers"]
@@ -247,9 +293,14 @@ def answering(
     speaker_area: str | None,
     hints: str,
     now: datetime,
+    address: str = "",
 ) -> str:
     """Request to answer from the values."""
-    lines = [texts["answer"], *(f"- {rule}" for rule in texts["rules"]), ""]
+    lines = [
+        texts["answer"],
+        *(f"- {rule}" for rule in (*texts["rules"], address) if rule),
+        "",
+    ]
     if hints.strip():
         lines += [f"{texts['hints']}: {hints.strip()}", ""]
     lines += [
@@ -258,6 +309,7 @@ def answering(
         "",
         f"{texts['values']}:",
         *(f"- {fact}" for fact in by_size(facts)),
+        *(f"- {line}" for line in extremes(facts, texts)),
         "",
         f"{texts['question']}: {question}",
     ]
@@ -320,6 +372,8 @@ def check(
     """Return the answer, or raise QuestionError if it cannot be trusted."""
     if not answer or "UNKNOWN" in answer.upper():
         raise QuestionError("the values were not enough")
+    if any(words in answer.lower() for words in texts["no_idea"]):
+        raise QuestionError("the AI did not know")
     if len(answer) > MAX_ANSWER:
         raise QuestionError("the answer was a speech")
     if invented(answer, facts, *sources):
@@ -337,6 +391,7 @@ async def async_answer(
     hints: str,
     speaker_area: str | None,
     context: Context,
+    address: str = "",
 ) -> str:
     """Answer a question about the home. Raises QuestionError."""
     texts = pack["questions"]
@@ -345,10 +400,19 @@ async def async_answer(
     numbers: list[str] = []
     try:
         async with asyncio.timeout(TIMEOUT):
-            for request in picking(question, facts, texts, hints):
+            # No need to pick if the topic already says which values it takes
+            requests = (
+                []
+                if about(question, facts, texts)
+                else picking(question, facts, texts, hints)
+            )
+            for request in requests:
                 try:
-                    numbers.append(await _async_ask(hass, entity_id, context, request))
-                except HomeAssistantError as err:
+                    async with asyncio.timeout(PICK_TIMEOUT):
+                        numbers.append(
+                            await _async_ask(hass, entity_id, context, request)
+                        )
+                except (HomeAssistantError, TimeoutError) as err:
                     # What looks like the question is often enough
                     _LOGGER.debug("Picking values failed: %s", err)
             chosen = picked(numbers, question, facts, texts)
@@ -362,6 +426,7 @@ async def async_answer(
                 speaker_area=speaker_area,
                 hints=hints,
                 now=now,
+                address=address,
             )
             answer = await _async_ask(hass, entity_id, context, request)
     except TimeoutError as err:

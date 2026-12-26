@@ -5,6 +5,8 @@ from homeassistant.core import Context
 from homeassistant.helpers import intent
 import pytest
 
+from custom_components.assist_butler.chatter import for_agent
+
 AGENT = "conversation.assist_butler"
 OTHER = "test_agent"
 
@@ -138,3 +140,29 @@ async def test_can_be_cleared(home, setup_butler, agent):
     await home.async_block_till_done()
     assert spoken(await say(home, "who was Mozart")) == ""
     assert agent.heard == []
+
+
+@pytest.mark.parametrize(
+    ("sentence", "request_"),
+    [
+        ("Ask Jeeves why the sky is blue", "why the sky is blue"),
+        ("ask old jeeves: what is 2 + 2?", "what is 2 + 2?"),
+        ("Ask Mr. X, please", None),
+        ("Ask Jeeves", None),
+        ("Did you ask Jeeves about it", None),
+    ],
+)
+def test_ask_by_name(sentence, request_):
+    """Only what comes after the name is passed on."""
+    assert for_agent(sentence, ["ask"], ["Jeeves", " "]) == request_
+    assert for_agent(sentence, ["ask"], []) is None
+
+
+async def test_agent_is_asked_by_name(home, setup_butler):
+    """Then nobody else is asked, not even Home Assistant."""
+    fake = FakeAgent(home)
+    conversation.agent_manager.get_agent_manager(home).async_set_agent(OTHER, fake)
+    await setup_butler(fallback_agent=OTHER, agent_names=["Jeeves"])
+    result = await say(home, "Ask Jeeves to turn on the lamp")
+    assert spoken(result) == "heard to turn on the lamp"
+    assert result.response.speech_slots["assist_butler"] == "agent"

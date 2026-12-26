@@ -37,6 +37,7 @@
         "data": {
           "style": "Antwortstil",
           "fallback_agent": "Nicht Verstandenes weitergeben an",
+          "agent_names": "Namen des Agenten",
           "unrecognized": "Wenn etwas nicht verstanden wurde",
           "filter": "Filter für Gesprächsfetzen",
           "extra_fillers": "Zusätzliche Füllwörter",
@@ -45,6 +46,7 @@
         },
         "data_description": {
           "fallback_agent": "Optional. Dieser Agent bekommt nur Sätze, die Home Assistant nicht selbst versteht und die kein Gesprächsfetzen sind. Nutzt er einen Internetdienst, verlassen diese Sätze dein Zuhause. Was der Agent darf, legst du bei ihm fest.",
+          "agent_names": "Damit lässt sich der Agent direkt ansprechen: „Frag Jeeves, warum der Himmel blau ist“. Trage auch Schreibweisen ein, die bei der Spracherkennung herauskommen.",
           "unrecognized": "Auch bei „Kurz antworten“ bleiben erkannte Gesprächsfetzen still.",
           "filter": "Der Filter arbeitet nur lokal mit dem erkannten Text.",
           "extra_fillers": "Sätze, die nur aus Füllwörtern bestehen, gelten als Gesprächsfetzen.",

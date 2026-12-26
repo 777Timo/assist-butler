@@ -25,8 +25,9 @@ from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import ButlerConfigEntry
-from .chatter import is_chatter, normalize
+from .chatter import for_agent, is_chatter, normalize
 from .const import (
+    CONF_AGENT_NAMES,
     CONF_EXTRA_COMMANDS,
     CONF_EXTRA_FILLERS,
     CONF_FALLBACK_AGENT,
@@ -36,8 +37,10 @@ from .const import (
     CONF_HOME_ENTITIES,
     CONF_INTERPRETER,
     CONF_MAX_WORDS,
+    CONF_STYLE,
     CONF_UNRECOGNIZED,
     DEFAULT_MAX_WORDS,
+    DEFAULT_STYLE,
     DOMAIN,
     FILTER_NORMAL,
     UNRECOGNIZED_REPLY,
@@ -154,6 +157,15 @@ class ButlerEntity(ConversationEntity):
             user_input = replace(user_input, text=offer)
             sentence = normalize(offer)
             waiting = True
+        elif (
+            self._fallback_agent
+            and not waiting
+            and (request := self._for_agent(user_input))
+        ):
+            # "Ask Jeeves why the sky is blue"
+            user_input = replace(user_input, text=request)
+            sentence = normalize(request)
+            waiting = True
         expected = waiting or bool(history)
 
         if sentence and not expected:
@@ -259,6 +271,7 @@ class ButlerEntity(ConversationEntity):
                 device_id=user_input.device_id,
                 context=user_input.context,
                 home_questions=bool(options.get(CONF_HOME_AI)),
+                address=self._address(pack_language),
             )
         except InterpreterError as err:
             # The sentence itself only goes into the log if somebody asks for it
@@ -285,7 +298,11 @@ class ButlerEntity(ConversationEntity):
                 _INTERPRETER,
             )
         if meaning.kind == HOME and options.get(CONF_HOME_AI):
-            return await self._async_ask_home_ai(user_input, chat_log), _HOME_AI
+            question = meaning.question or user_input.text.strip()
+            return (
+                await self._async_ask_home_ai(question, user_input, chat_log),
+                _HOME_AI,
+            )
         if meaning.kind == IMPOSSIBLE:
             return self._say("not_possible", language, chat_log), _INTERPRETER
         if meaning.kind == CHATTER:
@@ -293,41 +310,56 @@ class ButlerEntity(ConversationEntity):
         return None, _AGENT if meaning.kind == KNOWLEDGE else _NOBODY
 
     async def _async_ask_home_ai(
-        self, user_input: ConversationInput, chat_log: ChatLog
+        self, question: str, user_input: ConversationInput, chat_log: ChatLog
     ) -> ConversationResult:
         """Have a question about the home answered from its values."""
         options = self._entry.options
         packs = self._entry.runtime_data.packs
         language = user_input.language
+        pack_language = pick_language(packs, language)
         try:
             text = await async_answer(
                 self.hass,
                 options[CONF_HOME_AI],
-                pack=packs[pick_language(packs, language)],
-                question=user_input.text.strip(),
+                pack=packs[pack_language],
+                question=question,
                 extra=options.get(CONF_HOME_ENTITIES, []),
                 hints=options.get(CONF_HINTS) or "",
                 speaker_area=speaker_area_name(self.hass, user_input.device_id),
                 context=user_input.context,
+                address=self._address(pack_language),
             )
         except QuestionError as err:
             _LOGGER.info("A question about the home was not answered: %s", err)
             if not self._fallback_agent:
                 return self._say("no_answer", language, chat_log)
             result = self._say("offer_agent", language, chat_log)
-            sentence = user_input.text.strip()
             asked = result.response.speech["plain"]["speech"]
             self._questions[chat_log.conversation_id] = (
                 monotonic(),
-                [(sentence, asked)],
+                [(question, asked)],
             )
-            self._offers[chat_log.conversation_id] = sentence
+            self._offers[chat_log.conversation_id] = question
             return ConversationResult(
                 result.response, chat_log.conversation_id, continue_conversation=True
             )
         response = intent.IntentResponse(language=language)
         response.async_set_speech(text)
         return ConversationResult(response, chat_log.conversation_id)
+
+    def _address(self, pack_language: str) -> str:
+        """How the chosen style speaks to people, as a rule for an AI."""
+        pack = self._entry.runtime_data.packs[pack_language]
+        return pack["address"][self._entry.options.get(CONF_STYLE, DEFAULT_STYLE)]
+
+    def _for_agent(self, user_input: ConversationInput) -> str | None:
+        """Return the request if somebody asked for the agent by name."""
+        packs = self._entry.runtime_data.packs
+        return for_agent(
+            user_input.text,
+            packs[pick_language(packs, user_input.language)]["ask"],
+            self._entry.options.get(CONF_AGENT_NAMES, []),
+        )
 
     def _yes_or_no(self, user_input: ConversationInput) -> bool | None:
         """Return whether a sentence agrees or declines, None if it says more."""

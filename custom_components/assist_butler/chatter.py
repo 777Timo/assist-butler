@@ -43,3 +43,17 @@ def is_chatter(text: str, *, mode: str, fillers: Iterable[str], max_words: int) 
         return True
     # Strict: a long sentence that is nearly all filler words
     return mode == FILTER_STRICT and len(words) >= 5 and len(others) == 1
+
+
+def for_agent(text: str, verbs: Iterable[str], names: Iterable[str]) -> str | None:
+    """Return what somebody is to be asked: "Ask Jeeves why ..." -> "why ..."."""
+    names = [re.escape(name.strip()) for name in names if name.strip()]
+    if not names:
+        return None
+    match = re.fullmatch(
+        rf"\W*(?:{'|'.join(map(re.escape, verbs))})\s+(?:\w+\s+)??"
+        rf"(?:{'|'.join(names)})\b[\s,:.]*(\w.*)",
+        text.strip(),
+        re.IGNORECASE | re.DOTALL,
+    )
+    return match[1] if match else None

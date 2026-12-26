@@ -98,6 +98,15 @@
     "egal",
     "stopp"
   ],
+  "ask": [
+    "frag",
+    "frage"
+  ],
+  "address": {
+    "neutral": "Formuliere sachlich und ohne Anrede, zum Beispiel „Welcher Raum?“ oder „Ist … gemeint?“.",
+    "casual": "Falls du die Person ansprichst, dann mit „du“, nie mit „Sie“.",
+    "butler": "Falls du die Person ansprichst, dann höflich mit „Sie“, nie mit „du“."
+  },
   "styles": {
     "neutral": {
       "light_on": [
@@ -464,7 +473,7 @@
     "kinds": {
       "command": "ein Wunsch oder eine Auskunft, die sich mit den erlaubten Befehlen erfüllen lässt",
       "question": "ein Wunsch ans Haus ist klar gemeint, aber eine Angabe fehlt, zum Beispiel der Raum oder die Temperatur. Auch: Der Satz ist eindeutig an dich gerichtet, du bist dir wegen eines Hörfehlers aber nicht sicher, was gemeint ist. Dann nenne deine Deutung: „Meintest du …?“",
-      "home": "eine Frage zum Zuhause, zu Geräten, Autos, Verbrauch, Terminen der Müllabfuhr oder Personen im Haus, für die es keinen passenden erlaubten Befehl gibt",
+      "home": "eine Frage zum Zuhause, zu Geräten, Autos, Verbrauch, Terminen der Müllabfuhr oder Personen im Haus, für die es keinen passenden erlaubten Befehl gibt. Schreibe die berichtigte Frage in question",
       "knowledge": "eine vollständige Frage oder Bitte an einen Assistenten, die nichts mit dem Haus zu tun hat: Allgemeinwissen, Rechnen, Übersetzen, Fernsehprogramm, „Wie geht es dir“",
       "impossible": "eine eindeutige Aufforderung ans Haus, für die es keinen erlaubten Befehl gibt, zum Beispiel ein Schloss öffnen",
       "chatter": "verständlich, aber weder Wunsch noch Frage an dich: Feststellungen, Gespräche zwischen Menschen. Das Aktivierungswort löst oft aus Versehen aus",
@@ -492,7 +501,7 @@
     "you_asked": "Deine Rückfrage darauf",
     "sentence": "Satz",
     "commands_field": "Nur bei command: die Befehle im erlaubten Wortlaut, einer je Eintrag",
-    "question_field": "Nur bei question: die kurze Rückfrage",
+    "question_field": "Bei question: die kurze Rückfrage. Bei home: die Frage des Sprechers als vollständiger Satz, Hörfehler berichtigt, Umschreibungen durch die Namen aus den Hinweisen ersetzt und Fehlendes aus dem vorigen Satz ergänzt, sonst unverändert",
     "commands": [
       "Schalte das Licht {area} (an|aus)",
       "Schalte alle Lichter aus",
@@ -566,6 +575,48 @@
       "vorh",
       "gardine",
       "beschattung"
+    ],
+    "topics": [
+      {
+        "kinds": [
+          "climate",
+          "temperature"
+        ],
+        "words": [
+          "kält",
+          "kalt",
+          "kühl",
+          "warm",
+          "wärm",
+          "heiß",
+          "temperatur"
+        ]
+      },
+      {
+        "kinds": [
+          "person"
+        ],
+        "words": [
+          "jemand",
+          "niemand",
+          "zu hause",
+          "zuhause",
+          "daheim",
+          "wer ist"
+        ]
+      }
+    ],
+    "highest": "Am wärmsten",
+    "lowest": "Am kältesten",
+    "no_idea": [
+      "weiß nicht",
+      "weiß ich nicht",
+      "weißt nicht",
+      "wissen nicht",
+      "keine angabe",
+      "keine information",
+      "nicht bekannt",
+      "kann ich nicht sagen"
     ]
   }
 }

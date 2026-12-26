@@ -35,6 +35,7 @@ In these assistants the butler becomes the conversation agent, and *Prefer handl
 | Response style | Neutral, casual or butler | Casual |
 | Pass on what was not understood to | An agent for everything Home Assistant does not understand itself | None |
 | When something was not understood | Stay silent or reply briefly | Stay silent |
+| Names of the agent | "Ask Jeeves why the sky is blue" goes straight to your agent. Add spellings that speech recognition comes up with | |
 | Filter for scraps of conversation | Off, normal or strict. Scraps are never answered, even with "Reply briefly" | Normal |
 | Additional filler words | Sentences made up of filler words only count as scraps | – |
 | Maximum length | Longer sentences that were not understood count as scraps | 30 words |
@@ -46,6 +47,8 @@ In these assistants the butler becomes the conversation agent, and *Prefer handl
 1. Home Assistant always goes first, then scraps of conversation are filtered out. Only what is left goes to the AI.
 2. The AI rewrites the sentence as one or more commands from a list. It has no access to your home. If it writes anything that is not on the list, its answer is thrown away.
 3. Home Assistant carries out the commands, and the butler answers in your style.
+
+The style also decides how the AI speaks to you.
 
 If something is missing or unclear, the butler asks back: "Which room?" or "Did you mean the blinds?".
 

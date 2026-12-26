@@ -23,6 +23,7 @@ import probatio
 
 from .assistants import list_assistants
 from .const import (
+    CONF_AGENT_NAMES,
     CONF_ASSISTANTS,
     CONF_EXTRA_COMMANDS,
     CONF_EXTRA_FILLERS,
@@ -221,6 +222,7 @@ class ButlerOptionsFlow(OptionsFlowWithReload):
                     STYLES, CONF_STYLE
                 ),
                 probatio.Optional(CONF_FALLBACK_AGENT): _agents(self.hass),
+                probatio.Optional(CONF_AGENT_NAMES, default=[]): _TEXTS,
                 probatio.Required(
                     CONF_UNRECOGNIZED, default=UNRECOGNIZED_SILENT
                 ): _choice(UNRECOGNIZED_MODES, CONF_UNRECOGNIZED),
