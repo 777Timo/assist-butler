@@ -1,11 +1,11 @@
 {
   "domain": "assist_butler",
   "name": "Assist Butler",
-  "codeowners": [
-    "@777Timo"
-  ],
   "after_dependencies": [
     "assist_satellite"
+  ],
+  "codeowners": [
+    "@777Timo"
   ],
   "config_flow": true,
   "dependencies": [
