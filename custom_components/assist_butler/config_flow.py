@@ -34,7 +34,12 @@ from .const import (
     CONF_HOME_AI,
     CONF_HOME_ENTITIES,
     CONF_INTERPRETER,
+    CONF_LEARN,
     CONF_MAX_WORDS,
+    CONF_PHRASES,
+    CONF_QUIET_LEVELS,
+    CONF_QUIET_PLAYERS,
+    CONF_QUIETER,
     CONF_RESPONSES,
     CONF_STYLE,
     CONF_SUGGEST,
@@ -63,6 +68,16 @@ from .exchange import (
     usable,
 )
 from .interpreter import CommandError, clean_commands
+from .learning import Learned
+from .phrases import (
+    ACTIONS,
+    COMMANDS,
+    REPLIES,
+    SENTENCES,
+    ActionsError,
+    async_check_actions,
+    compile_sentence,
+)
 from .readable import readable, split, suggest_mode
 from .responses import ResponseError, clean_responses, pick_language
 
@@ -138,6 +153,7 @@ def _read_upload(hass: HomeAssistant, file_id: str) -> str:
 
 _TEXTS = selector.TextSelector(selector.TextSelectorConfig(multiple=True))
 _MODE = _choice(["add", "replace"], "mode")
+_NEW = "new"
 
 
 class ButlerConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -181,17 +197,20 @@ class ButlerOptionsFlow(OptionsFlowWithReload):
     """Everything that can be changed later."""
 
     _draft: dict[str, list[str]]
+    _shown: dict[str, Learned]
     _dropped = 0
+    # Which of the own sentences is being edited, None for a new one
+    _phrase: int | None = None
 
     @override
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Show the menu."""
-        options = ["general", "responses", "import", "export"]
+        options = ["general", "phrases", "quieter", "responses", "import", "export"]
         if self.hass.states.async_entity_ids("ai_task"):
-            options[1:1] = ["interpreter", "readable"]
-            options.insert(4, "write")
+            options[1:1] = ["interpreter", "learned", "readable"]
+            options.insert(7, "write")
         return self.async_show_menu(step_id="init", menu_options=options)
 
     @property
@@ -306,6 +325,173 @@ class ButlerOptionsFlow(OptionsFlowWithReload):
                     }
                 ),
                 user_input if user_input is not None else self.config_entry.options,
+            ),
+            errors=errors,
+            description_placeholders=placeholders,
+        )
+
+    async def async_step_learned(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Show what was learned, and forget what is taken off the list."""
+        memory = self.config_entry.runtime_data.memory
+        known = {str(index): item for index, item in enumerate(memory.known)}
+        if user_input is not None:
+            kept = user_input.get("sentences", [])
+            memory.forget(self._shown[i].key for i in self._shown if i not in kept)
+            return self._save({CONF_LEARN: user_input[CONF_LEARN]})
+        # Something may be learned while the form is open
+        self._shown = known
+        schema: dict[Any, Any] = {
+            probatio.Required(
+                CONF_LEARN, default=self.config_entry.options.get(CONF_LEARN, False)
+            ): selector.BooleanSelector()
+        }
+        if known:
+            schema[probatio.Optional("sentences")] = selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=[
+                        selector.SelectOptionDict(value=index, label=item.label)
+                        for index, item in known.items()
+                    ],
+                    multiple=True,
+                    mode=selector.SelectSelectorMode.LIST,
+                )
+            )
+        return self.async_show_form(
+            step_id="learned",
+            data_schema=self.add_suggested_values_to_schema(
+                probatio.Schema(schema), {"sentences": list(known)}
+            ),
+        )
+
+    async def async_step_quieter(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Pick what is turned down while somebody talks to a satellite."""
+        if user_input is not None:
+            players = user_input.get(CONF_QUIET_PLAYERS, [])
+            levels = self.config_entry.options.get(CONF_QUIET_LEVELS, {})
+            return self._save(
+                {
+                    CONF_QUIETER: user_input[CONF_QUIETER],
+                    CONF_QUIET_PLAYERS: players,
+                    CONF_QUIET_LEVELS: {
+                        p: v for p, v in levels.items() if p in players
+                    },
+                }
+            )
+        return self.async_show_form(
+            step_id="quieter",
+            data_schema=self.add_suggested_values_to_schema(
+                probatio.Schema(
+                    {
+                        probatio.Required(
+                            CONF_QUIETER, default=True
+                        ): selector.BooleanSelector(),
+                        probatio.Optional(CONF_QUIET_PLAYERS): selector.EntitySelector(
+                            selector.EntitySelectorConfig(
+                                domain="media_player", multiple=True
+                            )
+                        ),
+                    }
+                ),
+                self.config_entry.options,
+            ),
+        )
+
+    @property
+    def _phrases(self) -> list[dict[str, Any]]:
+        return self.config_entry.options.get(CONF_PHRASES, [])
+
+    async def async_step_phrases(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Pick one of the own sentences, or a new one."""
+        if user_input is not None:
+            picked = user_input["phrase"]
+            self._phrase = None if picked == _NEW else int(picked)
+            return await self.async_step_phrase()
+        if not self._phrases:
+            return await self.async_step_phrase()
+        return self.async_show_form(
+            step_id="phrases",
+            data_schema=probatio.Schema(
+                {
+                    probatio.Required("phrase", default=_NEW): selector.SelectSelector(
+                        selector.SelectSelectorConfig(
+                            options=[
+                                selector.SelectOptionDict(
+                                    value=_NEW, label="New sentence"
+                                ),
+                                *(
+                                    selector.SelectOptionDict(
+                                        value=str(index), label=phrase[SENTENCES][0]
+                                    )
+                                    for index, phrase in enumerate(self._phrases)
+                                ),
+                            ],
+                            translation_key="phrase",
+                            mode=selector.SelectSelectorMode.LIST,
+                        )
+                    )
+                }
+            ),
+            last_step=False,
+        )
+
+    async def async_step_phrase(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Edit what can be said, and what happens then."""
+        errors: dict[str, str] = {}
+        placeholders = {"text": ""}
+        phrases = [*self._phrases]
+        if user_input is not None:
+            if user_input.pop("delete", False) and self._phrase is not None:
+                del phrases[self._phrase]
+                return self._save({CONF_PHRASES: phrases})
+            new = {
+                key: [text.strip() for text in user_input.get(key, []) if text.strip()]
+                for key in (SENTENCES, COMMANDS, REPLIES)
+            }
+            new[ACTIONS] = user_input.get(ACTIONS) or []
+            try:
+                for sentence in new[SENTENCES]:
+                    compile_sentence(sentence)
+                await async_check_actions(self.hass, new[ACTIONS])
+            except CommandError as err:
+                errors[SENTENCES] = "invalid_command"
+                placeholders["text"] = str(err)
+            except ActionsError as err:
+                errors[ACTIONS] = "invalid_actions"
+                placeholders["text"] = str(err)
+            if not errors and not new[SENTENCES]:
+                errors[SENTENCES] = "no_sentence"
+            if not errors and not (new[COMMANDS] or new[ACTIONS] or new[REPLIES]):
+                errors["base"] = "does_nothing"
+            if not errors:
+                if self._phrase is None:
+                    phrases.append(new)
+                else:
+                    phrases[self._phrase] = new
+                return self._save({CONF_PHRASES: phrases})
+        schema: dict[Any, Any] = {
+            probatio.Required(SENTENCES): _TEXTS,
+            probatio.Optional(COMMANDS): _TEXTS,
+            probatio.Optional(ACTIONS): selector.ActionSelector(),
+            probatio.Optional(REPLIES): _TEXTS,
+        }
+        if self._phrase is not None:
+            schema[probatio.Optional("delete", default=False)] = (
+                selector.BooleanSelector()
+            )
+        current = {} if self._phrase is None else phrases[self._phrase]
+        return self.async_show_form(
+            step_id="phrase",
+            data_schema=self.add_suggested_values_to_schema(
+                probatio.Schema(schema),
+                user_input if user_input is not None else current,
             ),
             errors=errors,
             description_placeholders=placeholders,

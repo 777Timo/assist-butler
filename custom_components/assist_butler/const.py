@@ -17,6 +17,11 @@ CONF_SUGGEST: Final = "suggest"
 CONF_DECLINED: Final = "declined"
 CONF_UNRECOGNIZED: Final = "unrecognized"
 CONF_THINK_ALOUD: Final = "think_aloud"
+CONF_LEARN: Final = "learn"
+CONF_PHRASES: Final = "phrases"
+CONF_QUIETER: Final = "quieter"
+CONF_QUIET_PLAYERS: Final = "quiet_players"
+CONF_QUIET_LEVELS: Final = "quiet_levels"
 CONF_FILTER: Final = "filter"
 CONF_EXTRA_FILLERS: Final = "extra_fillers"
 CONF_MAX_WORDS: Final = "max_words"
@@ -45,6 +50,8 @@ FILTER_STRICT: Final = "strict"
 FILTER_MODES: Final = [FILTER_OFF, FILTER_NORMAL, FILTER_STRICT]
 
 DEFAULT_MAX_WORDS: Final = 30
+# Percent
+DEFAULT_QUIET_LEVEL: Final = 5
 # As many as one sentence may turn into, e.g. one for each room
 MAX_COMMANDS: Final = 20
 FALLBACK_LANGUAGE: Final = "en"
@@ -96,8 +103,11 @@ OCCASIONS: Final[dict[str, dict[str, tuple[str, ...]]]] = {
         "offer_reading": ("name",),
         "offer_reading_choice": ("name", "other"),
         "offer_switching": ("name",),
+        "ask_what": ("name",),
         "not_understood": (),
         "ask_again": (),
+        "forgotten": (),
+        "phrase_done": (),
         "thinking_home": (),
         "thinking_agent": (),
     },

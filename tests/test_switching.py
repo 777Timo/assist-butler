@@ -14,7 +14,7 @@ from pytest_homeassistant.common import MockConfigEntry
 from custom_components.assist_butler.readable import _SECURES
 
 from .test_fallback import say, spoken
-from .test_interpreter import AI, ai, command  # noqa: F401
+from .test_interpreter import AI, command
 
 DESK = "light.desk"
 ASKED = "Desk lamp is not exposed. Expose the device?"
@@ -133,7 +133,7 @@ async def test_never_offered(home, setup_butler):
         assert not result.continue_conversation, sentence
 
 
-async def test_with_an_ai(home, setup_butler, ai, light_on, desk):  # noqa: F811
+async def test_with_an_ai(home, setup_butler, ai, light_on, desk):
     """A device that was named clearly does not need the AI."""
     await setup_butler(interpreter=AI, style="neutral", suggest="switching")
     result = await say(home, "turn on the desk lamp")
@@ -174,7 +174,7 @@ async def test_question_is_no_command(home, setup_butler, desk):
     assert not (await say(home, "is the desk lamp on")).continue_conversation
 
 
-async def test_rewritten_command(home, setup_butler, ai, light_on, desk):  # noqa: F811
+async def test_rewritten_command(home, setup_butler, ai, light_on, desk):
     """The only lamp of a room, after an AI made sense of the sentence."""
     # The AI may only name areas with something in them
     add(home, "sensor.office", "Office damp", exposed=True)
@@ -200,7 +200,7 @@ async def test_rewritten_command(home, setup_butler, ai, light_on, desk):  # noq
 async def test_no_silence_after_a_question(
     home,
     setup_butler,
-    ai,  # noqa: F811
+    ai,
     answer,
     kind,
     expected,

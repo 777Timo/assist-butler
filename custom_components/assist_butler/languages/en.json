@@ -99,6 +99,32 @@
     "nah",
     "later"
   ],
+  "refers_back": [
+    "again",
+    "too",
+    "them",
+    "same",
+    "there",
+    "back",
+    "undo",
+    "other"
+  ],
+  "wrong": [
+    "wrong",
+    "incorrect",
+    "nonsense"
+  ],
+  "wrong_more": [
+    "what",
+    "meant",
+    "said",
+    "mean",
+    "did",
+    "didn't",
+    "want",
+    "wanted",
+    "understood"
+  ],
   "both": [
     "both",
     "all"
@@ -227,11 +253,22 @@
       "offer_switching": [
         "{name} is not exposed. Expose the device?"
       ],
+      "ask_what": [
+        "What should I do with {name}?",
+        "{name}, on or off?",
+        "I heard {name}. What should happen with it?"
+      ],
       "not_understood": [
         "I did not understand that."
       ],
       "ask_again": [
         "I did not understand that. Yes or no?"
+      ],
+      "forgotten": [
+        "That is forgotten."
+      ],
+      "phrase_done": [
+        "Done."
       ],
       "thinking_home": [
         "One moment.",
@@ -369,6 +406,11 @@
       "offer_switching": [
         "{name} isn't exposed to me yet. Do you want to expose the device?"
       ],
+      "ask_what": [
+        "What should I do with {name}?",
+        "{name}, on or off?",
+        "I heard {name}. What should happen with it?"
+      ],
       "not_understood": [
         "Sorry?",
         "I didn't catch that."
@@ -376,6 +418,14 @@
       "ask_again": [
         "I didn't catch that. Yes or no?",
         "Sorry, was that a yes or a no?"
+      ],
+      "forgotten": [
+        "Okay, I'll forget that.",
+        "Alright, I won't remember it that way."
+      ],
+      "phrase_done": [
+        "Done.",
+        "On it."
       ],
       "thinking_home": [
         "Hang on, let me look around.",
@@ -518,6 +568,11 @@
       "offer_switching": [
         "{name} has not been entrusted to me yet. Would you like to expose the device?"
       ],
+      "ask_what": [
+        "What should I do with {name}?",
+        "{name}, on or off?",
+        "I heard {name}. What should happen with it?"
+      ],
       "not_understood": [
         "I beg your pardon?",
         "I am afraid I did not understand."
@@ -525,6 +580,14 @@
       "ask_again": [
         "I am afraid I did not understand. Yes or no?",
         "I beg your pardon, yes or no?"
+      ],
+      "forgotten": [
+        "My apologies, I shall forget that.",
+        "Very well, I shall not remember it that way."
+      ],
+      "phrase_done": [
+        "Very well.",
+        "It is done."
       ],
       "thinking_home": [
         "One moment, please.",
@@ -595,8 +658,11 @@
     "offer_reading": "a fitting sensor exists but may not be read yet; this asks whether it may be read from now on. Has to be a yes-or-no question",
     "offer_reading_choice": "two fitting sensors exist but may not be read yet; this asks which of the two may be read from now on",
     "offer_switching": "a device that was named exists but may not be switched yet; this asks whether it may be switched from now on. Has to be a yes-or-no question",
+    "ask_what": "a device was named, but the rest was not understood; this asks what should happen with it",
     "not_understood": "the sentence was not understood; here a question such as \"Sorry?\" is allowed",
     "ask_again": "the answer to a yes or no question was unclear and is asked for once more; must ask for yes or no",
+    "forgotten": "somebody says the command before was misunderstood; the assistant will not remember that meaning",
+    "phrase_done": "a routine set up by the user was started",
     "thinking_home": "an AI is still looking for the answer in the values of the home; a short sentence to bridge the silence, eight words at most. Please write many different ones",
     "thinking_agent": "an AI is still thinking about a general question; a short sentence to bridge the silence, eight words at most. Please write many different ones"
   },

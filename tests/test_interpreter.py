@@ -40,29 +40,6 @@ def agent(home):
     return fake
 
 
-@pytest.fixture
-def ai(home):
-    """Stand in for the AI: gives the answers in the list, remembers the requests."""
-
-    class FakeAI:
-        def __init__(self):
-            self.answers = []
-            self.asked = []
-
-        async def answer(self, call):
-            self.asked.append(call.data["instructions"])
-            answer = self.answers.pop(0)
-            if isinstance(answer, Exception):
-                raise answer
-            return {"data": answer}
-
-    fake = FakeAI()
-    home.services.async_register(
-        "ai_task", "generate_data", fake.answer, supports_response=SupportsResponse.ONLY
-    )
-    return fake
-
-
 def command(*commands):
     """Answer of an AI that found commands."""
     return {"kind": "command", "commands": list(commands)}

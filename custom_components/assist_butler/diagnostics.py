@@ -18,6 +18,9 @@ from .const import (
     CONF_HOME_AI,
     CONF_HOME_ENTITIES,
     CONF_INTERPRETER,
+    CONF_PHRASES,
+    CONF_QUIET_LEVELS,
+    CONF_QUIET_PLAYERS,
     CONF_RESPONSES,
     DATA_ORIGINALS,
 )
@@ -40,6 +43,9 @@ async def async_get_config_entry_diagnostics(
         CONF_HOME_ENTITIES,
         CONF_DECLINED,
         CONF_AGENT_NAMES,
+        CONF_PHRASES,
+        CONF_QUIET_LEVELS,
+        CONF_QUIET_PLAYERS,
     )
     return {
         "options": {k: v for k, v in entry.options.items() if k not in private},
@@ -52,6 +58,9 @@ async def async_get_config_entry_diagnostics(
         "home_ai": bool(entry.options.get(CONF_HOME_AI)),
         "home_entities": len(readable(hass, entry)),
         "declined": len(entry.options.get(CONF_DECLINED, [])),
+        "learned": len(entry.runtime_data.memory.known),
+        "quiet_players": len(entry.options.get(CONF_QUIET_PLAYERS, [])),
+        "phrases": len(entry.options.get(CONF_PHRASES, [])),
         "extra_commands": len(entry.options.get(CONF_EXTRA_COMMANDS, [])),
         "extra_fillers": len(entry.options.get(CONF_EXTRA_FILLERS, [])),
         "assistants": len(entry.options.get(CONF_ASSISTANTS, [])),

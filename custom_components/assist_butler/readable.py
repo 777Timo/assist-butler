@@ -23,6 +23,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import label_registry as lr
 
+from .chatter import normalize
 from .const import (
     CONF_DECLINED,
     CONF_HOME_ENTITIES,
@@ -53,6 +54,9 @@ _SENSITIVE = {
 }
 _SENSITIVE_COVERS = {"door", "garage", "gate"}
 # What may be offered for switching. Never locks, alarms, valves or scripts.
+# With more, it is probably a conversation about the device
+_FEW_WORDS = 4
+
 _SWITCHABLE = {
     "climate",
     "cover",
@@ -377,6 +381,31 @@ async def async_named_device(
         if may_offer(hass, entry, suggestion):
             found.append(suggestion)
     return found[0] if len(found) == 1 else None
+
+
+def mentioned(hass: HomeAssistant, text: str) -> str | None:
+    """The name of an exposed device in a sentence of a few words.
+
+    The longest one counts: "desk lamp" is not about the "desk".
+    """
+    words = normalize(text)
+    if not 0 < len(words.split()) <= _FEW_WORDS:
+        return None
+    registry = er.async_get(hass)
+    found: set[str] = set()
+    for state in hass.states.async_all(_SWITCHABLE):
+        if not async_should_expose(hass, "conversation", state.entity_id):
+            continue
+        entity = registry.async_get(state.entity_id)
+        if _secures(hass, state, entity):
+            continue
+        aliases = [a for a in entity.aliases if isinstance(a, str)] if entity else []
+        found |= {
+            name
+            for name in (state.name, *aliases)
+            if normalize(name) and f" {normalize(name)} " in f" {words} "
+        }
+    return max(sorted(found), key=len) if found else None
 
 
 def not_exposed(

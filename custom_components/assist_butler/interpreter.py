@@ -224,6 +224,21 @@ def too_much(
     )
 
 
+def allowed_patterns(
+    hass: HomeAssistant, commands: Iterable[str]
+) -> list[re.Pattern[str]]:
+    """What a command has to look like."""
+    names = [name for group in known_areas(hass).values() for name in group]
+    return [compile_command(command, names) for command in commands]
+
+
+def allowed_commands(
+    pack: Mapping[str, Any], own_language: bool, extra: Iterable[str]
+) -> list[str]:
+    """Built-in commands only help in the language they are written in."""
+    return [*(pack["interpreter"]["commands"] if own_language else ()), *extra]
+
+
 async def async_interpret(
     hass: HomeAssistant,
     entity_id: str,
@@ -241,12 +256,9 @@ async def async_interpret(
     address: str = "",
 ) -> Interpretation:
     """Ask the AI what was meant. Raises InterpreterError."""
-    # Built-in commands only help in the language they are written in
-    commands = [*(pack["interpreter"]["commands"] if own_language else ())]
-    commands += extra_commands
+    commands = allowed_commands(pack, own_language, extra_commands)
     areas = known_areas(hass)
-    names = [name for group in areas.values() for name in group]
-    allowed = [compile_command(command, names) for command in commands]
+    allowed = allowed_patterns(hass, commands)
     texts = pack["interpreter"]
     kinds = [kind for kind in KINDS if kind != HOME or home_questions]
     try:

@@ -59,6 +59,16 @@ If something is missing or unclear, the butler asks back: "Which room?" or "Did 
 
 The AI gets the sentence, the area of the speaker, the names of your areas, the allowed commands and your hints. The built-in commands exist in English and German; in other languages add your own.
 
+### Learned sentences
+
+**Configure → Learned sentences → Learn sentences**. Once the AI has translated a sentence the same way twice in the same area, and it worked, the butler carries it out at once from then on: faster, free, and without internet access if the AI is a cloud service.
+
+- Say "wrong" within a minute if that is not what you meant. The butler forgets it and does not rely on that meaning again. It does not undo what was done.
+- Sentences that refer to something before ("the same again") are not learned, nor are questions.
+- The list shows everything learned so far. Untick a sentence to forget it.
+
+Off by default, as it stores what was said. It stays in Home Assistant's own storage and is deleted with the integration.
+
 ### Questions about the home
 
 Pick an **AI for questions about the home** on the same page. It first picks the values it needs from a list of names and then answers from those values only. It cannot switch anything. An answer with a number that is not among the values is thrown away.
@@ -90,6 +100,31 @@ An AI may need a few seconds. With **Style and behavior → Say something while 
 - The voice has to be able to start before the answer is complete, such as Home Assistant Cloud or Piper.
 - The satellite has to play an answer while it is still being written. On Echo devices with TECHO5, set **Reply delivery** to **Early** and **Reply buffer** to less than a second, or the text is over before it starts to play.
 - If one of them cannot do that, you hear the text only together with the answer, so better leave it off.
+
+## Your own sentences and routines
+
+**Configure → Your own sentences and routines**. Decide what happens when somebody says a sentence:
+
+| Field | Meaning |
+|---|---|
+| Sentences | What can be said, e.g. `[we are] going to (bed\|sleep)` |
+| Commands | Sentences Home Assistant understands, e.g. `Turn off all the lights` |
+| Actions | Anything an automation can do. Variables: `sentence`, `area`, `device_id`, `satellite_id` |
+| Replies | One of them is said; a single `-` for none |
+
+Your own sentences come before everything else and need no AI. Anyone within earshot can say them, so think twice before you open a door this way.
+
+## Asking back about a device
+
+If somebody names an exposed device in a sentence of up to four words, but the rest got lost, the butler asks: "Lamp Armin" – "What should I do with Lamp?" – "On". This needs an AI as interpreter or fallback; without one Home Assistant answers itself. Locks, gates and alarms are left out.
+
+## Quieter television and music
+
+**Configure → Quieter television and music**, then pick media players. While a voice satellite in the same area is listening, asking or answering, they are turned down. Two seconds after it is done they are as loud as before.
+
+- A switch entity turns this on and off, and each player gets a number entity for its quiet volume (5 % at first).
+- Players that are off, muted or quiet already are left alone. If you change the volume meanwhile, your choice stays.
+- The wake word itself still has to get through at full volume.
 
 ## Ask yes or no questions
 

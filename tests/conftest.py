@@ -1,6 +1,7 @@
 """Shared fixtures: a small, made-up home."""
 
 from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
+from homeassistant.core import SupportsResponse
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
@@ -58,3 +59,26 @@ def setup_butler(home):
         return entry
 
     return _setup
+
+
+@pytest.fixture
+def ai(home):
+    """Stand in for the AI: gives the answers in the list, remembers the requests."""
+
+    class FakeAI:
+        def __init__(self):
+            self.answers = []
+            self.asked = []
+
+        async def answer(self, call):
+            self.asked.append(call.data["instructions"])
+            answer = self.answers.pop(0)
+            if isinstance(answer, Exception):
+                raise answer
+            return {"data": answer}
+
+    fake = FakeAI()
+    home.services.async_register(
+        "ai_task", "generate_data", fake.answer, supports_response=SupportsResponse.ONLY
+    )
+    return fake

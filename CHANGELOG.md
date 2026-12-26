@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0
+
+- Learns: a sentence the AI has translated the same way twice in the same area is carried out at once from then on, without asking the AI. Say "wrong" right afterwards to have it forgotten. Off by default, under **Learned sentences**, where you can also see and delete what was learned
+- Quieter television and music: turns players in the same area down while a satellite is listening, asking or answering, and up again afterwards. With a switch and a volume entity for each player
+- Asks back if a device was named but the rest got lost: "Lamp Armin" – "What should I do with Lamp?" – "On"
+- Your own sentences and routines: "We are going to bed" → commands, any actions, and your own reply
+
 ## 0.5.0
 
 - New action for your automations: `assist_butler.ask_yes_no` asks a question on a voice satellite, understands answers such as "yup", "sure" or "not now", and asks once more if the answer is unclear

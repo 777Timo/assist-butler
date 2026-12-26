@@ -1,0 +1,145 @@
+"""Remember what sentences turned out to mean, so nobody has to be asked again.
+
+Everything stays in Home Assistant's own storage.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterable
+from dataclasses import asdict, dataclass, field
+from time import monotonic
+from typing import Any
+
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.storage import Store
+
+from .const import DOMAIN
+
+# As often as an AI has to come to the same result, in a row
+ENOUGH = 2
+# Sentences to remember. The ones not heard for longest go first.
+MAX_SENTENCES = 500
+# How long "wrong!" is about the sentence before
+OBJECT_WITHIN = 60
+_SAVE_DELAY = 10
+
+
+@dataclass(slots=True)
+class Learned:
+    """A sentence, said in an area, and what it means."""
+
+    sentence: str
+    area: str
+    language: str
+    commands: list[str] = field(default_factory=list)
+    count: int = 0
+    # What it does not mean, as somebody objected
+    wrong: list[list[str]] = field(default_factory=list)
+
+    @property
+    def key(self) -> tuple[str, str, str]:
+        """What makes it unique."""
+        return (self.sentence, self.area, self.language)
+
+    @property
+    def known(self) -> bool:
+        """Whether it is certain enough to be used."""
+        return self.count >= ENOUGH and bool(self.commands)
+
+    @property
+    def label(self) -> str:
+        """How it is shown in the settings."""
+        place = f" ({self.area})" if self.area else ""
+        return f"{self.sentence}{place} → {' | '.join(self.commands)}"
+
+
+def store(hass: HomeAssistant) -> Store[dict[str, Any]]:
+    """Where it is kept."""
+    return Store(hass, 1, f"{DOMAIN}.learned", private=True)
+
+
+class Memory:
+    """All learned sentences, the one heard last at the end."""
+
+    def __init__(self, hass: HomeAssistant) -> None:
+        """Start with nothing."""
+        self._store = store(hass)
+        self._items: dict[tuple[str, str, str], Learned] = {}
+        # By device: when, and which sentence was carried out
+        self._last: dict[str | None, tuple[float, tuple[str, str, str]]] = {}
+
+    async def async_load(self) -> None:
+        """Read what was learned before."""
+        data = await self._store.async_load() or {}
+        for raw in data.get("sentences", []):
+            item = Learned(**raw)
+            self._items[item.key] = item
+
+    async def async_save(self) -> None:
+        """Write now."""
+        await self._store.async_save(self._data())
+
+    def _data(self) -> dict[str, Any]:
+        return {"sentences": [asdict(item) for item in self._items.values()]}
+
+    @callback
+    def _changed(self) -> None:
+        self._store.async_delay_save(self._data, _SAVE_DELAY)
+
+    @property
+    def known(self) -> list[Learned]:
+        """What is used, for the settings."""
+        return sorted(
+            (item for item in self._items.values() if item.known),
+            key=lambda item: item.key,
+        )
+
+    @callback
+    def recall(self, key: tuple[str, str, str]) -> tuple[str, ...] | None:
+        """Return the commands for a sentence, if they are certain."""
+        item = self._items.get(key)
+        return tuple(item.commands) if item and item.known else None
+
+    @callback
+    def learn(
+        self, key: tuple[str, str, str], commands: Iterable[str], device: str | None
+    ) -> None:
+        """Note what a sentence meant after it was carried out."""
+        commands = list(commands)
+        item = self._items.pop(key, None) or Learned(*key)
+        self._items[key] = item
+        if commands in item.wrong:
+            # Carried out, but never to be relied on
+            item.count = 0
+        elif commands == item.commands:
+            item.count = min(item.count + 1, ENOUGH)
+        else:
+            item.commands, item.count = commands, 1
+        while len(self._items) > MAX_SENTENCES:
+            del self._items[next(iter(self._items))]
+        self._last[device] = (monotonic(), key)
+        self._changed()
+
+    @callback
+    def forget(self, keys: Iterable[tuple[str, str, str]]) -> None:
+        """Start from scratch with some sentences."""
+        for key in keys:
+            self._items.pop(key, None)
+        self._changed()
+
+    @callback
+    def can_object(self, device: str | None) -> bool:
+        """Whether a sentence was just carried out for this device."""
+        last = self._last.get(device)
+        return last is not None and monotonic() - last[0] < OBJECT_WITHIN
+
+    @callback
+    def object(self, device: str | None) -> None:
+        """The last sentence did not mean that."""
+        item = self._items.get(self._last.pop(device)[1])
+        if item is None:
+            return
+        if item.commands and item.commands not in item.wrong:
+            item.wrong.append(item.commands)
+        item.commands, item.count = [], 0
+        self._changed()

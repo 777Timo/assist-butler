@@ -26,7 +26,10 @@
         "menu_options": {
           "general": "Style and behavior",
           "interpreter": "Understand loosely worded sentences",
+          "learned": "Learned sentences",
           "readable": "Readable values and suggestions",
+          "phrases": "Your own sentences and routines",
+          "quieter": "Quieter television and music",
           "responses": "Your own responses",
           "write": "Have responses written",
           "import": "Import responses",
@@ -71,6 +74,52 @@
           "extra_commands": "Sentences Home Assistant already understands, including those of your automations. Round brackets with a vertical bar: one of them. Square brackets: can be left out. Placeholders in curly brackets: area, number, text. Be careful with locks and gates: whatever is listed here can also be triggered by a recognition mistake.",
           "hints": "For example: \"upstairs\" means the bedroom.",
           "home_ai": "Empty: off. Answers open questions such as \"How far can I still get with the car?\". It only reads and cannot switch anything. It gets the question and the names and values of everything exposed to Assist and of the values below. Pick a local AI to keep that in your home. Small models can be wrong."
+        }
+      },
+      "learned": {
+        "title": "Learned sentences",
+        "description": "Once the AI has translated a sentence the same way twice in the same area, the butler carries it out at once without asking the AI. If that is not what you meant, say \"wrong\" right afterwards and it is forgotten.\n\nSentences and commands are only stored in Home Assistant.",
+        "data": {
+          "learn": "Learn sentences",
+          "sentences": "Learned"
+        },
+        "data_description": {
+          "sentences": "Untick a sentence to forget it."
+        }
+      },
+      "phrases": {
+        "title": "Your own sentences and routines",
+        "data": {
+          "phrase": "Edit"
+        }
+      },
+      "phrase": {
+        "title": "Your own sentence",
+        "description": "Decide what happens when somebody says this sentence. Your own sentences come before everything else and need no AI. Anyone within earshot can say them, even the television.",
+        "data": {
+          "sentences": "Sentences",
+          "commands": "Commands",
+          "actions": "Actions",
+          "replies": "Replies",
+          "delete": "Delete this entry"
+        },
+        "data_description": {
+          "sentences": "For example: [we are] going to (bed|sleep). Words in square brackets are optional, one of those in round brackets is enough.",
+          "commands": "Sentences Home Assistant understands, for example \"Turn off all the lights\". They are carried out one after the other.",
+          "actions": "Anything an automation can do. Starts after the commands. Available variables: sentence, area, device_id, satellite_id.",
+          "replies": "One of them is said. Empty: the usual reply. A single - means: say nothing."
+        }
+      },
+      "quieter": {
+        "title": "Quieter television and music",
+        "description": "While a voice satellite is listening, asking or answering, the players in the same area are turned down, and up again afterwards. That way it understands you better.\n\nHow quiet is set by an entity for each player. Satellite and player have to be in the same area.",
+        "data": {
+          "quieter": "Turn down",
+          "quiet_players": "Players"
+        },
+        "data_description": {
+          "quieter": "Also available as a switch entity.",
+          "quiet_players": "They have to support setting the volume."
         }
       },
       "readable": {
@@ -174,8 +223,11 @@
           "offer_reading": "Value cannot be read yet",
           "offer_reading_choice": "Two values cannot be read yet",
           "offer_switching": "Offer to switch a device",
+          "ask_what": "Ask what to do with a device",
           "not_understood": "Not understood",
           "ask_again": "Asking for yes or no again",
+          "forgotten": "Misunderstood, will be forgotten",
+          "phrase_done": "Own routine started",
           "thinking_home": "Thinking, about the home",
           "thinking_agent": "Thinking, anything else"
         },
@@ -184,7 +236,8 @@
           "not_exposed": "Placeholders, in curly braces: name",
           "offer_reading": "Placeholders, in curly braces: name",
           "offer_reading_choice": "Placeholders, in curly braces: name, other",
-          "offer_switching": "Placeholders, in curly braces: name"
+          "offer_switching": "Placeholders, in curly braces: name",
+          "ask_what": "Placeholders, in curly braces: name"
         }
       },
       "export": {
@@ -254,8 +307,11 @@
           "offer_reading": "Value cannot be read yet",
           "offer_reading_choice": "Two values cannot be read yet",
           "offer_switching": "Offer to switch a device",
+          "ask_what": "Ask what to do with a device",
           "not_understood": "Not understood",
           "ask_again": "Asking for yes or no again",
+          "forgotten": "Misunderstood, will be forgotten",
+          "phrase_done": "Own routine started",
           "thinking_home": "Thinking, about the home",
           "thinking_agent": "Thinking, anything else",
           "mode": "Existing responses of your own"
@@ -285,7 +341,10 @@
       "nothing_found": "No responses were found in there.",
       "invalid_command": "Something is wrong here, for example a bracket or an unknown placeholder: \"{text}\"",
       "ai_failed": "The AI did not come up with usable responses. See the log for details.",
-      "ai_timeout": "The AI took too long. Try again."
+      "ai_timeout": "The AI took too long. Try again.",
+      "invalid_actions": "Home Assistant cannot run these actions: {text}",
+      "no_sentence": "At least one sentence is needed.",
+      "does_nothing": "Enter a command, an action or a reply."
     }
   },
   "selector": {
@@ -321,6 +380,11 @@
         "reading": "Only for reading",
         "switching": "For reading and switching"
       }
+    },
+    "phrase": {
+      "options": {
+        "new": "New sentence"
+      }
     }
   },
   "services": {
@@ -346,6 +410,18 @@
   "exceptions": {
     "not_loaded": {
       "message": "Assist Butler is not loaded."
+    }
+  },
+  "entity": {
+    "switch": {
+      "quieter": {
+        "name": "Quieter while listening"
+      }
+    },
+    "number": {
+      "quiet_level": {
+        "name": "Quiet volume {player}"
+      }
     }
   }
 }

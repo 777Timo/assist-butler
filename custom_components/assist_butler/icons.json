@@ -1,4 +1,19 @@
 {
+  "entity": {
+    "number": {
+      "quiet_level": {
+        "default": "mdi:volume-low"
+      }
+    },
+    "switch": {
+      "quieter": {
+        "default": "mdi:volume-minus",
+        "state": {
+          "off": "mdi:volume-high"
+        }
+      }
+    }
+  },
   "services": {
     "ask_yes_no": {
       "service": "mdi:account-question"

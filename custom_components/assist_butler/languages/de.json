@@ -122,6 +122,37 @@
     "keine",
     "keinen"
   ],
+  "refers_back": [
+    "wieder",
+    "nochmal",
+    "auch",
+    "ihn",
+    "ihm",
+    "dasselbe",
+    "gleiche",
+    "gleichen",
+    "dort",
+    "rückgängig",
+    "zurück",
+    "anderen",
+    "andere"
+  ],
+  "wrong": [
+    "falsch",
+    "verkehrt",
+    "quatsch",
+    "blödsinn"
+  ],
+  "wrong_more": [
+    "hab",
+    "habe",
+    "gemeint",
+    "gesagt",
+    "verstanden",
+    "gewollt",
+    "wollte",
+    "alexa"
+  ],
   "both": [
     "beide",
     "beiden",
@@ -260,11 +291,22 @@
       "offer_switching": [
         "{name} ist nicht freigegeben. Gerät freigeben?"
       ],
+      "ask_what": [
+        "Was soll ich mit {name} machen?",
+        "{name} – an oder aus?",
+        "{name} habe ich verstanden. Und was soll damit passieren?"
+      ],
       "not_understood": [
         "Das habe ich nicht verstanden."
       ],
       "ask_again": [
         "Das habe ich nicht verstanden. Ja oder nein?"
+      ],
+      "forgotten": [
+        "Das wird vergessen."
+      ],
+      "phrase_done": [
+        "Erledigt."
       ],
       "thinking_home": [
         "Einen Moment.",
@@ -405,6 +447,11 @@
       "offer_switching": [
         "{name} ist noch nicht freigegeben. Möchtest du das Gerät freigeben?"
       ],
+      "ask_what": [
+        "Was soll ich mit {name} machen?",
+        "{name} – an oder aus?",
+        "{name} habe ich verstanden. Und was soll damit passieren?"
+      ],
       "not_understood": [
         "Wie bitte?",
         "Das hab ich nicht verstanden."
@@ -412,6 +459,14 @@
       "ask_again": [
         "Das hab ich nicht verstanden. Ja oder nein?",
         "Wie bitte? Ja oder nein?"
+      ],
+      "forgotten": [
+        "Okay, das vergesse ich wieder.",
+        "Gut, das merke ich mir so nicht."
+      ],
+      "phrase_done": [
+        "Erledigt.",
+        "Mach ich."
       ],
       "thinking_home": [
         "Warte mal, ich mache mich auf die Suche.",
@@ -576,6 +631,11 @@
       "offer_switching": [
         "{name} ist mir noch nicht anvertraut. Möchten Sie das Gerät freigeben?"
       ],
+      "ask_what": [
+        "Was soll ich mit {name} machen?",
+        "{name} – an oder aus?",
+        "{name} habe ich verstanden. Und was soll damit passieren?"
+      ],
       "not_understood": [
         "Wie belieben?",
         "Das habe ich leider nicht verstanden."
@@ -583,6 +643,14 @@
       "ask_again": [
         "Das habe ich leider nicht verstanden. Ja oder nein?",
         "Verzeihung, ja oder nein?"
+      ],
+      "forgotten": [
+        "Verzeihung, das vergesse ich wieder.",
+        "Sehr wohl, das merke ich mir so nicht."
+      ],
+      "phrase_done": [
+        "Sehr wohl.",
+        "Ist erledigt."
       ],
       "thinking_home": [
         "Einen Augenblick, bitte.",
@@ -659,8 +727,11 @@
     "offer_reading": "ein passender Sensor ist da, darf aber noch nicht gelesen werden; hier wird gefragt, ob er künftig gelesen werden darf. Muss eine Ja-Nein-Frage sein",
     "offer_reading_choice": "zwei passende Sensoren sind da, dürfen aber noch nicht gelesen werden; hier wird gefragt, welcher der beiden künftig gelesen werden darf",
     "offer_switching": "ein genanntes Gerät ist da, darf aber noch nicht geschaltet werden; hier wird gefragt, ob es künftig geschaltet werden darf. Muss eine Ja-Nein-Frage sein",
+    "ask_what": "ein Gerät wurde genannt, der Rest aber nicht verstanden; hier wird gefragt, was damit geschehen soll",
     "not_understood": "der Satz wurde nicht verstanden, hier ist eine Rückfrage wie „Wie bitte?“ erlaubt",
     "ask_again": "auf eine Ja/Nein-Frage kam eine unklare Antwort, es wird noch einmal gefragt; muss um Ja oder Nein bitten",
+    "forgotten": "jemand sagt, dass der Befehl davor falsch verstanden wurde; der Assistent merkt sich diese Deutung nicht",
+    "phrase_done": "eine selbst eingerichtete Routine wurde gestartet",
     "thinking_home": "eine KI sucht noch in den Werten des Hauses nach der Antwort; ein kurzer Satz, der die Stille überbrückt, höchstens acht Wörter. Bitte viele verschiedene",
     "thinking_agent": "eine KI denkt noch über eine allgemeine Frage nach; ein kurzer Satz, der die Stille überbrückt, höchstens acht Wörter. Bitte viele verschiedene"
   },

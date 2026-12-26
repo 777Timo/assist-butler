@@ -26,7 +26,10 @@
         "menu_options": {
           "general": "Stil und Verhalten",
           "interpreter": "Freie Sätze verstehen",
+          "learned": "Gelernte Sätze",
           "readable": "Lesbare Werte und Vorschläge",
+          "phrases": "Eigene Sätze und Routinen",
+          "quieter": "Fernseher und Musik leiser",
           "responses": "Eigene Antworten",
           "write": "Antworten schreiben lassen",
           "import": "Antworten importieren",
@@ -71,6 +74,52 @@
           "extra_commands": "Sätze, die Home Assistant schon versteht, auch aus deinen Automationen. Runde Klammern mit senkrechtem Strich: eines davon. Eckige Klammern: kann entfallen. Platzhalter in geschweiften Klammern: area, number, text. Vorsicht bei Schlössern und Toren: Was hier steht, kann auch durch einen Hörfehler ausgelöst werden.",
           "hints": "Zum Beispiel: Mit „oben“ ist das Schlafzimmer gemeint.",
           "home_ai": "Leer: aus. Beantwortet offene Fragen wie „Wie weit komme ich noch mit dem Auto?“. Sie liest nur und kann nichts schalten. Sie bekommt die Frage sowie Namen und Werte von allem, was für Assist freigegeben ist, und von den Werten unten. Damit das im Haus bleibt, wähle eine lokale KI. Kleine Modelle können sich irren."
+        }
+      },
+      "learned": {
+        "title": "Gelernte Sätze",
+        "description": "Hat die KI einen Satz im selben Raum zweimal gleich übersetzt, führt der Butler ihn künftig sofort aus, ohne die KI zu fragen. Sag direkt danach „Falsch“, wenn etwas nicht gemeint war, dann vergisst er es.\n\nSätze und Befehle werden nur in Home Assistant gespeichert.",
+        "data": {
+          "learn": "Sätze lernen",
+          "sentences": "Gelernt"
+        },
+        "data_description": {
+          "sentences": "Haken entfernen, um einen Satz zu vergessen."
+        }
+      },
+      "phrases": {
+        "title": "Eigene Sätze und Routinen",
+        "data": {
+          "phrase": "Bearbeiten"
+        }
+      },
+      "phrase": {
+        "title": "Eigener Satz",
+        "description": "Lege fest, was passiert, wenn jemand diesen Satz sagt. Eigene Sätze haben Vorrang vor allem anderen und brauchen keine KI. Jeder in Hörweite kann sie sagen, auch der Fernseher.",
+        "data": {
+          "sentences": "Sätze",
+          "commands": "Befehle",
+          "actions": "Aktionen",
+          "replies": "Antworten",
+          "delete": "Diesen Eintrag löschen"
+        },
+        "data_description": {
+          "sentences": "Zum Beispiel: [wir] gehen (schlafen|ins Bett). Wörter in eckigen Klammern sind freiwillig, in runden Klammern reicht eines davon.",
+          "commands": "Sätze, die Home Assistant versteht, zum Beispiel „Schalte alle Lichter aus“. Sie werden der Reihe nach ausgeführt.",
+          "actions": "Alles, was auch eine Automation kann. Startet nach den Befehlen. Verfügbare Variablen: sentence, area, device_id, satellite_id.",
+          "replies": "Eine davon wird gesagt. Leer: die übliche Antwort. Ein einzelnes - bedeutet: nichts sagen."
+        }
+      },
+      "quieter": {
+        "title": "Fernseher und Musik leiser",
+        "description": "Solange ein Sprachsatellit zuhört, fragt oder antwortet, werden die Geräte im selben Raum leiser gestellt, danach wieder so laut wie vorher. So versteht er dich besser.\n\nWie leise, stellst du je Gerät mit einer eigenen Entität ein. Satellit und Gerät müssen demselben Bereich zugeordnet sein.",
+        "data": {
+          "quieter": "Leiser stellen",
+          "quiet_players": "Geräte"
+        },
+        "data_description": {
+          "quieter": "Gibt es auch als Schalter-Entität.",
+          "quiet_players": "Sie müssen das Einstellen der Lautstärke unterstützen."
         }
       },
       "readable": {
@@ -174,8 +223,11 @@
           "offer_reading": "Wert ist noch nicht lesbar",
           "offer_reading_choice": "Zwei Werte sind noch nicht lesbar",
           "offer_switching": "Angebot, ein Gerät zu schalten",
+          "ask_what": "Rückfrage, was mit einem Gerät geschehen soll",
           "not_understood": "Nicht verstanden",
           "ask_again": "Rückfrage Ja oder Nein",
+          "forgotten": "Falsch verstanden, wird vergessen",
+          "phrase_done": "Eigene Routine gestartet",
           "thinking_home": "Nachdenken, übers Zuhause",
           "thinking_agent": "Nachdenken, alles andere"
         },
@@ -184,7 +236,8 @@
           "not_exposed": "Platzhalter in geschweiften Klammern: name",
           "offer_reading": "Platzhalter in geschweiften Klammern: name",
           "offer_reading_choice": "Platzhalter in geschweiften Klammern: name, other",
-          "offer_switching": "Platzhalter in geschweiften Klammern: name"
+          "offer_switching": "Platzhalter in geschweiften Klammern: name",
+          "ask_what": "Platzhalter in geschweiften Klammern: name"
         }
       },
       "export": {
@@ -254,8 +307,11 @@
           "offer_reading": "Wert ist noch nicht lesbar",
           "offer_reading_choice": "Zwei Werte sind noch nicht lesbar",
           "offer_switching": "Angebot, ein Gerät zu schalten",
+          "ask_what": "Rückfrage, was mit einem Gerät geschehen soll",
           "not_understood": "Nicht verstanden",
           "ask_again": "Rückfrage Ja oder Nein",
+          "forgotten": "Falsch verstanden, wird vergessen",
+          "phrase_done": "Eigene Routine gestartet",
           "thinking_home": "Nachdenken, übers Zuhause",
           "thinking_agent": "Nachdenken, alles andere",
           "mode": "Vorhandene eigene Antworten"
@@ -285,7 +341,10 @@
       "nothing_found": "Darin waren keine Antworten zu finden.",
       "invalid_command": "Hier stimmt etwas nicht, zum Beispiel eine Klammer oder ein unbekannter Platzhalter: „{text}“",
       "ai_failed": "Die KI hat keine brauchbaren Antworten geliefert. Einzelheiten stehen im Protokoll.",
-      "ai_timeout": "Die KI hat zu lange gebraucht. Versuche es noch einmal."
+      "ai_timeout": "Die KI hat zu lange gebraucht. Versuche es noch einmal.",
+      "invalid_actions": "Diese Aktionen kann Home Assistant nicht ausführen: {text}",
+      "no_sentence": "Mindestens ein Satz wird gebraucht.",
+      "does_nothing": "Trage einen Befehl, eine Aktion oder eine Antwort ein."
     }
   },
   "selector": {
@@ -321,6 +380,11 @@
         "reading": "Nur zum Lesen",
         "switching": "Zum Lesen und Schalten"
       }
+    },
+    "phrase": {
+      "options": {
+        "new": "Neuer Satz"
+      }
     }
   },
   "services": {
@@ -346,6 +410,18 @@
   "exceptions": {
     "not_loaded": {
       "message": "Assist Butler ist nicht geladen."
+    }
+  },
+  "entity": {
+    "switch": {
+      "quieter": {
+        "name": "Leiser beim Zuhören"
+      }
+    },
+    "number": {
+      "quiet_level": {
+        "name": "Leise-Lautstärke {player}"
+      }
     }
   }
 }
