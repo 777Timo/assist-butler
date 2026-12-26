@@ -1,4 +1,6 @@
 [tool.pytest.ini_options]
+# respx imports httpx before Home Assistant can replace it
+addopts = "-p no:respx"
 asyncio_mode = "auto"
 testpaths = ["tests"]
 
