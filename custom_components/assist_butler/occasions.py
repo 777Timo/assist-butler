@@ -83,7 +83,12 @@ def find_occasion(response: intent.IntentResponse) -> Occasion | None:
     slots = response.intent.slots
     values = {name: text for name in _SLOTS if (text := _slot_text(slots.get(name)))}
     if response.failed_results:
-        return Occasion("partly_failed" if response.success_results else "failed")
+        # The area counts as a success even if nothing in it did what it should
+        worked = any(
+            target.type is intent.IntentResponseTargetType.ENTITY
+            for target in response.success_results
+        )
+        return Occasion("partly_failed" if worked else "failed")
 
     name = response.intent.intent_type
     if name in (intent.INTENT_TURN_ON, intent.INTENT_TURN_OFF):

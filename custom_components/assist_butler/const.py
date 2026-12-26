@@ -7,6 +7,11 @@ DOMAIN: Final = "assist_butler"
 CONF_STYLE: Final = "style"
 CONF_ASSISTANTS: Final = "assistants"
 CONF_FALLBACK_AGENT: Final = "fallback_agent"
+CONF_INTERPRETER: Final = "interpreter"
+CONF_EXTRA_COMMANDS: Final = "extra_commands"
+CONF_HINTS: Final = "hints"
+CONF_HOME_AI: Final = "home_ai"
+CONF_HOME_ENTITIES: Final = "home_entities"
 CONF_UNRECOGNIZED: Final = "unrecognized"
 CONF_FILTER: Final = "filter"
 CONF_EXTRA_FILLERS: Final = "extra_fillers"
@@ -28,6 +33,8 @@ FILTER_STRICT: Final = "strict"
 FILTER_MODES: Final = [FILTER_OFF, FILTER_NORMAL, FILTER_STRICT]
 
 DEFAULT_MAX_WORDS: Final = 30
+# As many as one sentence may turn into, e.g. one for each room
+MAX_COMMANDS: Final = 20
 FALLBACK_LANGUAGE: Final = "en"
 
 # A response consisting only of this means: do it, but say nothing
@@ -69,6 +76,10 @@ OCCASIONS: Final[dict[str, dict[str, tuple[str, ...]]]] = {
         "list_add": ("item",),
         "partly_failed": (),
         "failed": (),
+        "not_available": (),
+        "not_possible": (),
+        "no_answer": (),
+        "offer_agent": (),
         "not_understood": (),
     },
 }

@@ -25,6 +25,7 @@
         "title": "Assist Butler",
         "menu_options": {
           "general": "Stil und Verhalten",
+          "interpreter": "Freie Sätze verstehen",
           "responses": "Eigene Antworten",
           "write": "Antworten schreiben lassen",
           "import": "Antworten importieren",
@@ -49,6 +50,24 @@
           "extra_fillers": "Sätze, die nur aus Füllwörtern bestehen, gelten als Gesprächsfetzen.",
           "max_words": "Längere Sätze, die Home Assistant nicht versteht, gelten als Gesprächsfetzen.",
           "assistants": "Der Butler wird dort als Gesprächsagent eingetragen und „Befehle bevorzugt lokal verarbeiten“ ausgeschaltet. Die bisherigen Einstellungen kommen zurück, wenn du den Haken entfernst oder die Integration löschst."
+        }
+      },
+      "interpreter": {
+        "title": "Freie Sätze verstehen",
+        "description": "Eine KI übersetzt frei formulierte Sätze in Befehle, die Home Assistant kennt: „Mir ist zu dunkel“ wird zu „Schalte das Licht im Wohnzimmer an“. Sie bekommt nur Sätze, die Home Assistant nicht selbst versteht und die kein Gesprächsfetzen sind, dazu die Namen deiner Räume, den Raum des Sprechers, die erlaubten Befehle und deine Hinweise. Nutzt sie einen Internetdienst, verlassen diese Angaben dein Zuhause. Geschaltet wird durch Home Assistant, und nur mit erlaubten Befehlen.\n\n**Eingebaute Befehle:**\n```\n{commands}\n```",
+        "data": {
+          "interpreter": "KI",
+          "extra_commands": "Weitere erlaubte Befehle",
+          "hints": "Hinweise zu deinem Zuhause",
+          "home_ai": "KI für Fragen ans Haus",
+          "home_entities": "Zusätzlich lesbare Werte"
+        },
+        "data_description": {
+          "interpreter": "Leer: aus. Auf Wissensfragen antwortet der Agent, der unter „Stil und Verhalten“ eingetragen ist.",
+          "extra_commands": "Sätze, die Home Assistant schon versteht, auch aus deinen Automationen. Runde Klammern mit senkrechtem Strich: eines davon. Eckige Klammern: kann entfallen. Platzhalter in geschweiften Klammern: area, number, text. Vorsicht bei Schlössern und Toren: Was hier steht, kann auch durch einen Hörfehler ausgelöst werden.",
+          "hints": "Zum Beispiel: Mit „oben“ ist das Schlafzimmer gemeint.",
+          "home_ai": "Leer: aus. Beantwortet offene Fragen wie „Wie weit komme ich noch mit dem Auto?“. Sie liest nur und kann nichts schalten. Sie bekommt die Frage sowie Namen und Werte von allem, was für Assist freigegeben ist, und von den Werten unten. Damit das im Haus bleibt, wähle eine lokale KI. Kleine Modelle können sich irren.",
+          "home_entities": "Zum Beispiel Werte vom Auto oder der Strompreis. Sie werden dadurch nicht für Befehle freigegeben."
         }
       },
       "responses": {
@@ -130,6 +149,10 @@
           "list_add": "Auf die Liste gesetzt",
           "partly_failed": "Nur teilweise geklappt",
           "failed": "Nicht geklappt",
+          "not_available": "Nichts dafür freigegeben",
+          "not_possible": "Geht nicht per Sprache",
+          "no_answer": "Keine sichere Antwort",
+          "offer_agent": "Angebot, die KI zu fragen",
           "not_understood": "Nicht verstanden"
         },
         "data_description": {
@@ -195,6 +218,10 @@
           "list_add": "Auf die Liste gesetzt",
           "partly_failed": "Nur teilweise geklappt",
           "failed": "Nicht geklappt",
+          "not_available": "Nichts dafür freigegeben",
+          "not_possible": "Geht nicht per Sprache",
+          "no_answer": "Keine sichere Antwort",
+          "offer_agent": "Angebot, die KI zu fragen",
           "not_understood": "Nicht verstanden",
           "mode": "Vorhandene eigene Antworten"
         },
@@ -221,6 +248,7 @@
       "invalid_format": "Erwartet wird je Anlass eine Liste von Texten: „{text}“",
       "too_long": "Das ist zu lang: „{text}“",
       "nothing_found": "Darin waren keine Antworten zu finden.",
+      "invalid_command": "Hier stimmt etwas nicht, zum Beispiel eine Klammer oder ein unbekannter Platzhalter: „{text}“",
       "ai_failed": "Die KI hat keine brauchbaren Antworten geliefert. Einzelheiten stehen im Protokoll.",
       "ai_timeout": "Die KI hat zu lange gebraucht. Versuche es noch einmal."
     }

@@ -25,6 +25,7 @@
         "title": "Assist Butler",
         "menu_options": {
           "general": "Style and behavior",
+          "interpreter": "Understand loosely worded sentences",
           "responses": "Your own responses",
           "write": "Have responses written",
           "import": "Import responses",
@@ -49,6 +50,24 @@
           "extra_fillers": "Sentences made up of filler words only count as scraps of conversation.",
           "max_words": "Longer sentences that Home Assistant does not understand count as scraps of conversation.",
           "assistants": "The butler becomes the conversation agent there, and \"Prefer handling commands locally\" is turned off. The previous settings return when you clear the checkbox or delete the integration."
+        }
+      },
+      "interpreter": {
+        "title": "Understand loosely worded sentences",
+        "description": "An AI translates loosely worded sentences into commands Home Assistant knows: \"It's too dark in here\" becomes \"Turn on the lights in the living room\". It only gets sentences that Home Assistant does not understand itself and that are not scraps of conversation, along with the names of your areas, the area of the speaker, the allowed commands and your hints. If it uses an internet service, this information leaves your home. Home Assistant does the switching, and only with allowed commands.\n\n**Built-in commands:**\n```\n{commands}\n```",
+        "data": {
+          "interpreter": "AI",
+          "extra_commands": "More allowed commands",
+          "hints": "Hints about your home",
+          "home_ai": "AI for questions about the home",
+          "home_entities": "Additional values to read"
+        },
+        "data_description": {
+          "interpreter": "Empty: off. General questions are answered by the agent picked under \"Style and behavior\".",
+          "extra_commands": "Sentences Home Assistant already understands, including those of your automations. Round brackets with a vertical bar: one of them. Square brackets: can be left out. Placeholders in curly brackets: area, number, text. Be careful with locks and gates: whatever is listed here can also be triggered by a recognition mistake.",
+          "hints": "For example: \"upstairs\" means the bedroom.",
+          "home_ai": "Empty: off. Answers open questions such as \"How far can I still get with the car?\". It only reads and cannot switch anything. It gets the question and the names and values of everything exposed to Assist and of the values below. Pick a local AI to keep that in your home. Small models can be wrong.",
+          "home_entities": "For example values of your car or the price of electricity. This does not expose them to commands."
         }
       },
       "responses": {
@@ -130,6 +149,10 @@
           "list_add": "Added to a list",
           "partly_failed": "Only partly worked",
           "failed": "Did not work",
+          "not_available": "Nothing exposed for it",
+          "not_possible": "Not possible by voice",
+          "no_answer": "No certain answer",
+          "offer_agent": "Offer to ask the AI",
           "not_understood": "Not understood"
         },
         "data_description": {
@@ -195,6 +218,10 @@
           "list_add": "Added to a list",
           "partly_failed": "Only partly worked",
           "failed": "Did not work",
+          "not_available": "Nothing exposed for it",
+          "not_possible": "Not possible by voice",
+          "no_answer": "No certain answer",
+          "offer_agent": "Offer to ask the AI",
           "not_understood": "Not understood",
           "mode": "Existing responses of your own"
         },
@@ -221,6 +248,7 @@
       "invalid_format": "Expected a list of texts per occasion: \"{text}\"",
       "too_long": "This is too long: \"{text}\"",
       "nothing_found": "No responses were found in there.",
+      "invalid_command": "Something is wrong here, for example a bracket or an unknown placeholder: \"{text}\"",
       "ai_failed": "The AI did not come up with usable responses. See the log for details.",
       "ai_timeout": "The AI took too long. Try again."
     }

@@ -24,9 +24,14 @@ import probatio
 from .assistants import list_assistants
 from .const import (
     CONF_ASSISTANTS,
+    CONF_EXTRA_COMMANDS,
     CONF_EXTRA_FILLERS,
     CONF_FALLBACK_AGENT,
     CONF_FILTER,
+    CONF_HINTS,
+    CONF_HOME_AI,
+    CONF_HOME_ENTITIES,
+    CONF_INTERPRETER,
     CONF_MAX_WORDS,
     CONF_RESPONSES,
     CONF_STYLE,
@@ -51,7 +56,8 @@ from .exchange import (
     to_text,
     usable,
 )
-from .responses import ResponseError, clean_responses
+from .interpreter import CommandError, clean_commands
+from .responses import ResponseError, clean_responses, pick_language
 
 _LOGGER = logging.getLogger(__name__)
 # Local models may have to be loaded first
@@ -177,7 +183,8 @@ class ButlerOptionsFlow(OptionsFlowWithReload):
         """Show the menu."""
         options = ["general", "responses", "import", "export"]
         if self.hass.states.async_entity_ids("ai_task"):
-            options.insert(2, "write")
+            options[1:1] = ["interpreter"]
+            options.insert(3, "write")
         return self.async_show_menu(step_id="init", menu_options=options)
 
     @property
@@ -240,6 +247,61 @@ class ButlerOptionsFlow(OptionsFlowWithReload):
         return self.async_show_form(
             step_id="general",
             data_schema=self.add_suggested_values_to_schema(schema, current),
+        )
+
+    async def async_step_interpreter(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Pick an AI that rewrites loosely worded sentences."""
+        errors: dict[str, str] = {}
+        pack_language = pick_language(self._packs, self._language)
+        placeholders = {
+            "text": "",
+            "commands": "\n".join(
+                self._packs[pack_language]["interpreter"]["commands"]
+                if self._language.lower().startswith(pack_language)
+                else ["-"]
+            ),
+        }
+        if user_input is not None:
+            try:
+                commands = clean_commands(user_input.get(CONF_EXTRA_COMMANDS, []))
+                return self._save(
+                    {
+                        CONF_INTERPRETER: user_input.get(CONF_INTERPRETER),
+                        CONF_EXTRA_COMMANDS: commands,
+                        CONF_HINTS: user_input.get(CONF_HINTS, "").strip(),
+                        CONF_HOME_AI: user_input.get(CONF_HOME_AI),
+                        CONF_HOME_ENTITIES: user_input.get(CONF_HOME_ENTITIES, []),
+                    }
+                )
+            except CommandError as err:
+                errors[CONF_EXTRA_COMMANDS] = "invalid_command"
+                placeholders["text"] = str(err)
+        return self.async_show_form(
+            step_id="interpreter",
+            data_schema=self.add_suggested_values_to_schema(
+                probatio.Schema(
+                    {
+                        probatio.Optional(CONF_INTERPRETER): selector.EntitySelector(
+                            selector.EntitySelectorConfig(domain="ai_task")
+                        ),
+                        probatio.Optional(CONF_EXTRA_COMMANDS): _TEXTS,
+                        probatio.Optional(CONF_HINTS): selector.TextSelector(
+                            selector.TextSelectorConfig(multiline=True)
+                        ),
+                        probatio.Optional(CONF_HOME_AI): selector.EntitySelector(
+                            selector.EntitySelectorConfig(domain="ai_task")
+                        ),
+                        probatio.Optional(CONF_HOME_ENTITIES): selector.EntitySelector(
+                            selector.EntitySelectorConfig(multiple=True)
+                        ),
+                    }
+                ),
+                user_input if user_input is not None else self.config_entry.options,
+            ),
+            errors=errors,
+            description_placeholders=placeholders,
         )
 
     async def async_step_responses(

@@ -75,6 +75,29 @@
     "jetzt",
     "hier"
   ],
+  "yes": [
+    "ja",
+    "jo",
+    "jawohl",
+    "gern",
+    "gerne",
+    "klar",
+    "okay",
+    "ok",
+    "mach",
+    "bitte",
+    "frag",
+    "natürlich"
+  ],
+  "no": [
+    "nein",
+    "nee",
+    "nö",
+    "nicht",
+    "lass",
+    "egal",
+    "stopp"
+  ],
   "styles": {
     "neutral": {
       "light_on": [
@@ -148,6 +171,18 @@
       ],
       "failed": [
         "Das hat nicht geklappt."
+      ],
+      "not_available": [
+        "Dafür ist nichts freigegeben."
+      ],
+      "not_possible": [
+        "Das geht nicht per Sprache."
+      ],
+      "no_answer": [
+        "Das weiß ich nicht."
+      ],
+      "offer_agent": [
+        "Dazu finde ich im Haus nichts. Soll ich die KI fragen?"
       ],
       "not_understood": [
         "Das habe ich nicht verstanden."
@@ -252,6 +287,22 @@
       "failed": [
         "Das hat nicht geklappt."
       ],
+      "not_available": [
+        "Dafür ist hier nichts freigegeben.",
+        "Darauf habe ich keinen Zugriff."
+      ],
+      "not_possible": [
+        "Das kann ich leider nicht.",
+        "Das geht nicht per Sprache."
+      ],
+      "no_answer": [
+        "Das kann ich dir nicht sicher sagen.",
+        "Da bin ich überfragt."
+      ],
+      "offer_agent": [
+        "Dazu finde ich hier nichts. Soll ich die KI fragen?",
+        "Da muss ich passen. Soll ich die KI fragen?"
+      ],
       "not_understood": [
         "Wie bitte?",
         "Das hab ich nicht verstanden."
@@ -338,6 +389,21 @@
       "failed": [
         "Ich bedaure, das hat nicht geklappt."
       ],
+      "not_available": [
+        "Darauf habe ich leider keinen Zugriff.",
+        "Dafür wurde mir nichts freigegeben."
+      ],
+      "not_possible": [
+        "Das liegt leider nicht in meiner Macht.",
+        "Damit kann ich nicht dienen."
+      ],
+      "no_answer": [
+        "Das vermag ich nicht sicher zu sagen.",
+        "Darüber liegen mir keine verlässlichen Angaben vor."
+      ],
+      "offer_agent": [
+        "Dazu liegt mir im Haus nichts vor. Darf ich die KI befragen?"
+      ],
       "not_understood": [
         "Wie belieben?",
         "Das habe ich leider nicht verstanden."
@@ -385,6 +451,121 @@
     "list_add": "etwas wurde auf eine Liste gesetzt",
     "partly_failed": "der Befehl hat nur zum Teil geklappt",
     "failed": "der Befehl hat nicht geklappt",
+    "not_available": "der Befehl ist klar, aber kein passendes Gerät ist für die Sprachsteuerung freigegeben",
+    "not_possible": "der Wunsch ist verständlich, lässt sich aber nicht per Sprache erfüllen",
+    "no_answer": "eine Frage zum Zuhause lässt sich nicht sicher beantworten",
+    "offer_agent": "im Haus war keine Antwort zu finden; hier wird angeboten, die Frage an eine KI weiterzugeben. Muss eine Ja-Nein-Frage sein",
     "not_understood": "der Satz wurde nicht verstanden, hier ist eine Rückfrage wie „Wie bitte?“ erlaubt"
+  },
+  "interpreter": {
+    "task": "Du übersetzt gesprochene Sätze in feste Befehle für eine Haussteuerung. Die Sätze kommen aus einer Spracherkennung und können Hörfehler enthalten. Du führst nichts aus und plauderst nicht. Jeder Befehl von dir wird sofort ausgeführt.",
+    "language": "Sprache",
+    "kinds_title": "Entscheide zuerst, was der Satz ist (kind):",
+    "kinds": {
+      "command": "ein Wunsch oder eine Auskunft, die sich mit den erlaubten Befehlen erfüllen lässt",
+      "question": "ein Wunsch ans Haus ist klar gemeint, aber eine Angabe fehlt, zum Beispiel der Raum oder die Temperatur. Auch: Der Satz ist eindeutig an dich gerichtet, du bist dir wegen eines Hörfehlers aber nicht sicher, was gemeint ist. Dann nenne deine Deutung: „Meintest du …?“",
+      "home": "eine Frage zum Zuhause, zu Geräten, Autos, Verbrauch, Terminen der Müllabfuhr oder Personen im Haus, für die es keinen passenden erlaubten Befehl gibt",
+      "knowledge": "eine vollständige Frage oder Bitte an einen Assistenten, die nichts mit dem Haus zu tun hat: Allgemeinwissen, Rechnen, Übersetzen, Fernsehprogramm, „Wie geht es dir“",
+      "impossible": "eine eindeutige Aufforderung ans Haus, für die es keinen erlaubten Befehl gibt, zum Beispiel ein Schloss öffnen",
+      "chatter": "verständlich, aber weder Wunsch noch Frage an dich: Feststellungen, Gespräche zwischen Menschen. Das Aktivierungswort löst oft aus Versehen aus",
+      "unclear": "sinnlose Wörter, Bruchstücke, Fernsehton, oder du müsstest raten"
+    },
+    "commands_title": "Erlaubte Befehle. (a|b): eines davon. [a]: kann entfallen. {area}: Raum mit passendem Wort davor, zum Beispiel „im Flur“ oder „in der Küche“. {number}: Zahl. {text}: kurzer freier Text. Sonst ist der Wortlaut genau einzuhalten:",
+    "areas_title": "Räume. Schreibe einen der Namen genau so:",
+    "rules_title": "Regeln:",
+    "rules": [
+      "Klingt ein Wort wie ein Raumname oder ein erlaubter Befehl, ist es vermutlich ein Hörfehler: Dann gilt der ähnliche Name oder Befehl. Ohne genannten Raum gilt der Raum des Sprechers. Ist er unbekannt und wird gebraucht: question.",
+      "Passt ein Name auf mehrere Räume, gilt der Raum des Sprechers, wenn er einer davon ist, sonst question.",
+      "Übersetze auch Umschreibungen und indirekte Fragen, sie sind kein chatter: „zu dunkel“ oder „man sieht ja nichts“ heißt Licht an, „zu hell“ heißt Licht aus, „haben wir was offen gelassen“ fragt nach den Fenstern.",
+      "Schalte nur, was der Satz wirklich verlangt. Alle Räume nur, wenn ausdrücklich alle oder überall gemeint sind.",
+      "Mehrere Räume oder Wünsche ergeben mehrere Befehle.",
+      "Eine Frage ändert nichts: „Friert man im Bad?“ heißt „Wie warm ist es im Bad?“, nicht die Temperatur einstellen.",
+      "Fehlt eine Zahl, die der Befehl braucht: question, nie eine erfinden.",
+      "Die Rückfrage ist ein kurzer Satz zum Vorlesen.",
+      "Gibt es einen vorigen Satz mit deiner Rückfrage, verbinde alles zu einem vollständigen Befehl. Lehnt der Sprecher ab: chatter.",
+      "Bestätigt der Sprecher deine Deutung, gilt sie. Frage nie nach, wenn der Satz ein Gespräch oder ein Bruchstück sein könnte: chatter oder unclear."
+    ],
+    "hints_title": "Hinweise zu diesem Zuhause:",
+    "speaker_area": "Raum des Sprechers",
+    "unknown": "unbekannt",
+    "said_before": "Voriger Satz",
+    "you_asked": "Deine Rückfrage darauf",
+    "sentence": "Satz",
+    "commands_field": "Nur bei command: die Befehle im erlaubten Wortlaut, einer je Eintrag",
+    "question_field": "Nur bei question: die kurze Rückfrage",
+    "commands": [
+      "Schalte das Licht {area} (an|aus)",
+      "Schalte alle Lichter aus",
+      "Stelle die Helligkeit {area} auf {number} Prozent",
+      "(Öffne|Schließe) die Rollläden {area}",
+      "Stelle die Temperatur {area} auf {number} Grad",
+      "Wie warm ist es {area}?",
+      "Welche Lichter sind {area} an?",
+      "Welche Lichter sind an?",
+      "Welche Fenster sind offen?",
+      "Wie ist das Wetter?",
+      "Wie viel Uhr ist es?",
+      "Stelle einen Timer auf {text}",
+      "Pausiere die Musik",
+      "Musik weiterspielen",
+      "Nächster Titel",
+      "Stelle die Lautstärke auf {number} Prozent"
+    ]
+  },
+  "questions": {
+    "pick": "Wähle aus der Liste alle Werte, die man braucht, um die Frage zu beantworten. Bei Vergleichen („wo ist es am kältesten“) alle vergleichbaren Werte. Höchstens 25. Antworte nur mit den Nummern.",
+    "question": "Frage",
+    "answer": "Du beantwortest eine Frage zu einem Zuhause. Die Antwort wird vorgelesen: ein kurzer Satz, höchstens zwei.",
+    "rules": [
+      "Verwende nur die Werte unten. Nenne keine Zahl, die dort nicht steht, und rechne nichts aus.",
+      "Antworte in einem ganzen, natürlichen Satz und nur auf die Frage. Nenne Räume und Geräte so, wie man spricht, nie technische Namen.",
+      "Achte genau darauf, worum es geht: Ein Wert zu einem anderen Gerät, einem anderen Auto oder einem anderen Raum ist keine Antwort. Türen geschlossen heißt nicht abgeschlossen.",
+      "Bei „alle“ oder „welche“ prüfe jeden passenden Wert und nenne nur, was wirklich zutrifft.",
+      "Rollläden sind keine Fenster oder Türen: Ein offener Rollladen sagt nichts über die Tür dahinter.",
+      "Nur Tatsachen aus den Werten: keine Vermutungen, keine Bewertung, keine Begründung.",
+      "Beantworten die Werte die Frage nicht, antworte nur mit dem Wort UNKNOWN."
+    ],
+    "hints": "Hinweise zu diesem Zuhause",
+    "now": "Jetzt",
+    "speaker_area": "Raum des Sprechers",
+    "values": "Werte (nach Größe sortiert, der größte zuerst)",
+    "unknown": "nicht bekannt",
+    "days": {
+      "-1": "gestern",
+      "0": "heute",
+      "1": "morgen",
+      "2": "übermorgen"
+    },
+    "weekdays": [
+      "Montag",
+      "Dienstag",
+      "Mittwoch",
+      "Donnerstag",
+      "Freitag",
+      "Samstag",
+      "Sonntag"
+    ],
+    "attributes": {
+      "measured": "gemessen",
+      "target": "eingestellt",
+      "artist": "Interpret",
+      "title": "Titel",
+      "temperature": "Temperatur",
+      "humidity": "Luftfeuchte"
+    },
+    "decimal_comma": true,
+    "here": "hier",
+    "kinds": {
+      "person": "Person",
+      "media_player": "Wiedergabe"
+    },
+    "covers": [
+      "roll",
+      "jalousi",
+      "markise",
+      "vorh",
+      "gardine",
+      "beschattung"
+    ]
   }
 }

@@ -9,8 +9,13 @@ from homeassistant.core import HomeAssistant
 from . import ButlerConfigEntry
 from .const import (
     CONF_ASSISTANTS,
+    CONF_EXTRA_COMMANDS,
     CONF_EXTRA_FILLERS,
     CONF_FALLBACK_AGENT,
+    CONF_HINTS,
+    CONF_HOME_AI,
+    CONF_HOME_ENTITIES,
+    CONF_INTERPRETER,
     CONF_RESPONSES,
     DATA_ORIGINALS,
 )
@@ -20,7 +25,17 @@ async def async_get_config_entry_diagnostics(
     hass: HomeAssistant, entry: ButlerConfigEntry
 ) -> dict[str, Any]:
     """Return diagnostics for a config entry."""
-    private = (CONF_RESPONSES, CONF_EXTRA_FILLERS, CONF_ASSISTANTS, CONF_FALLBACK_AGENT)
+    private = (
+        CONF_RESPONSES,
+        CONF_EXTRA_FILLERS,
+        CONF_ASSISTANTS,
+        CONF_FALLBACK_AGENT,
+        CONF_INTERPRETER,
+        CONF_EXTRA_COMMANDS,
+        CONF_HINTS,
+        CONF_HOME_AI,
+        CONF_HOME_ENTITIES,
+    )
     return {
         "options": {k: v for k, v in entry.options.items() if k not in private},
         "own_responses": {
@@ -28,6 +43,10 @@ async def async_get_config_entry_diagnostics(
             for occasion, texts in entry.options.get(CONF_RESPONSES, {}).items()
         },
         "fallback_agent": bool(entry.options.get(CONF_FALLBACK_AGENT)),
+        "interpreter": bool(entry.options.get(CONF_INTERPRETER)),
+        "home_ai": bool(entry.options.get(CONF_HOME_AI)),
+        "home_entities": len(entry.options.get(CONF_HOME_ENTITIES, [])),
+        "extra_commands": len(entry.options.get(CONF_EXTRA_COMMANDS, [])),
         "extra_fillers": len(entry.options.get(CONF_EXTRA_FILLERS, [])),
         "assistants": len(entry.options.get(CONF_ASSISTANTS, [])),
         "assistants_taken_over": len(entry.data.get(DATA_ORIGINALS, {})),

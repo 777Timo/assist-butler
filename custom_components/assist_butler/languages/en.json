@@ -67,6 +67,26 @@
     "now",
     "here"
   ],
+  "yes": [
+    "yes",
+    "yeah",
+    "yep",
+    "sure",
+    "ok",
+    "okay",
+    "please",
+    "do",
+    "go"
+  ],
+  "no": [
+    "no",
+    "nope",
+    "not",
+    "don't",
+    "never",
+    "stop",
+    "mind"
+  ],
   "styles": {
     "neutral": {
       "light_on": [
@@ -140,6 +160,18 @@
       ],
       "failed": [
         "That did not work."
+      ],
+      "not_available": [
+        "Nothing is exposed for that."
+      ],
+      "not_possible": [
+        "That cannot be done by voice."
+      ],
+      "no_answer": [
+        "I do not know that."
+      ],
+      "offer_agent": [
+        "I find nothing about that in the home. Shall I ask the AI?"
       ],
       "not_understood": [
         "I did not understand that."
@@ -242,6 +274,22 @@
       "failed": [
         "That didn't work."
       ],
+      "not_available": [
+        "I don't have access to anything like that.",
+        "Nothing is exposed for that."
+      ],
+      "not_possible": [
+        "Sorry, I can't do that.",
+        "That doesn't work by voice."
+      ],
+      "no_answer": [
+        "I can't say for sure.",
+        "You've got me there."
+      ],
+      "offer_agent": [
+        "I can't find that here. Shall I ask the AI?",
+        "I'll have to pass. Shall I ask the AI?"
+      ],
       "not_understood": [
         "Sorry?",
         "I didn't catch that."
@@ -328,6 +376,21 @@
       "failed": [
         "I regret that this did not work."
       ],
+      "not_available": [
+        "I am afraid I have no access to that.",
+        "Nothing has been entrusted to me for that."
+      ],
+      "not_possible": [
+        "I am afraid that is beyond my powers.",
+        "I regret that I cannot do that."
+      ],
+      "no_answer": [
+        "I cannot say with certainty.",
+        "I have no reliable information about that."
+      ],
+      "offer_agent": [
+        "I find nothing about that in the house. May I consult the AI?"
+      ],
       "not_understood": [
         "I beg your pardon?",
         "I am afraid I did not understand."
@@ -375,6 +438,120 @@
     "list_add": "something was added to a list",
     "partly_failed": "the command only partly worked",
     "failed": "the command did not work",
+    "not_available": "the command is clear, but no matching device is exposed to the voice assistant",
+    "not_possible": "the wish is clear, but cannot be fulfilled by voice",
+    "no_answer": "a question about the home cannot be answered with certainty",
+    "offer_agent": "no answer was found in the home; this offers to pass the question on to an AI. Has to be a yes-or-no question",
     "not_understood": "the sentence was not understood; here a question such as \"Sorry?\" is allowed"
+  },
+  "interpreter": {
+    "task": "You translate spoken sentences into fixed commands for a home control system. The sentences come from speech recognition and may contain mistakes. You do not carry out anything and do not chat. Every command you write is carried out at once.",
+    "language": "Language",
+    "kinds_title": "First decide what the sentence is (kind):",
+    "kinds": {
+      "command": "a wish or a question that can be met with the allowed commands",
+      "question": "a wish to the home is clearly meant, but something is missing, for example the area or the temperature. Also: the sentence is clearly addressed to you, but because of a recognition mistake you are not sure what is meant. Then offer your reading: \"Did you mean …?\"",
+      "home": "a question about the home, its devices, cars, consumption, waste collection or the people in it for which there is no allowed command",
+      "knowledge": "a complete question or request to an assistant that has nothing to do with the home: general knowledge, maths, translations, TV, \"how are you\"",
+      "impossible": "a clear request to the home for which there is no allowed command, for example opening a lock",
+      "chatter": "understandable, but neither a wish nor a question to you: statements, people talking to each other. The wake word often triggers by mistake",
+      "unclear": "meaningless words, fragments, sound from the TV, or you would have to guess"
+    },
+    "commands_title": "Allowed commands. (a|b): one of them. [a]: can be left out. {area}: an area with the right words in front, for example \"in the kitchen\". {number}: a number. {text}: short free text. Keep to the exact wording otherwise:",
+    "areas_title": "Areas. Write one of the names exactly like this:",
+    "rules_title": "Rules:",
+    "rules": [
+      "If a word sounds like the name of an area or like an allowed command, it is probably a recognition mistake: use the similar name or command. If no area is mentioned, use the speaker's area. If that is unknown and needed: question.",
+      "If a name fits several areas, use the speaker's area if it is one of them, otherwise question.",
+      "Translate paraphrases and indirect questions too, they are not chatter: \"too dark\" or \"I can't see a thing\" means light on, \"too bright\" means light off, \"did we leave anything open\" asks about the windows.",
+      "Only switch what the sentence really asks for. All areas only if all or everywhere is explicitly meant.",
+      "Several areas or wishes become several commands.",
+      "A question changes nothing: \"Is it freezing in the bathroom?\" means \"What is the temperature in the bathroom?\", not setting it.",
+      "If a number the command needs is missing: question, never make one up.",
+      "Your question is one short sentence to be read aloud.",
+      "If there is an earlier sentence with your question, combine everything into one complete command. If the speaker declines: chatter.",
+      "If the speaker confirms your reading, act on it. Never ask back if the sentence could be a conversation or a fragment: chatter or unclear."
+    ],
+    "hints_title": "About this home:",
+    "speaker_area": "Area of the speaker",
+    "unknown": "unknown",
+    "said_before": "Earlier sentence",
+    "you_asked": "Your question about it",
+    "sentence": "Sentence",
+    "commands_field": "Only for command: the commands in the allowed wording, one per item",
+    "question_field": "Only for question: the short question",
+    "commands": [
+      "Turn (on|off) the lights {area}",
+      "Turn off all the lights",
+      "Set the brightness {area} to {number} percent",
+      "(Open|Close) the blinds {area}",
+      "Set the temperature {area} to {number} degrees",
+      "What is the temperature {area}?",
+      "Which lights are on {area}?",
+      "Which lights are on?",
+      "Are any windows open?",
+      "What is the weather?",
+      "What time is it?",
+      "Set a timer for {text}",
+      "Pause the music",
+      "Resume the music",
+      "Next track",
+      "Set the volume to {number} percent"
+    ]
+  },
+  "questions": {
+    "pick": "Pick all values from the list that are needed to answer the question. For comparisons (\"where is it coldest\") all values to compare. 25 at most. Answer with the numbers only.",
+    "question": "Question",
+    "answer": "You answer a question about a home. The answer is read aloud: one short sentence, two at most.",
+    "rules": [
+      "Use only the values below. Do not mention any number that is not there, and do not calculate.",
+      "Answer in one complete, natural sentence, and only what was asked. Name areas and devices the way people speak, never technical names.",
+      "Mind exactly what it is about: a value of another device, another car or another area is no answer. Doors closed does not mean locked.",
+      "For \"all\" or \"which\", check every value that fits and mention only what is really true.",
+      "Blinds are not windows or doors: an open blind says nothing about the door behind it.",
+      "Only facts from the values: no guesses, no judgement, no reasons.",
+      "If the values do not answer the question, answer only with the word UNKNOWN."
+    ],
+    "hints": "About this home",
+    "now": "Now",
+    "speaker_area": "Area of the speaker",
+    "values": "Values (sorted by size, largest first)",
+    "unknown": "unknown",
+    "days": {
+      "-1": "yesterday",
+      "0": "today",
+      "1": "tomorrow"
+    },
+    "weekdays": [
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+      "Sunday"
+    ],
+    "attributes": {
+      "measured": "measured",
+      "target": "set to",
+      "artist": "artist",
+      "title": "title",
+      "temperature": "temperature",
+      "humidity": "humidity"
+    },
+    "decimal_comma": false,
+    "here": "here",
+    "kinds": {
+      "person": "Person",
+      "media_player": "Playback"
+    },
+    "covers": [
+      "blind",
+      "shutter",
+      "shade",
+      "curtain",
+      "awning",
+      "cover"
+    ]
   }
 }

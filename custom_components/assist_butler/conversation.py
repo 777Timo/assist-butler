@@ -5,7 +5,9 @@ from __future__ import annotations
 from collections.abc import Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
+from dataclasses import replace
 import logging
+from time import monotonic
 from typing import Literal, override
 
 from homeassistant.components import conversation
@@ -25,9 +27,14 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from . import ButlerConfigEntry
 from .chatter import is_chatter, normalize
 from .const import (
+    CONF_EXTRA_COMMANDS,
     CONF_EXTRA_FILLERS,
     CONF_FALLBACK_AGENT,
     CONF_FILTER,
+    CONF_HINTS,
+    CONF_HOME_AI,
+    CONF_HOME_ENTITIES,
+    CONF_INTERPRETER,
     CONF_MAX_WORDS,
     CONF_UNRECOGNIZED,
     DEFAULT_MAX_WORDS,
@@ -36,7 +43,19 @@ from .const import (
     UNRECOGNIZED_REPLY,
     UNRECOGNIZED_SILENT,
 )
-from .occasions import find_occasion
+from .interpreter import (
+    CHATTER,
+    COMMAND,
+    HOME,
+    IMPOSSIBLE,
+    KNOWLEDGE,
+    QUESTION,
+    InterpreterError,
+    async_interpret,
+    speaker_area_name,
+)
+from .occasions import Occasion, find_occasion
+from .questions import QuestionError, async_answer
 from .responses import pick_language
 
 _LOGGER = logging.getLogger(__name__)
@@ -49,8 +68,16 @@ _ASKING: ContextVar[frozenset[tuple[str, str]]] = ContextVar(
     f"{DOMAIN}_asking", default=frozenset()
 )
 _HOME_ASSISTANT = "home_assistant"
+_INTERPRETER = "interpreter"
+_HOME_AI = "home_ai"
 _AGENT = "agent"
 _NOBODY = "nobody"
+# Speech slot with what the interpreter made of a sentence
+_COMMANDS = f"{DOMAIN}_commands"
+
+# How long the interpreter waits for an answer to its question, and how often it asks
+_ANSWER_WITHIN = 60
+_MAX_QUESTIONS = 3
 
 
 @contextmanager
@@ -87,6 +114,10 @@ class ButlerEntity(ConversationEntity):
         self._entry = entry
         # Conversations in which the agent is waiting for an answer
         self._waiting: set[str] = set()
+        # Questions of the interpreter by conversation: when, and what was said
+        self._questions: dict[str, tuple[float, list[tuple[str, str]]]] = {}
+        # Sentences we offered to pass on to the agent
+        self._offers: dict[str, str] = {}
         self._attr_unique_id = entry.entry_id
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
@@ -112,8 +143,20 @@ class ButlerEntity(ConversationEntity):
         # The agent asked something back: even a mere "yes" is for them
         waiting = chat_log.conversation_id in self._waiting
         self._waiting.discard(chat_log.conversation_id)
+        history = self._take_questions(chat_log.conversation_id)
+        offer = self._offers.pop(chat_log.conversation_id, None)
+        if history and offer and (answer := self._yes_or_no(user_input)) is not None:
+            if not answer:
+                return self._finish(
+                    self._quiet(user_input.language, chat_log), _NOBODY, chat_log
+                )
+            # "Yes" was meant for the question before
+            user_input = replace(user_input, text=offer)
+            sentence = normalize(offer)
+            waiting = True
+        expected = waiting or bool(history)
 
-        if sentence and not waiting:
+        if sentence and not expected:
             with _asking(_HOME_ASSISTANT, sentence) as allowed:
                 if allowed:
                     result = await self._async_ask_home_assistant(user_input, chat_log)
@@ -121,12 +164,20 @@ class ButlerEntity(ConversationEntity):
                 handled_by = _HOME_ASSISTANT
                 self._reword(result.response, user_input.language)
 
-        if (
-            result is None
-            and sentence
-            and self._fallback_agent
-            and (waiting or not self._is_chatter(user_input))
-        ):
+        meant_for_us = bool(sentence) and (expected or not self._is_chatter(user_input))
+        ask_agent = meant_for_us
+        if result is None and meant_for_us and self._interpreter and not waiting:
+            # Not within itself: an automation may hand us the new sentence
+            with _asking(_INTERPRETER, "") as allowed:
+                if allowed:
+                    result, handled_by = await self._async_ask_interpreter(
+                        user_input, chat_log, history
+                    )
+                    ask_agent = handled_by == _AGENT
+                    if result is None:
+                        handled_by = _NOBODY
+
+        if result is None and ask_agent and self._fallback_agent:
             with _asking(_AGENT, sentence) as allowed:
                 if allowed:
                     result = await self._async_ask_agent(user_input, chat_log)
@@ -137,13 +188,19 @@ class ButlerEntity(ConversationEntity):
                 self._unrecognized(user_input), chat_log.conversation_id
             )
 
+        return self._finish(result, handled_by, chat_log)
+
+    def _finish(
+        self, result: ConversationResult, handled_by: str, chat_log: ChatLog
+    ) -> ConversationResult:
+        """Note who was responsible, and keep the conversation complete."""
         response = result.response
         # For anyone who evaluates pipeline runs; never spoken
         response.async_set_speech_slots({**response.speech_slots, DOMAIN: handled_by})
         speech = response.speech.get("plain", {}).get("speech") or ""
         if chat_log.content[-1].role != "assistant":
             chat_log.async_add_assistant_content_without_tools(
-                AssistantContent(agent_id=user_input.agent_id, content=speech)
+                AssistantContent(agent_id=self.entity_id, content=speech)
             )
         return ConversationResult(
             response=response,
@@ -156,6 +213,213 @@ class ButlerEntity(ConversationEntity):
         """The agent for everything Home Assistant does not understand."""
         agent = self._entry.options.get(CONF_FALLBACK_AGENT)
         return None if agent in (self.entity_id, HOME_ASSISTANT_AGENT) else agent
+
+    @property
+    def _interpreter(self) -> str | None:
+        """The AI that rewrites what Home Assistant does not understand."""
+        return self._entry.options.get(CONF_INTERPRETER)
+
+    def _take_questions(self, conversation_id: str) -> list[tuple[str, str]]:
+        """Return what the interpreter is waiting for, and forget old questions."""
+        now = monotonic()
+        self._questions = {
+            key: value
+            for key, value in self._questions.items()
+            if now - value[0] < _ANSWER_WITHIN
+        }
+        return self._questions.pop(conversation_id, (now, []))[1]
+
+    async def _async_ask_interpreter(
+        self,
+        user_input: ConversationInput,
+        chat_log: ChatLog,
+        history: list[tuple[str, str]],
+    ) -> tuple[ConversationResult | None, str]:
+        """Have the sentence rewritten and carried out.
+
+        Returns the result and who is responsible for it. Without a result that
+        is who should be asked next.
+        """
+        assert self._interpreter is not None
+        options = self._entry.options
+        packs = self._entry.runtime_data.packs
+        language = user_input.language
+        pack_language = pick_language(packs, language)
+        try:
+            meaning = await async_interpret(
+                self.hass,
+                self._interpreter,
+                pack=packs[pack_language],
+                own_language=language.lower().startswith(pack_language),
+                language=language,
+                extra_commands=options.get(CONF_EXTRA_COMMANDS, []),
+                hints=options.get(CONF_HINTS) or "",
+                history=history,
+                sentence=user_input.text.strip(),
+                device_id=user_input.device_id,
+                context=user_input.context,
+                home_questions=bool(options.get(CONF_HOME_AI)),
+            )
+        except InterpreterError as err:
+            # The sentence itself only goes into the log if somebody asks for it
+            _LOGGER.warning("%s was no help: %s", self._interpreter, err)
+            _LOGGER.debug("The sentence was: %s", user_input.text)
+            if self._fallback_agent:
+                return None, _AGENT
+            return self._say("failed", language, chat_log), _INTERPRETER
+
+        if meaning.kind == COMMAND:
+            result = await self._async_carry_out(meaning.commands, user_input, chat_log)
+            return result, _INTERPRETER
+        if meaning.kind == QUESTION and len(history) < _MAX_QUESTIONS:
+            self._questions[chat_log.conversation_id] = (
+                monotonic(),
+                [*history, (user_input.text.strip(), meaning.question)],
+            )
+            response = intent.IntentResponse(language=language)
+            response.async_set_speech(meaning.question)
+            return (
+                ConversationResult(
+                    response, chat_log.conversation_id, continue_conversation=True
+                ),
+                _INTERPRETER,
+            )
+        if meaning.kind == HOME and options.get(CONF_HOME_AI):
+            return await self._async_ask_home_ai(user_input, chat_log), _HOME_AI
+        if meaning.kind == IMPOSSIBLE:
+            return self._say("not_possible", language, chat_log), _INTERPRETER
+        if meaning.kind == CHATTER:
+            return self._quiet(language, chat_log), _NOBODY
+        return None, _AGENT if meaning.kind == KNOWLEDGE else _NOBODY
+
+    async def _async_ask_home_ai(
+        self, user_input: ConversationInput, chat_log: ChatLog
+    ) -> ConversationResult:
+        """Have a question about the home answered from its values."""
+        options = self._entry.options
+        packs = self._entry.runtime_data.packs
+        language = user_input.language
+        try:
+            text = await async_answer(
+                self.hass,
+                options[CONF_HOME_AI],
+                pack=packs[pick_language(packs, language)],
+                question=user_input.text.strip(),
+                extra=options.get(CONF_HOME_ENTITIES, []),
+                hints=options.get(CONF_HINTS) or "",
+                speaker_area=speaker_area_name(self.hass, user_input.device_id),
+                context=user_input.context,
+            )
+        except QuestionError as err:
+            _LOGGER.info("A question about the home was not answered: %s", err)
+            if not self._fallback_agent:
+                return self._say("no_answer", language, chat_log)
+            result = self._say("offer_agent", language, chat_log)
+            sentence = user_input.text.strip()
+            asked = result.response.speech["plain"]["speech"]
+            self._questions[chat_log.conversation_id] = (
+                monotonic(),
+                [(sentence, asked)],
+            )
+            self._offers[chat_log.conversation_id] = sentence
+            return ConversationResult(
+                result.response, chat_log.conversation_id, continue_conversation=True
+            )
+        response = intent.IntentResponse(language=language)
+        response.async_set_speech(text)
+        return ConversationResult(response, chat_log.conversation_id)
+
+    def _yes_or_no(self, user_input: ConversationInput) -> bool | None:
+        """Return whether a sentence agrees or declines, None if it says more."""
+        packs = self._entry.runtime_data.packs
+        pack = packs[pick_language(packs, user_input.language)]
+        words = set(normalize(user_input.text).split())
+        if words & set(pack["no"]) and words <= {*pack["no"], *pack["fillers"]}:
+            return False
+        if words & set(pack["yes"]) and words <= {*pack["yes"], *pack["fillers"]}:
+            return True
+        return None
+
+    def _quiet(self, language: str, chat_log: ChatLog) -> ConversationResult:
+        """Say nothing at all."""
+        response = intent.IntentResponse(language=language)
+        response.async_set_speech("")
+        return ConversationResult(response, chat_log.conversation_id)
+
+    def _say(
+        self, occasion: str, language: str, chat_log: ChatLog
+    ) -> ConversationResult:
+        """Answer without having done anything."""
+        response = intent.IntentResponse(language=language)
+        response.async_set_speech(self._words(Occasion(occasion), language) or "")
+        return ConversationResult(response, chat_log.conversation_id)
+
+    async def _async_carry_out(
+        self,
+        commands: tuple[str, ...],
+        user_input: ConversationInput,
+        chat_log: ChatLog,
+    ) -> ConversationResult:
+        """Give commands to Home Assistant and sum up how it went."""
+        language = user_input.language
+        responses: list[intent.IntentResponse] = []
+        unavailable = problems = partly = 0
+        for command in commands:
+            result = None
+            try:
+                with _asking(_HOME_ASSISTANT, normalize(command)) as allowed:
+                    if allowed:
+                        result = await self._async_ask_home_assistant(
+                            replace(user_input, text=command), chat_log
+                        )
+            except Exception:
+                # The other rooms still want their light
+                _LOGGER.exception("Carrying out a command failed")
+                problems += 1
+                continue
+            if result is None:
+                # The wording is fine, so there is nothing it applies to
+                _LOGGER.debug("Nothing Assist may use for: %s", command)
+                unavailable += 1
+            elif result.response.response_type is intent.IntentResponseType.ERROR:
+                problems += 1
+            else:
+                responses.append(result.response)
+
+        # The same occasion several times is mentioned once
+        spoken: dict[str, tuple[Occasion, str]] = {}
+        texts: list[str] = []
+        for response in responses:
+            occasion = find_occasion(response)
+            text = response.speech.get("plain", {}).get("speech") or ""
+            if occasion is None:
+                texts.append(text)
+            elif occasion.key in ("failed", "partly_failed"):
+                problems += 1
+                partly += occasion.key == "partly_failed"
+            elif occasion.key in spoken:
+                # So do not mention only the first of the rooms
+                spoken[occasion.key] = (Occasion(occasion.key), text)
+            else:
+                spoken[occasion.key] = (occasion, text)
+        for occasion, text in spoken.values():
+            words = self._words(occasion, language)
+            texts.append(text if words is None else words)
+
+        summary = intent.IntentResponse(language=language)
+        summary.async_set_results(
+            success_results=[t for r in responses for t in r.success_results],
+            failed_results=[t for r in responses for t in r.failed_results],
+        )
+        if problems or unavailable:
+            if texts or spoken or partly:
+                key = "partly_failed"
+            else:
+                key = "failed" if problems else "not_available"
+            texts.append(self._words(Occasion(key), language) or "")
+        summary.async_set_speech(" ".join(dict.fromkeys(t for t in texts if t)))
+        summary.async_set_speech_slots({_COMMANDS: " | ".join(commands)})
+        return ConversationResult(summary, chat_log.conversation_id)
 
     async def _async_ask_home_assistant(
         self, user_input: ConversationInput, chat_log: ChatLog
@@ -172,7 +436,7 @@ class ButlerEntity(ConversationEntity):
         # Exact matches only if there is an agent that can do better than guessing,
         # the same order as in a voice assistant without us. Never try both here:
         # Home Assistant caches a failed exact match and then stops looking.
-        if self._fallback_agent:
+        if self._fallback_agent or self._interpreter:
             matched = await conversation.async_handle_intents(
                 self.hass, user_input, chat_log
             )
@@ -229,11 +493,15 @@ class ButlerEntity(ConversationEntity):
         """Replace the text of a successful command."""
         if (occasion := find_occasion(response)) is None:
             return
-        text = self._entry.runtime_data.responder.choose(
-            occasion.key, language, occasion.values
-        )
+        text = self._words(occasion, language)
         if text is not None:
             response.async_set_speech(text)
+
+    def _words(self, occasion: Occasion, language: str) -> str | None:
+        """Return what to say, "" for nothing, or None if there is no text."""
+        return self._entry.runtime_data.responder.choose(
+            occasion.key, language, occasion.values
+        )
 
     def _is_chatter(self, user_input: ConversationInput) -> bool:
         """Return whether nobody was talking to us."""

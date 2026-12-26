@@ -12,7 +12,9 @@ Friendlier replies for Home Assistant's voice assistant, and silence when nobody
 - **Silence after false alarms.** If the wake word was only on TV, you do not get to hear "Sorry, I couldn't understand that".
 - **Home Assistant stays in charge.** The butler passes every sentence to Home Assistant and only changes the wording of the answer. A cheerful reply is only given when Home Assistant reports success. Answers to questions, and the replies of your own automations, stay as they are.
 - **Works with your AI, or without one.** You can pick an agent that gets what Home Assistant does not understand. Scraps of conversation are filtered out before, locally.
-- **Local by default.** Without such an agent nothing leaves your home. No cloud, no account.
+- **Understands loosely worded sentences** (optional). "It's too dark in here" becomes "Turn on the lights in the living room".
+- **Answers open questions about your home** (optional), for example with a local AI: "How far can I still get with the car?"
+- **Local by default.** Without an agent or AI that uses the internet nothing leaves your home. No cloud, no account.
 
 ## Installation
 
@@ -36,6 +38,31 @@ In these assistants the butler becomes the conversation agent, and *Prefer handl
 | Filter for scraps of conversation | Off, normal or strict. Scraps are never answered, even with "Reply briefly" | Normal |
 | Additional filler words | Sentences made up of filler words only count as scraps | – |
 | Maximum length | Longer sentences that were not understood count as scraps | 30 words |
+
+## Understand loosely worded sentences
+
+**Configure → Understand loosely worded sentences**, then pick an AI that is set up in Home Assistant (AI Task).
+
+1. Home Assistant always goes first, then scraps of conversation are filtered out. Only what is left goes to the AI.
+2. The AI rewrites the sentence as one or more commands from a list. It has no access to your home. If it writes anything that is not on the list, its answer is thrown away.
+3. Home Assistant carries out the commands, and the butler answers in your style.
+
+If something is missing or unclear, the butler asks back: "Which room?" or "Did you mean the blinds?".
+
+| Setting | Meaning |
+|---|---|
+| More allowed commands | Sentences Home Assistant already understands, including those of your automations, e.g. `Play {text}` or `Turn (on\|off) the floor lamp {area}` |
+| Hints about your home | Nicknames, words that are often misheard, which rooms have blinds |
+
+The AI gets the sentence, the area of the speaker, the names of your areas, the allowed commands and your hints. The built-in commands exist in English and German; in other languages add your own.
+
+### Questions about the home
+
+Pick an **AI for questions about the home** on the same page. It first picks the values it needs from a list of names and then answers from those values only. It cannot switch anything. An answer with a number that is not among the values is thrown away.
+
+It gets the names and values of everything exposed to Assist and of the **additional values to read**. To keep that in your home, pick a local AI. Small models can be wrong, so do not rely on them for anything important, such as whether a door is locked. Allow for a few seconds per answer.
+
+If there is no answer and you have an agent to pass sentences on to, the butler offers to ask it. The agent then gets your question, but none of the values.
 
 ## Your own responses
 
@@ -84,7 +111,9 @@ Freundlichere Antworten vom Sprachassistenten, und Stille, wenn niemand etwas wo
 - **Schweigen bei Fehlalarm:** Hat nur der Fernseher das Aktivierungswort gesagt, bleibt es still.
 - **Home Assistant behält die Kontrolle:** Der Butler ändert nur den Wortlaut der Antwort. Erfolg meldet er nur, wenn Home Assistant Erfolg meldet. Auskünfte und Antworten eigener Automationen bleiben unverändert.
 - **Mit deiner KI oder ohne:** Auf Wunsch bekommt ein Agent deiner Wahl, was Home Assistant nicht versteht. Gesprächsfetzen werden vorher lokal aussortiert.
-- **Ab Werk lokal:** Ohne so einen Agenten verlässt nichts dein Zuhause.
+- **Freie Sätze verstehen** (auf Wunsch): Eine KI übersetzt „Hier ist es zu dunkel“ in einen Befehl, den Home Assistant kennt. Ausgeführt wird nur, was auf der Liste erlaubter Befehle steht. Ist etwas unklar, fragt der Butler nach.
+- **Fragen ans Haus** (auf Wunsch): Eine KI beantwortet offene Fragen wie „Wie weit komme ich noch mit dem Auto?“ aus deinen Werten. Sie liest nur. Mit einer lokalen KI bleiben die Werte im Haus. Kleine Modelle können sich irren, verlass dich bei Wichtigem wie Türen und Schlössern nicht darauf.
+- **Ab Werk lokal:** Ohne Agenten oder KI aus dem Internet verlässt nichts dein Zuhause.
 
 **Installation** (ab Home Assistant 2026.10): im Marketplace oder in HACS `https://github.com/777Timo/assist-butler` als eigenes Repository vom Typ *Integration* hinzufügen, herunterladen, Home Assistant neu starten. Danach **Einstellungen → Geräte & Dienste → Integration hinzufügen → Assist Butler**, Stil und Sprachassistenten auswählen.
 
