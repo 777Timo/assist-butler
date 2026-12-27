@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.0
+
+- New page **Not understood** under Test and improve: shows the latest sentences nobody understood, also misheard ones. Pick one, say what was meant, and it works next time, without an AI. At most 30 sentences are kept for 7 days, only in Home Assistant. Turn it off on the same page
+
 ## 0.8.1
 
 - Learned sentences: the page says if nothing has been learned yet and why, and lists sentences understood once. Tick one to learn it right away

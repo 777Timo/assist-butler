@@ -84,6 +84,12 @@ If something is missing or unclear, the butler asks back: "Which room?" or "Did 
 
 The AI gets the sentence, the area of the speaker, the names of your areas, the allowed commands and your hints. The built-in commands exist in English and German; in other languages add your own.
 
+### Not understood
+
+**Configure → Test and improve → Not understood** lists the latest sentences nobody understood, also misheard ones. Pick one and say what was meant: the same as one of your own sentences, something new, or a sentence Home Assistant understands. From then on it is one of your own sentences and needs no AI.
+
+At most 30 sentences are kept, for 7 days and only in Home Assistant's own storage. Scraps of conversation that were filtered out and long sentences are not kept. Turning it off on that page deletes them all.
+
 ### Learned sentences
 
 **Configure → Test and improve → Learned sentences → Learn sentences**. Once the AI has translated a sentence the same way twice in the same area, and it worked, the butler carries it out at once from then on: faster, free, and without internet access if the AI is a cloud service.

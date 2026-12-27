@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
+from datetime import timedelta
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
@@ -11,6 +12,7 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import entity_registry as er
+from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.typing import ConfigType
 
 from .asking import async_register
@@ -25,6 +27,8 @@ from .const import (
     DOMAIN,
 )
 from .learning import Memory, store
+from .missed import MissedSentences
+from .missed import store as missed_store
 from .phrases import Phrase, async_prepare
 from .quieter import Quieter
 from .responses import Responder, load_languages, pick_language
@@ -40,6 +44,7 @@ class ButlerData:
     packs: dict[str, dict[str, Any]]
     responder: Responder
     memory: Memory
+    missed: MissedSentences
     phrases: list[Phrase]
     quieter: Quieter
     # Tries out an own sentence before it is saved. Set by the agent
@@ -64,6 +69,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ButlerConfigEntry) -> bo
     packs = await hass.async_add_executor_job(load_languages)
     memory = Memory(hass)
     await memory.async_load()
+    missed = MissedSentences(hass)
+    await missed.async_load()
+    entry.async_on_unload(
+        async_track_time_interval(
+            hass, missed.expire, timedelta(hours=6), cancel_on_shutdown=True
+        )
+    )
     phrases = await async_prepare(hass, entry, entry.options.get(CONF_PHRASES, []))
     entry.runtime_data = ButlerData(
         packs,
@@ -73,6 +85,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ButlerConfigEntry) -> bo
             entry.options.get(CONF_RESPONSES),
         ),
         memory,
+        missed,
         phrases,
         Quieter(hass, entry),
     )
@@ -105,10 +118,12 @@ async def async_unload_entry(hass: HomeAssistant, entry: ButlerConfigEntry) -> b
     await entry.runtime_data.quieter.async_stop()
     # The settings may have been changed, so the next one reads it again
     await entry.runtime_data.memory.async_save()
+    await entry.runtime_data.missed.async_save()
     return True
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: ButlerConfigEntry) -> None:
     """Give all assistants back, and forget everything."""
     await store(hass).async_remove()
+    await missed_store(hass).async_remove()
     await async_reconcile(hass, None, [], entry.data.get(DATA_ORIGINALS, {}))

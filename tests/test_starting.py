@@ -212,7 +212,8 @@ async def test_every_page_is_in_a_menu(home, ais, setup_butler):
     # The rest only shows up while something is being edited
     rest = set(steps) - seen
     assert {name for name in rest if not name.startswith(("phrase", "block_"))} == {
-        "review"
+        "review",
+        "meant",
     }
 
 

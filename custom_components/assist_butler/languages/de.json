@@ -1010,6 +1010,15 @@
       "some": "✅ Bisher gelernt: {count}",
       "nothing": "Noch nichts gelernt. Ein Satz gilt als gelernt, wenn die KI ihn im selben Raum zweimal gleich übersetzt hat.",
       "off": "Lernen ist ausgeschaltet, und gelernt ist noch nichts."
+    },
+    "missed": {
+      "some": "Wähle einen Satz und sag, was gemeint war.",
+      "nothing": "✅ In den letzten Tagen blieb nichts unverstanden.",
+      "off": "Sätze werden nicht gemerkt.",
+      "when": "%d.%m. %H:%M",
+      "same": "Dasselbe wie „{name}“",
+      "new": "Etwas Neues: aussuchen, was passieren soll",
+      "drop": "Unwichtig, aus der Liste nehmen"
     }
   }
 }

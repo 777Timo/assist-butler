@@ -53,6 +53,7 @@ from .const import (
     CONF_HOME_AI,
     CONF_HOME_ENTITIES,
     CONF_INTERPRETER,
+    CONF_KEEP_MISSED,
     CONF_LEARN,
     CONF_MAX_WORDS,
     CONF_NEVER_LABELS,
@@ -101,6 +102,7 @@ from .exposure import EXCLUDED, doubtful, withdraw
 from .interpreter import CommandError, clean_commands
 from .labels import NEVER, READ, inherited, label_ids, listed, never, replace_all
 from .learning import Learned
+from .missed import SIMILAR, Missed, similarity
 from .phrases import (
     ACTIONS,
     BLOCKS,
@@ -242,6 +244,7 @@ def _read_upload(hass: HomeAssistant, file_id: str) -> str:
 _TEXTS = selector.TextSelector(selector.TextSelectorConfig(multiple=True))
 _MODE = _choice(["add", "replace"], "mode")
 _NEW = "new"
+_DROP = "drop"
 _AI = "ai"
 _ADVANCED = "advanced"
 _SATELLITE = selector.EntitySelector(
@@ -318,6 +321,9 @@ class ButlerOptionsFlow(OptionsFlowWithReload):
     _draft: dict[str, list[str]]
     _shown: dict[str, Learned]
     _pending: dict[str, Learned]
+    # Sentences nobody understood, and the one that was picked
+    _heard: dict[str, Missed]
+    _missed: Missed
     _dropped = 0
     # Which of the own sentences is being edited, None for a new one
     _phrase: int | None = None
@@ -383,11 +389,148 @@ class ButlerOptionsFlow(OptionsFlowWithReload):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Find out why something does not work."""
-        if not self._can_generate:
-            return await self.async_step_test()
         return self.async_show_menu(
-            step_id="improve", menu_options=["test", "learned", "back"]
+            step_id="improve",
+            menu_options=[
+                "missed",
+                "test",
+                *(["learned"] if self._can_generate else []),
+                "back",
+            ],
         )
+
+    async def async_step_missed(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Show what nobody understood. Pick one to say what it was about."""
+        missed = self.config_entry.runtime_data.missed
+        texts = self._texts["missed"]
+        if user_input is not None:
+            if not user_input[CONF_KEEP_MISSED]:
+                missed.clear()
+            elif picked := self._heard.get(user_input.get("sentence", "")):
+                self._missed = picked
+                return await self.async_step_meant()
+            return self._save({CONF_KEEP_MISSED: user_input[CONF_KEEP_MISSED]})
+        keep = self.config_entry.options.get(CONF_KEEP_MISSED, True)
+        # Meanwhile it may have become an own sentence
+        phrases = self.config_entry.runtime_data.phrases
+        self._heard = {
+            item.key: item
+            for item in missed.latest
+            if not any(phrase.matches(item.text) for phrase in phrases)
+        }
+        schema: dict[Any, Any] = {}
+        if self._heard:
+            options = []
+            for key, item in self._heard.items():
+                where = [item.area] if item.area else []
+                where.append(item.time.strftime(texts["when"]))
+                if item.count > 1:
+                    where.append(f"{item.count}×")
+                options.append(
+                    selector.SelectOptionDict(
+                        value=key, label=f"„{item.text}“ ({', '.join(where)})"
+                    )
+                )
+            schema[probatio.Optional("sentence")] = selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=options, mode=selector.SelectSelectorMode.LIST
+                )
+            )
+        schema[probatio.Required(CONF_KEEP_MISSED, default=keep)] = (
+            selector.BooleanSelector()
+        )
+        if self._heard:
+            status = texts["some"]
+        else:
+            status = texts["nothing"] if keep else texts["off"]
+        return self.async_show_form(
+            step_id="missed",
+            data_schema=probatio.Schema(schema),
+            description_placeholders={"status": status},
+            last_step=False,
+        )
+
+    async def async_step_meant(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """What a missed sentence was about."""
+        item, texts = self._missed, self._texts["missed"]
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            picked = user_input["meaning"]
+            command = user_input.get("command", "").strip()
+            found = (
+                await async_ask_home_assistant(self.hass, as_input(self.hass, command))
+                if command
+                else None
+            )
+            if command and not (found and found.understood):
+                errors["command"] = "unknown_command"
+            else:
+                return await self._async_give_meaning(item, picked, command)
+        ranked = sorted(
+            (
+                (similarity(item.text, phrase[SENTENCES]), index)
+                for index, phrase in enumerate(self._phrases)
+            ),
+            reverse=True,
+        )
+        likely = ranked[0][1] if ranked and ranked[0][0] >= SIMILAR else None
+        options = [
+            *(
+                selector.SelectOptionDict(
+                    value=str(index),
+                    label=texts["same"].format(name=self._phrases[index][SENTENCES][0]),
+                )
+                for _, index in ranked
+            ),
+            selector.SelectOptionDict(value=_NEW, label=texts["new"]),
+            selector.SelectOptionDict(value=_DROP, label=texts["drop"]),
+        ]
+        schema = probatio.Schema(
+            {
+                probatio.Required(
+                    "meaning", default=_NEW if likely is None else str(likely)
+                ): selector.SelectSelector(
+                    selector.SelectSelectorConfig(
+                        options=options, mode=selector.SelectSelectorMode.LIST
+                    )
+                ),
+                probatio.Optional("command"): selector.TextSelector(),
+            }
+        )
+        return self.async_show_form(
+            step_id="meant",
+            data_schema=self.add_suggested_values_to_schema(schema, user_input),
+            errors=errors,
+            description_placeholders={"sentence": item.text},
+            last_step=False,
+        )
+
+    async def _async_give_meaning(
+        self, item: Missed, picked: str, command: str
+    ) -> ConfigFlowResult:
+        """Add the sentence to an own one, or make it one."""
+        missed = self.config_entry.runtime_data.missed
+        empty = {key: [] for key in (SENTENCES, COMMANDS, BLOCKS, ACTIONS, REPLIES)}
+        if command:
+            missed.forget([item.key])
+            phrase = {**empty, SENTENCES: [item.text], COMMANDS: [command]}
+            return self._save({CONF_PHRASES: [*self._phrases, phrase]})
+        if picked == _DROP:
+            missed.forget([item.key])
+            return await self.async_step_missed()
+        if picked == _NEW:
+            # It leaves the list once it is saved and matches
+            self._phrase = None
+            self._entry_draft = {**empty, SENTENCES: [item.text]}
+            return await self.async_step_phrase()
+        missed.forget([item.key])
+        phrases = deepcopy([dict(phrase) for phrase in self._phrases])
+        phrases[int(picked)][SENTENCES].append(item.text)
+        return self._save({CONF_PHRASES: phrases})
 
     @property
     def _own(self) -> dict[str, list[str]]:

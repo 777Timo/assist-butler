@@ -569,13 +569,37 @@
       "improve": {
         "title": "Testen und verbessern",
         "menu_options": {
+          "missed": "Nicht verstanden",
           "test": "Satz testen",
           "learned": "Gelernte Sätze",
           "back": "← Zurück"
         },
         "menu_option_descriptions": {
+          "missed": "Sag, was gemeint war, dann klappt es beim nächsten Mal",
           "test": "Schaltet nichts und fragt keine KI",
           "learned": "Laufen, ohne die KI zu fragen"
+        }
+      },
+      "missed": {
+        "title": "Nicht verstanden",
+        "description": "Was zuletzt gesagt, aber nicht verstanden wurde, auch durch Hörfehler.\n\n**{status}**",
+        "data": {
+          "sentence": "Satz",
+          "keep_missed": "Nicht Verstandenes merken"
+        },
+        "data_description": {
+          "keep_missed": "Höchstens 30 Sätze, 7 Tage lang und nur in Home Assistant. Ausschalten löscht sie."
+        }
+      },
+      "meant": {
+        "title": "Was war gemeint?",
+        "description": "**„{sentence}“**",
+        "data": {
+          "meaning": "Beim nächsten Mal",
+          "command": "Oder sag es so, dass Home Assistant es versteht"
+        },
+        "data_description": {
+          "command": "Zum Beispiel „Schalte das Licht in der Küche an“. Steht hier etwas, gilt es statt der Auswahl oben."
         }
       }
     },
@@ -592,7 +616,8 @@
       "invalid_actions": "Diese Aktionen kann Home Assistant nicht ausführen: {text}",
       "no_sentence": "Mindestens ein Satz wird gebraucht.",
       "gate": "Tore, Türen und Schlösser gibt es hier nicht als Baustein: {text}. Wenn du sicher bist, nimm „Weitere Aktionen“.",
-      "no_number": "Hier fehlt eine Zahl."
+      "no_number": "Hier fehlt eine Zahl.",
+      "unknown_command": "Auch diesen Satz versteht Home Assistant nicht. Versuch es mit anderen Worten."
     }
   },
   "selector": {

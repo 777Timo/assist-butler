@@ -909,6 +909,15 @@
       "some": "✅ Learned so far: {count}",
       "nothing": "Nothing learned yet. A sentence is learned once the AI has translated it the same way twice in the same area.",
       "off": "Learning is off, and nothing has been learned."
+    },
+    "missed": {
+      "some": "Pick a sentence to say what it was about.",
+      "nothing": "✅ Nothing was missed in the last few days.",
+      "off": "Sentences are not kept.",
+      "when": "%d %b %H:%M",
+      "same": "The same as \"{name}\"",
+      "new": "Something new: pick what should happen",
+      "drop": "Not important, take it off the list"
     }
   }
 }

@@ -11,6 +11,7 @@ _MENU_OF = {
     "responses": "manner",
     "quieter": "manner",
     "test": "improve",
+    "missed": "improve",
     "learned": "improve",
     "lights": "responses",
     "write": "responses",

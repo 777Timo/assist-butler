@@ -63,6 +63,7 @@ async def async_get_config_entry_diagnostics(
         "home_entities": len(readable(hass, entry)),
         "declined": len(never(hass, entry)),
         "learned": len(entry.runtime_data.memory.known),
+        "missed": len(entry.runtime_data.missed.latest),
         "quiet_players": len(entry.options.get(CONF_QUIET_PLAYERS, [])),
         "phrases": len(entry.options.get(CONF_PHRASES, [])),
         "extra_commands": len(entry.options.get(CONF_EXTRA_COMMANDS, [])),

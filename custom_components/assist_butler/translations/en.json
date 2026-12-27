@@ -569,13 +569,37 @@
       "improve": {
         "title": "Test and improve",
         "menu_options": {
+          "missed": "Not understood",
           "test": "Test a sentence",
           "learned": "Learned sentences",
           "back": "← Back"
         },
         "menu_option_descriptions": {
+          "missed": "Say what was meant, and it works next time",
           "test": "Switches nothing and asks no AI",
           "learned": "Carried out without asking the AI"
+        }
+      },
+      "missed": {
+        "title": "Not understood",
+        "description": "What was said lately but not understood, also through mishearing.\n\n**{status}**",
+        "data": {
+          "sentence": "Sentence",
+          "keep_missed": "Keep sentences that were not understood"
+        },
+        "data_description": {
+          "keep_missed": "At most 30, for 7 days, and only in Home Assistant. Turning it off deletes them."
+        }
+      },
+      "meant": {
+        "title": "What was meant?",
+        "description": "**\"{sentence}\"**",
+        "data": {
+          "meaning": "Next time",
+          "command": "Or say it so that Home Assistant understands"
+        },
+        "data_description": {
+          "command": "For example \"Turn on the lights in the kitchen\". If something is written here, it counts instead of the choice above."
         }
       }
     },
@@ -592,7 +616,8 @@
       "invalid_actions": "Home Assistant cannot run these actions: {text}",
       "no_sentence": "At least one sentence is needed.",
       "gate": "Gates, doors and locks are not available as a building block: {text}. If you are sure, use \"Other actions\".",
-      "no_number": "A number is missing here."
+      "no_number": "A number is missing here.",
+      "unknown_command": "Home Assistant does not understand this sentence either. Try other words."
     }
   },
   "selector": {

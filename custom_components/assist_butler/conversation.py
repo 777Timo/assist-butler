@@ -38,6 +38,7 @@ from .const import (
     CONF_HINTS,
     CONF_HOME_AI,
     CONF_INTERPRETER,
+    CONF_KEEP_MISSED,
     CONF_LEARN,
     CONF_MAX_WORDS,
     CONF_STYLE,
@@ -302,6 +303,9 @@ class ButlerEntity(ConversationEntity):
         ):
             result, handled_by = asked, _INTERPRETER
 
+        if handled_by == _NOBODY and meant_for_us and not expected:
+            self._note_missed(user_input)
+
         if result is None:
             response = self._unrecognized(user_input, answering=bool(history))
             # Keep listening, but only once: it may be the radio
@@ -317,6 +321,14 @@ class ButlerEntity(ConversationEntity):
             )
 
         return self._finish(result, handled_by, chat_log)
+
+    def _note_missed(self, user_input: ConversationInput) -> None:
+        """Keep a sentence for the settings, unless that is not wanted."""
+        if self._entry.options.get(CONF_KEEP_MISSED, True):
+            self._entry.runtime_data.missed.note(
+                user_input.text,
+                speaker_area_name(self.hass, user_input.device_id) or "",
+            )
 
     def _ask_what(
         self, user_input: ConversationInput, chat_log: ChatLog
@@ -456,6 +468,8 @@ class ButlerEntity(ConversationEntity):
                 meaning.commands, user_input, chat_log
             )
             offered = chat_log.conversation_id in self._switching
+            if not flawless and not offered and not history:
+                self._note_missed(user_input)
             if key and flawless:
                 self._entry.runtime_data.memory.learn(
                     key, meaning.commands, user_input.device_id
@@ -485,6 +499,8 @@ class ButlerEntity(ConversationEntity):
                 question, meaning.measure, user_input, chat_log
             )
         if meaning.kind == IMPOSSIBLE:
+            if not history:
+                self._note_missed(user_input)
             return self._say("not_possible", language, chat_log), _INTERPRETER
         if meaning.kind == CHATTER and not history:
             return self._quiet(language, chat_log), _NOBODY
