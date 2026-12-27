@@ -2,7 +2,8 @@
   "domain": "assist_butler",
   "name": "Assist Butler",
   "after_dependencies": [
-    "assist_satellite"
+    "assist_satellite",
+    "automation"
   ],
   "codeowners": [
     "@777Timo"
@@ -19,5 +20,5 @@
   "issue_tracker": "https://github.com/777Timo/assist-butler/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.6.0"
+  "version": "0.7.0"
 }

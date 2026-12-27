@@ -18,13 +18,15 @@ from .const import (
     CONF_HOME_AI,
     CONF_HOME_ENTITIES,
     CONF_INTERPRETER,
+    CONF_NEVER_LABELS,
     CONF_PHRASES,
     CONF_QUIET_LEVELS,
     CONF_QUIET_PLAYERS,
+    CONF_READ_LABELS,
     CONF_RESPONSES,
     DATA_ORIGINALS,
 )
-from .readable import readable
+from .labels import never, readable
 
 
 async def async_get_config_entry_diagnostics(
@@ -42,6 +44,8 @@ async def async_get_config_entry_diagnostics(
         CONF_HOME_AI,
         CONF_HOME_ENTITIES,
         CONF_DECLINED,
+        CONF_READ_LABELS,
+        CONF_NEVER_LABELS,
         CONF_AGENT_NAMES,
         CONF_PHRASES,
         CONF_QUIET_LEVELS,
@@ -57,7 +61,7 @@ async def async_get_config_entry_diagnostics(
         "interpreter": bool(entry.options.get(CONF_INTERPRETER)),
         "home_ai": bool(entry.options.get(CONF_HOME_AI)),
         "home_entities": len(readable(hass, entry)),
-        "declined": len(entry.options.get(CONF_DECLINED, [])),
+        "declined": len(never(hass, entry)),
         "learned": len(entry.runtime_data.memory.known),
         "quiet_players": len(entry.options.get(CONF_QUIET_PLAYERS, [])),
         "phrases": len(entry.options.get(CONF_PHRASES, [])),

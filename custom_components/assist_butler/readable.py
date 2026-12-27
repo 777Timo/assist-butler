@@ -6,7 +6,7 @@ Switching can only be allowed by voice if that was turned on in the options.
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Collection, Iterable, Mapping
 from dataclasses import dataclass, replace
 import re
 from typing import TYPE_CHECKING, Any
@@ -21,18 +21,10 @@ from homeassistant.core import HomeAssistant, State
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
-from homeassistant.helpers import label_registry as lr
 
 from .chatter import normalize
-from .const import (
-    CONF_DECLINED,
-    CONF_HOME_ENTITIES,
-    CONF_SUGGEST,
-    DATA_LABEL,
-    LABEL_NAME,
-    SUGGEST_OFF,
-    SUGGEST_READING,
-)
+from .const import CONF_SUGGEST, SUGGEST_OFF, SUGGEST_READING
+from .labels import never, readable
 
 if TYPE_CHECKING:
     from . import ButlerConfigEntry
@@ -52,7 +44,7 @@ _SENSITIVE = {
     "safety",
     "tamper",
 }
-_SENSITIVE_COVERS = {"door", "garage", "gate"}
+SENSITIVE_COVERS = {"door", "garage", "gate"}
 # What may be offered for switching. Never locks, alarms, valves or scripts.
 # With more, it is probably a conversation about the device
 _FEW_WORDS = 4
@@ -132,86 +124,6 @@ def suggest_mode(options: Mapping[str, Any]) -> str:
     return mode
 
 
-def labelled(hass: HomeAssistant, entry: ButlerConfigEntry) -> list[str]:
-    """Entities with our label. It can be added and removed anywhere."""
-    if (label_id := entry.data.get(DATA_LABEL)) is None:
-        return []
-    return sorted(
-        entity.entity_id
-        for entity in er.async_entries_for_label(er.async_get(hass), label_id)
-    )
-
-
-def readable(hass: HomeAssistant, entry: ButlerConfigEntry) -> list[str]:
-    """Everything that may be read besides what is exposed to Assist."""
-    listed = entry.options.get(CONF_HOME_ENTITIES, [])
-    return list(dict.fromkeys([*listed, *labelled(hass, entry)]))
-
-
-def _label(hass: HomeAssistant, entry: ButlerConfigEntry) -> str:
-    """Return the id of our label, and create it when it is needed first."""
-    labels = lr.async_get(hass)
-    label_id = entry.data.get(DATA_LABEL)
-    if label_id and labels.async_get_label(label_id):
-        return label_id
-    label = labels.async_get_label_by_name(LABEL_NAME) or labels.async_create(
-        LABEL_NAME, icon="mdi:ear-hearing"
-    )
-    hass.config_entries.async_update_entry(
-        entry, data={**entry.data, DATA_LABEL: label.label_id}
-    )
-    return label.label_id
-
-
-def allow(
-    hass: HomeAssistant, entry: ButlerConfigEntry, entity_ids: Iterable[str]
-) -> None:
-    """Allow reading. By label where possible, so that it shows in the lists."""
-    registry = er.async_get(hass)
-    listed = []
-    for entity_id in entity_ids:
-        if entity := registry.async_get(entity_id):
-            registry.async_update_entity(
-                entity_id, labels={*entity.labels, _label(hass, entry)}
-            )
-        else:
-            listed.append(entity_id)
-    if listed:
-        _remember(hass, entry, CONF_HOME_ENTITIES, listed)
-
-
-def decline(
-    hass: HomeAssistant, entry: ButlerConfigEntry, entity_ids: Iterable[str]
-) -> None:
-    """Do not suggest these again."""
-    _remember(hass, entry, CONF_DECLINED, entity_ids)
-
-
-def _remember(
-    hass: HomeAssistant, entry: ButlerConfigEntry, key: str, entity_ids: Iterable[str]
-) -> None:
-    known = entry.options.get(key, [])
-    hass.config_entries.async_update_entry(
-        entry,
-        options={**entry.options, key: list(dict.fromkeys([*known, *entity_ids]))},
-    )
-
-
-def split(
-    hass: HomeAssistant, entry: ButlerConfigEntry, selected: Iterable[str]
-) -> list[str]:
-    """Take the label off whatever was removed. Returns what has no label."""
-    selected = list(selected)
-    registry = er.async_get(hass)
-    marked = labelled(hass, entry)
-    for entity_id in marked:
-        if entity_id not in selected and (entity := registry.async_get(entity_id)):
-            registry.async_update_entity(
-                entity_id, labels=entity.labels - {entry.data[DATA_LABEL]}
-            )
-    return [entity_id for entity_id in selected if entity_id not in marked]
-
-
 def area_of(hass: HomeAssistant, entity: er.RegistryEntry | None) -> str | None:
     """Id of the area of an entity, or else of its device."""
     if entity is None or entity.area_id or entity.device_id is None:
@@ -263,7 +175,7 @@ def suggest(
     registry = er.async_get(hass)
     areas = areas_in(hass, question)
     allowed = set(readable(hass, entry))
-    declined = set(entry.options.get(CONF_DECLINED, []))
+    declined = never(hass, entry)
     words = {word.lower() for word in _WORD.findall(question)}
     found: list[tuple[int, str, Suggestion]] = []
     for state in hass.states.async_all():
@@ -306,9 +218,7 @@ def expose(hass: HomeAssistant, entity_id: str) -> None:
     async_expose_entity(hass, "conversation", entity_id, True)
 
 
-def _secures(
-    hass: HomeAssistant, state: State, entity: er.RegistryEntry | None
-) -> bool:
+def secures(hass: HomeAssistant, state: State, entity: er.RegistryEntry | None) -> bool:
     """Whether this seems to have to do with a gate, a lock or an alarm."""
     names = [state.entity_id, state.name]
     if entity:
@@ -319,7 +229,7 @@ def _secures(
         for other in er.async_entries_for_device(er.async_get(hass), entity.device_id):
             kind = other.device_class or other.original_device_class
             if other.domain in ("lock", "alarm_control_panel") or (
-                other.domain == "cover" and kind in _SENSITIVE_COVERS
+                other.domain == "cover" and kind in SENSITIVE_COVERS
             ):
                 return True
     return any(_SECURES.search(re.sub(r"[\W\d_]+", " ", name)) for name in names)
@@ -335,10 +245,10 @@ def may_offer(
         state is not None
         and state.domain in _SWITCHABLE
         and state.state != STATE_UNAVAILABLE
-        and state.attributes.get("device_class") not in _SENSITIVE_COVERS
+        and state.attributes.get("device_class") not in SENSITIVE_COVERS
         and not (entity and (entity.hidden_by or entity.entity_category))
-        and state.entity_id not in entry.options.get(CONF_DECLINED, [])
-        and not _secures(hass, state, entity)
+        and state.entity_id not in never(hass, entry)
+        and not secures(hass, state, entity)
         and not async_should_expose(hass, "conversation", state.entity_id)
     )
 
@@ -383,7 +293,9 @@ async def async_named_device(
     return found[0] if len(found) == 1 else None
 
 
-def mentioned(hass: HomeAssistant, text: str) -> str | None:
+def mentioned(
+    hass: HomeAssistant, text: str, excluded: Collection[str] = ()
+) -> str | None:
     """The name of an exposed device in a sentence of a few words.
 
     The longest one counts: "desk lamp" is not about the "desk".
@@ -394,10 +306,12 @@ def mentioned(hass: HomeAssistant, text: str) -> str | None:
     registry = er.async_get(hass)
     found: set[str] = set()
     for state in hass.states.async_all(_SWITCHABLE):
-        if not async_should_expose(hass, "conversation", state.entity_id):
+        if state.entity_id in excluded or not async_should_expose(
+            hass, "conversation", state.entity_id
+        ):
             continue
         entity = registry.async_get(state.entity_id)
-        if _secures(hass, state, entity):
+        if secures(hass, state, entity):
             continue
         aliases = [a for a in entity.aliases if isinstance(a, str)] if entity else []
         found |= {
@@ -409,9 +323,16 @@ def mentioned(hass: HomeAssistant, text: str) -> str | None:
 
 
 def not_exposed(
-    hass: HomeAssistant, command: str, domains: Mapping[str, list[str]]
+    hass: HomeAssistant,
+    command: str,
+    domains: Mapping[str, list[str]],
+    declined: Iterable[str] = (),
 ) -> Suggestion | None:
-    """The only device a command could have meant, if it is not exposed."""
+    """The only device a command could have meant, if it is not exposed.
+
+    What must not be offered only counts if there is nothing else: the car in the
+    garage has a heating, too.
+    """
     text = command.lower()
     wanted = {d for d, words in domains.items() if any(word in text for word in words)}
     areas = areas_in(hass, command)
@@ -424,9 +345,11 @@ def not_exposed(
         and area_of(hass, entity := registry.async_get(state.entity_id)) in areas
         and entity
         and not entity.hidden_by
-        and state.attributes.get("device_class") not in _SENSITIVE_COVERS
+        and state.attributes.get("device_class") not in SENSITIVE_COVERS
         and not async_should_expose(hass, "conversation", state.entity_id)
     ]
+    declined = set(declined)
+    found = [s for s in found if s.entity_id not in declined] or found
     return found[0] if len(found) == 1 else None
 
 

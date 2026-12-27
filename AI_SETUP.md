@@ -85,7 +85,8 @@ All of this is under **Settings > Devices & services > Assist Butler > Configure
 | Questions about the home | the same page | **AI for questions about the home** | It gets the names and values of what is exposed. A local AI keeps them at home. Small models can be wrong |
 | Repeated sentences without the AI | **Learned sentences** | **Learn sentences** | It stores what was said, at home. Saying "wrong" makes it forget |
 | Offers for missing sensors or devices | **Readable values and suggestions** | **Offer what is not allowed yet** | Anyone in the room can say yes |
-| "We are going to bed" | **Your own sentences and routines** | Sentences, commands or actions, replies | Anyone within earshot can say it |
+| "We are going to bed" | **Your own sentences and routines** | Sentences, then building blocks. Check the overview and use **Test a sentence** | Anyone within earshot can say it |
+| Some devices are off limits | **Labels** | **Excluded**: a label for entities, devices or areas | Home Assistant can still switch what is exposed to Assist |
 | The television should be quieter | **Quieter television and music** | **Players** | Player and satellite have to be in the same area |
 | Something to bridge the wait | **Style and behavior** | **Say something while thinking** | Voice and satellite have to support streaming |
 | Their own replies | **Your own responses** or **Have responses written** | A single `-` means: say nothing | |

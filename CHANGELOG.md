@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.7.0
+
+- Own sentences from building blocks: pick lights, covers, heating, music, other devices, scenes and scripts instead of writing commands. Music can play where somebody speaks. Existing entries stay as they are
+- The overview of an own sentence tells you whether Home Assistant understands its commands, and warns if another entry has the same sentence. "Try it now" carries it out once before you save
+- New page **Test a sentence**: who would take it, and what for. Nothing is switched and no AI is asked
+- New page **Labels**: pick the labels that allow reading and those that exclude. They work on entities and devices, excluding also on whole areas, and can be changed anywhere in Home Assistant. What you decline by voice gets the label, too. The old lists become labels when you save the page **Readable values and suggestions**
+- New page **Check what is exposed**: finds excluded devices, gates, doors, locks and alarms that are still exposed to Assist, and withdraws them if you like
+- What is excluded is not read any more either, even if it is exposed to Assist
+- Keeps listening after "Pardon?", so you can repeat the sentence without the wake word. Only once, and only if the butler is set up to reply to what it does not understand
+- Offers the right device if another one in the same area is excluded: the air conditioner in the garage, not the one of the car parked there
+
 ## 0.6.0
 
 - Learns: a sentence the AI has translated the same way twice in the same area is carried out at once from then on, without asking the AI. Say "wrong" right afterwards to have it forgotten. Off by default, under **Learned sentences**, where you can also see and delete what was learned

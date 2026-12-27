@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import Any
 
@@ -26,7 +27,7 @@ from .const import (
 from .learning import Memory, store
 from .phrases import Phrase, async_prepare
 from .quieter import Quieter
-from .responses import Responder, load_languages
+from .responses import Responder, load_languages, pick_language
 
 PLATFORMS = [Platform.CONVERSATION, Platform.NUMBER, Platform.SWITCH]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
@@ -41,6 +42,12 @@ class ButlerData:
     memory: Memory
     phrases: list[Phrase]
     quieter: Quieter
+    # Tries out an own sentence before it is saved. Set by the agent
+    try_out: Callable[[Phrase, str | None, str | None], Awaitable[str]] | None = None
+
+    def pack(self, language: str) -> dict[str, Any]:
+        """The texts for a language."""
+        return self.packs[pick_language(self.packs, language)]
 
 
 type ButlerConfigEntry = ConfigEntry[ButlerData]
@@ -57,7 +64,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ButlerConfigEntry) -> bo
     packs = await hass.async_add_executor_job(load_languages)
     memory = Memory(hass)
     await memory.async_load()
-    phrases = await async_prepare(hass, entry.options.get(CONF_PHRASES, []))
+    phrases = await async_prepare(hass, entry, entry.options.get(CONF_PHRASES, []))
     entry.runtime_data = ButlerData(
         packs,
         Responder(

@@ -11,6 +11,7 @@ from homeassistant.helpers import entity_registry as er
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
+from custom_components.assist_butler.labels import never
 from custom_components.assist_butler.readable import _SECURES
 
 from .test_fallback import say, spoken
@@ -68,7 +69,7 @@ async def test_no(home, setup_butler, light_on, desk):
     entry = await setup_butler(style="neutral", suggest="switching")
     result = await say(home, "turn on the desk lamp")
     assert spoken(await say(home, "no", result.conversation_id)) == ""
-    assert entry.options["declined"] == [DESK]
+    assert never(home, entry) == {DESK}
     assert not (await say(home, "turn on the desk lamp")).continue_conversation
     assert not exposed(home)
 
@@ -81,7 +82,7 @@ async def test_only_a_clear_yes(home, setup_butler, light_on, desk, answer):
     await say(home, answer, result.conversation_id)
     assert not exposed(home)
     assert not light_on
-    assert "declined" not in entry.options
+    assert not never(home, entry)
 
 
 @pytest.mark.parametrize("mode", [None, True, False, "off", "reading"])

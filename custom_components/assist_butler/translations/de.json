@@ -33,7 +33,10 @@
           "responses": "Eigene Antworten",
           "write": "Antworten schreiben lassen",
           "import": "Antworten importieren",
-          "export": "Antworten exportieren, Vorlage für eine KI"
+          "export": "Antworten exportieren, Vorlage für eine KI",
+          "labels": "Labels",
+          "test": "Satz testen",
+          "exposure": "Freigaben prüfen"
         }
       },
       "general": {
@@ -93,23 +96,6 @@
           "phrase": "Bearbeiten"
         }
       },
-      "phrase": {
-        "title": "Eigener Satz",
-        "description": "Lege fest, was passiert, wenn jemand diesen Satz sagt. Eigene Sätze haben Vorrang vor allem anderen und brauchen keine KI. Jeder in Hörweite kann sie sagen, auch der Fernseher.",
-        "data": {
-          "sentences": "Sätze",
-          "commands": "Befehle",
-          "actions": "Aktionen",
-          "replies": "Antworten",
-          "delete": "Diesen Eintrag löschen"
-        },
-        "data_description": {
-          "sentences": "Zum Beispiel: [wir] gehen (schlafen|ins Bett). Wörter in eckigen Klammern sind freiwillig, in runden Klammern reicht eines davon.",
-          "commands": "Sätze, die Home Assistant versteht, zum Beispiel „Schalte alle Lichter aus“. Sie werden der Reihe nach ausgeführt.",
-          "actions": "Alles, was auch eine Automation kann. Startet nach den Befehlen. Verfügbare Variablen: sentence, area, device_id, satellite_id.",
-          "replies": "Eine davon wird gesagt. Leer: die übliche Antwort. Ein einzelnes - bedeutet: nichts sagen."
-        }
-      },
       "quieter": {
         "title": "Fernseher und Musik leiser",
         "description": "Solange ein Sprachsatellit zuhört, fragt oder antwortet, werden die Geräte im selben Raum leiser gestellt, danach wieder so laut wie vorher. So versteht er dich besser.\n\nWie leise, stellst du je Gerät mit einer eigenen Entität ein. Satellit und Gerät müssen demselben Bereich zugeordnet sein.",
@@ -124,16 +110,16 @@
       },
       "readable": {
         "title": "Lesbare Werte und Vorschläge",
-        "description": "Diese Werte darf die KI für Fragen zum Zuhause lesen, zusätzlich zu allem, was für Assist freigegeben ist. Schalten lässt sich damit nichts.\n\nWerte, die du per Sprache freigibst, bekommen das Label „Assist Butler“ und stehen ebenfalls hier. Zum Zurücknehmen entfernst du sie aus der Liste oder nimmst das Label weg. Geräte, die du zum Schalten freigibst, werden für Assist freigegeben. Zurück geht das unter **Einstellungen > Sprachassistenten > Freigeben**.",
+        "description": "Diese Werte darf die KI für Fragen zum Zuhause lesen, zusätzlich zu allem, was für Assist freigegeben ist. Schalten lässt sich damit nichts.\n\nBeide Listen zeigen, was die Labels tragen (Seite **Labels**). Was du hier hinzufügst oder entfernst, bekommt oder verliert das Label.\n\nZusätzlich über das Label eines Geräts oder Bereichs:\n- Lesbar: {reading}\n- Ausgeschlossen: {never}\n\nGeräte, die du zum Schalten freigibst, werden für Assist freigegeben. Zurück geht das unter **Einstellungen > Sprachassistenten > Freigeben**.",
         "data": {
           "home_entities": "Lesbare Werte",
           "suggest": "Nicht Freigegebenes anbieten",
-          "declined": "Nicht mehr vorschlagen"
+          "declined": "Ausgeschlossen"
         },
         "data_description": {
           "home_entities": "Zum Beispiel Werte vom Auto oder der Strompreis.",
           "suggest": "Geht es in einer Frage oder einem Befehl um etwas, worauf der Butler keinen Zugriff hat, bietet er es an. Ein „Ja“ gibt es frei, und das kann jeder im Raum sagen. Gesucht wird nur lokal. Ein zum Schalten freigegebenes Gerät steht auch deinen anderen Assist-Agenten zur Verfügung. Schlösser, Alarmanlagen, Garagentore und Tore bietet er nie an, Türen, Bewegung und Anwesenheit auch nicht zum Lesen.",
-          "declined": "Hier landet, was du abgelehnt hast."
+          "declined": "Wird nicht gelesen und nicht angeboten. Hier landet auch, was du per Sprache abgelehnt hast."
         }
       },
       "responses": {
@@ -330,6 +316,196 @@
           "climate_temperature": "Platzhalter in geschweiften Klammern: area, name, temperature",
           "list_add": "Platzhalter in geschweiften Klammern: item"
         }
+      },
+      "phrase": {
+        "title": "Eigener Satz",
+        "description": "{overview}",
+        "menu_options": {
+          "block_light": "+ Licht",
+          "block_cover": "+ Rollläden",
+          "block_climate": "+ Heizung/Klima",
+          "block_music": "+ Musik",
+          "block_device": "+ Anderes Gerät",
+          "block_scene": "+ Szene oder Skript",
+          "phrase_commands": "Befehle als Satz",
+          "phrase_actions": "Weitere Aktionen (für Fortgeschrittene)",
+          "phrase_replies": "Antwort festlegen",
+          "phrase_sentences": "Sätze ändern",
+          "block_change": "Baustein ändern oder entfernen",
+          "phrase_try": "▶ Jetzt ausprobieren",
+          "phrase_save": "💾 Speichern",
+          "phrase_delete": "🗑 Eintrag löschen"
+        }
+      },
+      "phrase_sentences": {
+        "title": "Was wird gesagt?",
+        "description": "Eigene Sätze haben Vorrang vor allem anderen und brauchen keine KI. Jeder in Hörweite kann sie sagen, auch der Fernseher.",
+        "data": {
+          "sentences": "Sätze"
+        },
+        "data_description": {
+          "sentences": "Zum Beispiel: [wir] gehen (schlafen|ins Bett). Wörter in eckigen Klammern sind freiwillig, in runden Klammern reicht eines davon."
+        }
+      },
+      "phrase_variants": {
+        "title": "Auch so verstehen?",
+        "description": "Diese Formen werden leicht verwechselt. Nimm den Haken weg, wo du sie nicht willst.",
+        "data": {
+          "variants": "Zusätzliche Sätze"
+        }
+      },
+      "phrase_commands": {
+        "title": "Befehle als Satz",
+        "description": "Jede Zeile ist ein Satz, den Home Assistant schon versteht. Ob das stimmt, steht danach in der Übersicht. Leer lassen, um keine zu verwenden.",
+        "data": {
+          "commands": "Befehle"
+        },
+        "data_description": {
+          "commands": "Zum Beispiel „Schalte alle Lichter aus“. Sie werden der Reihe nach vor den Bausteinen ausgeführt."
+        }
+      },
+      "phrase_actions": {
+        "title": "Weitere Aktionen",
+        "description": "Alles, was auch eine Automation kann. Startet nach den Bausteinen.",
+        "data": {
+          "actions": "Aktionen"
+        },
+        "data_description": {
+          "actions": "Verfügbare Variablen: sentence, area, device_id, satellite_id."
+        }
+      },
+      "phrase_replies": {
+        "title": "Antwort",
+        "data": {
+          "replies": "Antworten"
+        },
+        "data_description": {
+          "replies": "Eine davon wird gesagt. Leer: die übliche Antwort. Ein einzelnes - bedeutet: nichts sagen."
+        }
+      },
+      "block_light": {
+        "title": "Licht",
+        "description": "Nichts auswählen und weiter: zurück ohne Änderung.",
+        "data": {
+          "target": "Welche Lichter?",
+          "do": "Was soll passieren?",
+          "brightness": "Helligkeit",
+          "remove": "Diesen Baustein entfernen"
+        },
+        "data_description": {
+          "target": "Bereiche, Geräte oder einzelne Einträge. Bei einem Bereich gehören auch Geräte dazu, die erst später kommen.",
+          "brightness": "Nur beim Einschalten. Leer: wie zuletzt."
+        }
+      },
+      "block_cover": {
+        "title": "Rollläden",
+        "description": "Nichts auswählen und weiter: zurück ohne Änderung.",
+        "data": {
+          "target": "Welche Rollläden?",
+          "do": "Was soll passieren?",
+          "position": "Position",
+          "remove": "Diesen Baustein entfernen"
+        },
+        "data_description": {
+          "target": "Bereiche, Geräte oder einzelne Einträge. Bei einem Bereich gehören auch Geräte dazu, die erst später kommen. Tore und Türen werden ausgelassen.",
+          "position": "0 ist zu, 100 ist offen. Nur für „Auf Position“."
+        }
+      },
+      "block_climate": {
+        "title": "Heizung/Klima",
+        "description": "Nichts auswählen und weiter: zurück ohne Änderung.",
+        "data": {
+          "entities": "Welche Geräte?",
+          "do": "Was soll passieren?",
+          "temperature": "Temperatur",
+          "remove": "Diesen Baustein entfernen"
+        },
+        "data_description": {
+          "do": "Nicht jedes Gerät kann alles. Heizkörper brauchen meist nur die Temperatur."
+        }
+      },
+      "block_music": {
+        "title": "Musik",
+        "description": "Nichts auswählen und weiter: zurück ohne Änderung.",
+        "data": {
+          "media": "Lautsprecher und Musik",
+          "here": "Dort spielen, wo gesprochen wird",
+          "remove": "Diesen Baustein entfernen"
+        },
+        "data_description": {
+          "media": "Erst den Lautsprecher wählen, dann erscheint seine Mediathek mit Playlists und Sendern.",
+          "here": "Sucht im Raum des Sprachgeräts einen Lautsprecher der gleichen Integration. Aus: immer der gewählte Lautsprecher."
+        }
+      },
+      "block_device": {
+        "title": "Anderes Gerät",
+        "description": "Nichts auswählen und weiter: zurück ohne Änderung.",
+        "data": {
+          "entities": "Welche Geräte?",
+          "do": "Was soll passieren?",
+          "remove": "Diesen Baustein entfernen"
+        }
+      },
+      "block_scene": {
+        "title": "Szene oder Skript",
+        "description": "Nichts auswählen und weiter: zurück ohne Änderung.",
+        "data": {
+          "entities": "Was soll starten?",
+          "remove": "Diesen Baustein entfernen"
+        }
+      },
+      "block_change": {
+        "title": "Baustein ändern oder entfernen",
+        "data": {
+          "block": "Baustein"
+        }
+      },
+      "phrase_try": {
+        "title": "Jetzt ausprobieren",
+        "description": "**Das schaltet wirklich**, genau wie ein gesprochener Satz. Die Antwort steht danach in der Übersicht, gesagt wird sie nicht.",
+        "data": {
+          "satellite": "Als wäre es hier gesagt worden"
+        },
+        "data_description": {
+          "satellite": "Wichtig für Musik und alles, was vom Raum abhängt."
+        }
+      },
+      "phrase_save": {
+        "title": "Speichern"
+      },
+      "phrase_delete": {
+        "title": "Eintrag löschen",
+        "description": "„{name}“ wirklich löschen?"
+      },
+      "test": {
+        "title": "Satz testen",
+        "description": "Wer würde diesen Satz übernehmen? Es wird nichts geschaltet und keine KI gefragt. Leer lassen und weiter: zurück zum Menü.\n\n{result}",
+        "data": {
+          "sentence": "Satz",
+          "satellite": "Als wäre er hier gesagt worden"
+        }
+      },
+      "labels": {
+        "title": "Labels",
+        "description": "Mit Labels bestimmst du an einer Stelle in Home Assistant, was der Butler darf. Du kannst vorhandene wählen oder im Feld neue anlegen. Ohne Auswahl nimmt er „Assist Butler“ und „Assist Butler: never“ und legt sie an, sobald sie gebraucht werden.",
+        "data": {
+          "read_labels": "Darf gelesen werden",
+          "never_labels": "Ausgeschlossen"
+        },
+        "data_description": {
+          "read_labels": "Gilt für Einträge und für alle Werte eines Geräts mit diesem Label. Ein „Ja“ per Sprache setzt das erste Label der Liste. Schalten lässt sich damit nichts.",
+          "never_labels": "Gilt für Einträge, Geräte und ganze Bereiche und hat Vorrang. Der Butler liest sie nicht vor, bietet sie nicht an und verwendet sie nicht in Bausteinen. Was für Assist freigegeben ist, kann Home Assistant trotzdem schalten. Das änderst du unter **Einstellungen > Sprachassistenten > Freigeben**."
+        }
+      },
+      "exposure": {
+        "title": "Freigaben prüfen",
+        "description": "Vergleicht die Freigaben für Assist mit deinen Ausschlüssen. Was freigegeben ist, kann Home Assistant schalten, auch wenn der Butler es in Ruhe lässt. Tore, Türen und Schlösser erkennt er an Art und Namen, schau also auch selbst nach.\n\n{result}",
+        "data": {
+          "withdraw": "Nicht mehr freigeben"
+        },
+        "data_description": {
+          "withdraw": "Gilt für alle deine Assist-Agenten. Zurück geht das unter **Einstellungen > Sprachassistenten > Freigeben**."
+        }
       }
     },
     "error": {
@@ -344,7 +520,8 @@
       "ai_timeout": "Die KI hat zu lange gebraucht. Versuche es noch einmal.",
       "invalid_actions": "Diese Aktionen kann Home Assistant nicht ausführen: {text}",
       "no_sentence": "Mindestens ein Satz wird gebraucht.",
-      "does_nothing": "Trage einen Befehl, eine Aktion oder eine Antwort ein."
+      "gate": "Tore, Türen und Schlösser gibt es hier nicht als Baustein: {text}. Wenn du sicher bist, nimm „Weitere Aktionen“.",
+      "no_number": "Hier fehlt eine Zahl."
     }
   },
   "selector": {
@@ -384,6 +561,35 @@
     "phrase": {
       "options": {
         "new": "Neuer Satz"
+      }
+    },
+    "do_light": {
+      "options": {
+        "on": "Einschalten",
+        "off": "Ausschalten"
+      }
+    },
+    "do_device": {
+      "options": {
+        "on": "Einschalten",
+        "off": "Ausschalten"
+      }
+    },
+    "do_cover": {
+      "options": {
+        "open": "Öffnen",
+        "close": "Schließen",
+        "position": "Auf Position"
+      }
+    },
+    "do_climate": {
+      "options": {
+        "heat": "Heizen",
+        "cool": "Kühlen",
+        "auto": "Automatik",
+        "heat_cool": "Heizen oder kühlen",
+        "keep": "Nur die Temperatur ändern",
+        "off": "Ausschalten"
       }
     }
   },

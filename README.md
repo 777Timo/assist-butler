@@ -38,7 +38,7 @@ The file is marked with a BEGIN and an END line and tells the AI its limits: onl
 - To be sure your copy is unchanged, compare its SHA-256 checksum (`shasum -a 256 AI_SETUP.md`, on Windows `certutil -hashfile AI_SETUP.md SHA256`):
 
 ```text
-787c503bdb4948c301428c80afbc917751004a514d320f959f3d624007747f04
+fa40e8ff238ded08eb2bd2ad3f8803aea5457cdae4dae9be4c1362bf23a65f20
 ```
 
 - An AI that can only chat is enough. Be careful with giving one access to your Home Assistant.
@@ -98,13 +98,18 @@ If there is a sensor for your question that cannot be read yet, the butler offer
 - Anyone in the room can say "yes". Reading a value never allows switching it.
 - Doors, locks, motion, presence, cameras and people are never suggested.
 
-What you allow gets the label "Assist Butler". **Configure → Readable values and suggestions** shows the whole list: add or remove values there, take back a "no", or turn the suggestions off. Taking the label off an entity works, too.
+What you allow gets the label "Assist Butler", what you decline gets "Assist Butler: never". **Configure → Readable values and suggestions** shows both lists: add or remove entries there, or turn the suggestions off. Adding or removing the label anywhere in Home Assistant works, too.
+
+**Configure → Labels** lets you pick labels of your own instead:
+
+- **May be read** works on entities and on devices.
+- **Excluded** works on entities, devices and whole areas, and always wins: the butler does not read them, offer them or use them in building blocks. It does not change what is exposed to Assist, so Home Assistant itself can still switch those. **Configure → Check what is exposed** finds them, together with exposed gates, doors, locks and alarms, and withdraws those you select.
 
 The butler can do the same for devices: "Turn on the desk lamp" → "Desk lamp isn't exposed to me yet. Do you want to expose the device?" This is off by default. To use it, set **Offer what is not allowed yet** to **For reading and switching**.
 
 - A "yes" exposes the device to Assist and carries out the command. From then on your other Assist agents can use it, too, including an AI on the internet if you have one there. Undo it under **Settings → Voice assistants → Expose**.
-- A "no" puts it on the list **Do not suggest again**.
-- Only lights, switches, covers, climate, fans, humidifiers and media players are offered, and only if the command could mean just one device. Never locks, alarms, garage doors or gates, nor switches whose name or device suggests one. A switch can control anything, so put the ones nobody should allow, such as the fridge, on the list **Do not suggest again**.
+- A "no" excludes it.
+- Only lights, switches, covers, climate, fans, humidifiers and media players are offered, and only if the command could mean just one device. Never locks, alarms, garage doors or gates, nor switches whose name or device suggests one. A switch can control anything, so put the ones nobody should allow, such as the fridge, on the list **Excluded** or give them the label.
 
 If there is no answer and you have an agent to pass sentences on to, the butler offers to ask it. The agent then gets your question, but none of the values.
 
@@ -118,14 +123,21 @@ An AI may need a few seconds. With **Style and behavior → Say something while 
 
 ## Your own sentences and routines
 
-**Configure → Your own sentences and routines**. Decide what happens when somebody says a sentence:
+**Configure → Your own sentences and routines**. Write down what can be said, e.g. `[we are] going to (bed|sleep)`, then pick what should happen:
 
-| Field | Meaning |
+| Building block | What you pick |
 |---|---|
-| Sentences | What can be said, e.g. `[we are] going to (bed\|sleep)` |
-| Commands | Sentences Home Assistant understands, e.g. `Turn off all the lights` |
-| Actions | Anything an automation can do. Variables: `sentence`, `area`, `device_id`, `satellite_id` |
-| Replies | One of them is said; a single `-` for none |
+| Lights, covers | Areas, devices or single entities, and what to do with them |
+| Heating or cooling | Devices, mode and temperature |
+| Music | A speaker and something from its library. If you like, it plays where somebody speaks: on a speaker of the same integration in that room |
+| Another device, scene or script | From a list |
+| Commands as sentences | Sentences Home Assistant understands, e.g. `Turn off all the lights` |
+| Other actions | Anything an automation can do. Variables: `sentence`, `area`, `device_id`, `satellite_id` |
+| Reply | One of several texts; a single `-` for none |
+
+The overview shows whether Home Assistant understands your commands. **Try it now** really does everything once before you save. Gates, doors and locks are not available as building blocks.
+
+**Configure → Test a sentence** tells you who would take any sentence, without switching anything or asking an AI.
 
 Your own sentences come before everything else and need no AI. Anyone within earshot can say them, so think twice before you open a door this way.
 

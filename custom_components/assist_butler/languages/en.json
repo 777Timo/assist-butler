@@ -823,5 +823,72 @@
       "cannot say",
       "can't say"
     ]
+  },
+  "word_pairs": [
+    [
+      "play",
+      "start"
+    ],
+    [
+      "turn",
+      "switch"
+    ]
+  ],
+  "dialog": {
+    "sentences": "Sentences",
+    "steps": "What happens",
+    "replies": "Replies",
+    "nothing": "Nothing yet. Pick a building block.",
+    "command": "Command",
+    "actions": "Other actions: {count}",
+    "usual": "the usual reply",
+    "silent": "none",
+    "clash": "\"{text}\" is part of the entry \"{name}\", too",
+    "tried": "Tried out",
+    "said": "Reply: {text}",
+    "quiet": "no reply",
+    "does_nothing": "Nothing happens yet, so there is nothing to save or to try.",
+    "none": "none",
+    "blocks": {
+      "light": "Lights",
+      "cover": "Covers",
+      "climate": "Heating or cooling",
+      "music": "Music",
+      "device": "Device",
+      "scene": "Scene or script",
+      "here": "where somebody speaks",
+      "do": {
+        "on": "on",
+        "off": "off",
+        "open": "open",
+        "close": "close",
+        "position": "to position",
+        "heat": "heat",
+        "cool": "cool",
+        "auto": "auto",
+        "heat_cool": "heat or cool",
+        "keep": "temperature"
+      }
+    },
+    "findings": {
+      "phrase": "✅ Your own sentence \"{name}\"",
+      "trigger": "✅ Automation \"{name}\"",
+      "trigger_any": "⚠️ Automation \"{name}\" takes any words here and heard \"{heard}\"",
+      "intent": "✅ Home Assistant understands it: {name}",
+      "no_device": "❌ Nothing exposed fits: {name}",
+      "learned": "✅ Learned: {name}",
+      "chatter": "❌ Ignored as a scrap of conversation",
+      "offer": "❓ Asks whether \"{name}\" may be exposed",
+      "ai": "🤖 Home Assistant does not know this sentence. The AI would try to translate it",
+      "agent": "🤖 Home Assistant does not know this sentence. The other agent gets it",
+      "nobody": "❌ Nobody understands this sentence",
+      "unknown": "❌ Home Assistant does not know this sentence"
+    },
+    "exposure": {
+      "excluded": "excluded",
+      "sensitive": "gate, door, lock or alarm",
+      "found": "⚠️ {count} to check. Whatever is selected is no longer exposed once you continue.",
+      "fine": "✅ Nothing excluded is exposed, and no gate, door, lock or alarm."
+    }
   }
 }

@@ -18,9 +18,11 @@ from homeassistant.components.conversation import (
     ConversationEntity,
     ConversationInput,
     ConversationResult,
+    async_get_chat_log,
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import intent
+from homeassistant.helpers.chat_session import async_get_chat_session
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
@@ -51,6 +53,7 @@ from .const import (
     UNRECOGNIZED_REPLY,
     UNRECOGNIZED_SILENT,
 )
+from .examine import as_input
 from .interpreter import (
     CHATTER,
     COMMAND,
@@ -64,20 +67,18 @@ from .interpreter import (
     async_interpret,
     speaker_area_name,
 )
+from .labels import NEVER, READ, add, never, readable
 from .occasions import Occasion, find_occasion
 from .phrases import Phrase
 from .questions import QuestionError, async_answer
 from .readable import (
     Suggestion,
-    allow,
     async_named_device,
     chosen,
-    decline,
     expose,
     may_offer,
     mentioned,
     not_exposed,
-    readable,
     suggest,
     suggest_mode,
 )
@@ -153,12 +154,39 @@ class ButlerEntity(ConversationEntity):
         self._switching: dict[str, tuple[str, Suggestion]] = {}
         # Devices we asked about: "What should I do with the lamp?"
         self._unfinished: dict[str, str] = {}
+        # Conversations in which we asked to hear the sentence again, and when
+        self._again: dict[str, float] = {}
         self._attr_unique_id = entry.entry_id
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
             name=entry.title,
             entry_type=DeviceEntryType.SERVICE,
         )
+
+    @override
+    async def async_added_to_hass(self) -> None:
+        """Be there for the settings, too."""
+        await super().async_added_to_hass()
+        self._entry.runtime_data.try_out = self._async_try_out
+
+    async def _async_try_out(
+        self, phrase: Phrase, device_id: str | None, satellite_id: str | None
+    ) -> str:
+        """Do what an own sentence is for, and return what would be said."""
+        user_input = replace(
+            as_input(self.hass, phrase.name, device_id, satellite_id),
+            agent_id=self.entity_id,
+        )
+        with (
+            async_get_chat_session(self.hass) as session,
+            async_get_chat_log(self.hass, session, user_input) as chat_log,
+            _asking(_PHRASE, phrase.name),
+        ):
+            result = await self._async_do_phrase(phrase, user_input, chat_log)
+            # An offer to expose a device cannot be answered in the settings
+            self._questions.pop(chat_log.conversation_id, None)
+            self._switching.pop(chat_log.conversation_id, None)
+        return result.response.speech.get("plain", {}).get("speech") or ""
 
     @property
     @override
@@ -183,6 +211,7 @@ class ButlerEntity(ConversationEntity):
         reading = self._readings.pop(chat_log.conversation_id, None)
         switching = self._switching.pop(chat_log.conversation_id, None)
         unfinished = self._unfinished.pop(chat_log.conversation_id, None)
+        asked_again = self._asked_again(chat_log.conversation_id)
         if (
             history
             and switching
@@ -274,9 +303,17 @@ class ButlerEntity(ConversationEntity):
             result, handled_by = asked, _INTERPRETER
 
         if result is None:
+            response = self._unrecognized(user_input, answering=bool(history))
+            # Keep listening, but only once: it may be the radio
+            listen = (
+                bool(response.speech["plain"]["speech"])
+                and not expected
+                and not asked_again
+            )
+            if listen:
+                self._again[chat_log.conversation_id] = monotonic()
             result = ConversationResult(
-                self._unrecognized(user_input, answering=bool(history)),
-                chat_log.conversation_id,
+                response, chat_log.conversation_id, continue_conversation=listen
             )
 
         return self._finish(result, handled_by, chat_log)
@@ -285,7 +322,8 @@ class ButlerEntity(ConversationEntity):
         self, user_input: ConversationInput, chat_log: ChatLog
     ) -> ConversationResult | None:
         """Ask back if a device was named, but nobody knows what for."""
-        if (name := mentioned(self.hass, user_input.text)) is None:
+        excluded = never(self.hass, self._entry)
+        if (name := mentioned(self.hass, user_input.text, excluded)) is None:
             return None
         language = user_input.language
         text = self._words(Occasion("ask_what", {"name": name}), language)
@@ -363,6 +401,12 @@ class ButlerEntity(ConversationEntity):
             if now - value[0] < _ANSWER_WITHIN
         }
         return self._questions.pop(conversation_id, (now, []))[1]
+
+    def _asked_again(self, conversation_id: str) -> bool:
+        """Whether this is the second try, and forget about the old ones."""
+        now = monotonic()
+        self._again = {k: v for k, v in self._again.items() if now - v < _ANSWER_WITHIN}
+        return self._again.pop(conversation_id, None) is not None
 
     async def _async_ask_interpreter(
         self,
@@ -583,6 +627,7 @@ class ButlerEntity(ConversationEntity):
                 pack=packs[pack_language],
                 question=question,
                 extra=readable(self.hass, self._entry),
+                excluded=never(self.hass, self._entry),
                 hints=options.get(CONF_HINTS) or "",
                 speaker_area=speaker_area_name(self.hass, user_input.device_id),
                 context=user_input.context,
@@ -661,10 +706,10 @@ class ButlerEntity(ConversationEntity):
             if answer is None:
                 return None
             if not answer:
-                decline(self.hass, self._entry, [s.entity_id for s in suggestions])
+                add(self.hass, self._entry, NEVER, [s.entity_id for s in suggestions])
                 return self._finish(self._quiet(language, chat_log), _NOBODY, chat_log)
             picked = suggestions
-        allow(self.hass, self._entry, [s.entity_id for s in picked])
+        add(self.hass, self._entry, READ, [s.entity_id for s in picked])
         result, handled_by = await self._async_ask_home_ai(
             question, None, user_input, chat_log
         )
@@ -705,7 +750,7 @@ class ButlerEntity(ConversationEntity):
         """Expose the device and carry out the command, or do not ask again."""
         language = user_input.language
         if not allowed:
-            decline(self.hass, self._entry, [device.entity_id])
+            add(self.hass, self._entry, NEVER, [device.entity_id])
             return self._finish(self._quiet(language, chat_log), _NOBODY, chat_log)
         expose(self.hass, device.entity_id)
         result = await self._async_ask_home_assistant(
@@ -842,7 +887,8 @@ class ButlerEntity(ConversationEntity):
         pack = packs[pick_language(packs, self.hass.config.language)]
         if len(commands) != 1:
             return None
-        return not_exposed(self.hass, commands[0], pack["domains"])
+        declined = never(self.hass, self._entry)
+        return not_exposed(self.hass, commands[0], pack["domains"], declined)
 
     async def _async_ask_home_assistant(
         self, user_input: ConversationInput, chat_log: ChatLog

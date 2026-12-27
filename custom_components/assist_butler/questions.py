@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import asyncio
 from collections import Counter
-from collections.abc import Iterable, Mapping
+from collections.abc import Collection, Iterable, Mapping
 from dataclasses import dataclass
 from datetime import datetime
 import logging
@@ -156,7 +156,10 @@ def by_size(facts: Iterable[Fact]) -> list[Fact]:
 
 
 def collect(
-    hass: HomeAssistant, extra: Iterable[str], texts: Mapping[str, Any]
+    hass: HomeAssistant,
+    extra: Iterable[str],
+    texts: Mapping[str, Any],
+    excluded: Collection[str] = (),
 ) -> list[Fact]:
     """Everything Assist may see, and what the user added for reading."""
     entities = er.async_get(hass)
@@ -165,6 +168,8 @@ def collect(
     added = set(extra)
     facts = []
     for state in sorted(hass.states.async_all(), key=lambda s: s.entity_id):
+        if state.entity_id in excluded:
+            continue
         if state.entity_id not in added and (
             state.domain in _SKIPPED
             or not async_should_expose(hass, "conversation", state.entity_id)
@@ -388,6 +393,7 @@ async def async_answer(
     pack: Mapping[str, Any],
     question: str,
     extra: Iterable[str],
+    excluded: Collection[str] = (),
     hints: str,
     speaker_area: str | None,
     context: Context,
@@ -395,7 +401,7 @@ async def async_answer(
 ) -> str:
     """Answer a question about the home. Raises QuestionError."""
     texts = pack["questions"]
-    facts = collect(hass, extra, texts)
+    facts = collect(hass, extra, texts, excluded)
     question = explain_areas(hass, question, speaker_area, texts["here"])
     numbers: list[str] = []
     try:

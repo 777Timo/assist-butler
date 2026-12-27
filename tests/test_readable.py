@@ -7,12 +7,12 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import label_registry as lr
 import pytest
 
+from custom_components.assist_butler.labels import NEVER, listed, never, readable
 from custom_components.assist_butler.readable import (
     Suggestion,
     areas_in,
     chosen,
     not_exposed,
-    readable,
     suggest,
 )
 from custom_components.assist_butler.responses import load_languages
@@ -84,7 +84,8 @@ async def test_no(home, setup_butler, ai, garage):  # noqa: F811
     entry, conversation_id = await offered(home, setup_butler, ai)
     assert spoken(await say(home, "no thanks", conversation_id)) == ""
     assert readable(home, entry) == ["sensor.car_range"]
-    assert set(entry.options["declined"]) == set(garage)
+    assert never(home, entry) == set(garage)
+    assert "declined" not in entry.options
     ai.kinds = [DAMP]
     ai.local = ["1", "UNKNOWN"]
     result = await say(home, "how damp is it in the garage")
@@ -97,7 +98,7 @@ async def test_something_else(home, setup_butler, ai, garage):  # noqa: F811
     ai.kinds = [{"kind": "chatter"}]
     assert spoken(await say(home, "dinner is ready now", conversation_id)) == ""
     assert readable(home, entry) == ["sensor.car_range"]
-    assert "declined" not in entry.options
+    assert not never(home, entry)
 
 
 async def test_without_registry_entry(home, setup_butler, ai):  # noqa: F811
@@ -255,5 +256,6 @@ async def test_edit_list(home, setup_butler, garage, ai):  # noqa: F811
     assert readable(home, entry) == [garage[0]]
     assert entry.options["home_entities"] == []
     assert entry.options["suggest"] == "switching"
-    assert entry.options["declined"] == [garage[1]]
-    assert er.async_get(home).async_get(garage[1]).labels == set()
+    assert listed(home, entry, NEVER) == [garage[1]]
+    assert entry.options["declined"] == []
+    assert er.async_get(home).async_get(garage[1]).labels == {"assist_butler_never"}

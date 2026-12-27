@@ -896,5 +896,100 @@
       "nicht bekannt",
       "kann ich nicht sagen"
     ]
+  },
+  "word_pairs": [
+    [
+      "spiel",
+      "spiele"
+    ],
+    [
+      "mach",
+      "mache"
+    ],
+    [
+      "schalt",
+      "schalte"
+    ],
+    [
+      "stell",
+      "stelle"
+    ],
+    [
+      "start",
+      "starte"
+    ],
+    [
+      "zeig",
+      "zeige"
+    ],
+    [
+      "fahr",
+      "fahre"
+    ],
+    [
+      "heiz",
+      "heize"
+    ],
+    [
+      "dimm",
+      "dimme"
+    ]
+  ],
+  "dialog": {
+    "sentences": "Sätze",
+    "steps": "Was passiert",
+    "replies": "Antwort",
+    "nothing": "Noch nichts. Wähle einen Baustein.",
+    "command": "Befehl",
+    "actions": "Weitere Aktionen: {count}",
+    "usual": "die übliche Antwort",
+    "silent": "keine",
+    "clash": "„{text}“ steckt auch im Eintrag „{name}“",
+    "tried": "Ausprobiert",
+    "said": "Antwort: {text}",
+    "quiet": "keine Antwort",
+    "does_nothing": "Es passiert noch nichts, also gibt es nichts zu speichern oder auszuprobieren.",
+    "none": "keine",
+    "blocks": {
+      "light": "Licht",
+      "cover": "Rollläden",
+      "climate": "Heizung/Klima",
+      "music": "Musik",
+      "device": "Gerät",
+      "scene": "Szene oder Skript",
+      "here": "dort, wo gesprochen wird",
+      "do": {
+        "on": "an",
+        "off": "aus",
+        "open": "auf",
+        "close": "zu",
+        "position": "auf Position",
+        "heat": "heizen",
+        "cool": "kühlen",
+        "auto": "automatisch",
+        "heat_cool": "heizen oder kühlen",
+        "keep": "Temperatur"
+      }
+    },
+    "findings": {
+      "phrase": "✅ Dein eigener Satz „{name}“",
+      "trigger": "✅ Automation „{name}“",
+      "trigger_any": "⚠️ Automation „{name}“ nimmt hier beliebige Wörter und hat „{heard}“ verstanden",
+      "intent": "✅ Home Assistant versteht das: {name}",
+      "no_device": "❌ Dafür ist nichts freigegeben: {name}",
+      "learned": "✅ Gelernt: {name}",
+      "chatter": "❌ Wird als Gesprächsfetzen überhört",
+      "offer": "❓ Fragt, ob „{name}“ freigegeben werden soll",
+      "ai": "🤖 Home Assistant kennt den Satz nicht. Die KI würde versuchen, ihn zu übersetzen",
+      "agent": "🤖 Home Assistant kennt den Satz nicht. Der andere Agent bekommt ihn",
+      "nobody": "❌ Diesen Satz versteht niemand",
+      "unknown": "❌ Home Assistant kennt diesen Satz nicht"
+    },
+    "exposure": {
+      "excluded": "ausgeschlossen",
+      "sensitive": "Tor, Tür, Schloss oder Alarm",
+      "found": "⚠️ {count} zu prüfen. Was angehakt ist, wird mit „Weiter“ nicht mehr freigegeben.",
+      "fine": "✅ Nichts Ausgeschlossenes ist freigegeben, auch kein Tor, keine Tür, kein Schloss und kein Alarm."
+    }
   }
 }

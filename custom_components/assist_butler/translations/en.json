@@ -33,7 +33,10 @@
           "responses": "Your own responses",
           "write": "Have responses written",
           "import": "Import responses",
-          "export": "Export responses, template for an AI"
+          "export": "Export responses, template for an AI",
+          "labels": "Labels",
+          "test": "Test a sentence",
+          "exposure": "Check what is exposed"
         }
       },
       "general": {
@@ -93,23 +96,6 @@
           "phrase": "Edit"
         }
       },
-      "phrase": {
-        "title": "Your own sentence",
-        "description": "Decide what happens when somebody says this sentence. Your own sentences come before everything else and need no AI. Anyone within earshot can say them, even the television.",
-        "data": {
-          "sentences": "Sentences",
-          "commands": "Commands",
-          "actions": "Actions",
-          "replies": "Replies",
-          "delete": "Delete this entry"
-        },
-        "data_description": {
-          "sentences": "For example: [we are] going to (bed|sleep). Words in square brackets are optional, one of those in round brackets is enough.",
-          "commands": "Sentences Home Assistant understands, for example \"Turn off all the lights\". They are carried out one after the other.",
-          "actions": "Anything an automation can do. Starts after the commands. Available variables: sentence, area, device_id, satellite_id.",
-          "replies": "One of them is said. Empty: the usual reply. A single - means: say nothing."
-        }
-      },
       "quieter": {
         "title": "Quieter television and music",
         "description": "While a voice satellite is listening, asking or answering, the players in the same area are turned down, and up again afterwards. That way it understands you better.\n\nHow quiet is set by an entity for each player. Satellite and player have to be in the same area.",
@@ -124,16 +110,16 @@
       },
       "readable": {
         "title": "Readable values and suggestions",
-        "description": "The AI may read these values to answer questions about the home, in addition to everything exposed to Assist. Nothing can be switched this way.\n\nValues you allow by voice get the label \"Assist Butler\" and show up here, too. To undo it, remove them from the list or take the label off. Devices you allow for switching are exposed to Assist; undo that under **Settings > Voice assistants > Expose**.",
+        "description": "The AI may read these values to answer questions about the home, besides everything that is exposed to Assist. They do not allow switching anything.\n\nBoth lists show what has the labels (page **Labels**). Whatever you add or remove here gets or loses the label.\n\nAdded by the label of a device or area:\n- Readable: {reading}\n- Excluded: {never}\n\nDevices you allow to be switched are exposed to Assist. Undo that under **Settings > Voice assistants > Expose**.",
         "data": {
           "home_entities": "Readable values",
           "suggest": "Offer what is not allowed yet",
-          "declined": "Do not suggest again"
+          "declined": "Excluded"
         },
         "data_description": {
           "home_entities": "For example values of your car or the price of electricity.",
           "suggest": "If a question or command is about something the butler has no access to, it offers it. A \"yes\" allows it, and anyone in the room can say that. The search is local. A device allowed for switching is also available to your other Assist agents. Locks, alarms, garage doors and gates are never offered, nor is reading doors, motion and presence.",
-          "declined": "What you declined ends up here."
+          "declined": "Neither read nor offered. What you declined by voice ends up here, too."
         }
       },
       "responses": {
@@ -330,6 +316,196 @@
           "climate_temperature": "Placeholders, in curly braces: area, name, temperature",
           "list_add": "Placeholders, in curly braces: item"
         }
+      },
+      "phrase": {
+        "title": "Own sentence",
+        "description": "{overview}",
+        "menu_options": {
+          "block_light": "+ Lights",
+          "block_cover": "+ Covers",
+          "block_climate": "+ Heating or cooling",
+          "block_music": "+ Music",
+          "block_device": "+ Another device",
+          "block_scene": "+ Scene or script",
+          "phrase_commands": "Commands as sentences",
+          "phrase_actions": "Other actions (advanced)",
+          "phrase_replies": "Set the reply",
+          "phrase_sentences": "Change the sentences",
+          "block_change": "Change or remove a building block",
+          "phrase_try": "▶ Try it now",
+          "phrase_save": "💾 Save",
+          "phrase_delete": "🗑 Delete the entry"
+        }
+      },
+      "phrase_sentences": {
+        "title": "What is said?",
+        "description": "Own sentences come before everything else and need no AI. Anyone within earshot can say them, even the television.",
+        "data": {
+          "sentences": "Sentences"
+        },
+        "data_description": {
+          "sentences": "For example: [we are] going to (bed|sleep). Words in square brackets are optional, of those in round brackets one is enough."
+        }
+      },
+      "phrase_variants": {
+        "title": "Understand this, too?",
+        "description": "These forms are easily mixed up. Clear the box of those you do not want.",
+        "data": {
+          "variants": "More sentences"
+        }
+      },
+      "phrase_commands": {
+        "title": "Commands as sentences",
+        "description": "Each line is a sentence Home Assistant understands already. The overview then tells you whether it does. Leave empty to use none.",
+        "data": {
+          "commands": "Commands"
+        },
+        "data_description": {
+          "commands": "For example \"Turn off all the lights\". They are carried out in turn, before the building blocks."
+        }
+      },
+      "phrase_actions": {
+        "title": "Other actions",
+        "description": "Anything an automation can do. Starts after the building blocks.",
+        "data": {
+          "actions": "Actions"
+        },
+        "data_description": {
+          "actions": "Available variables: sentence, area, device_id, satellite_id."
+        }
+      },
+      "phrase_replies": {
+        "title": "Reply",
+        "data": {
+          "replies": "Replies"
+        },
+        "data_description": {
+          "replies": "One of them is said. Empty: the usual reply. A single - means: say nothing."
+        }
+      },
+      "block_light": {
+        "title": "Lights",
+        "description": "Pick nothing and continue to go back without a change.",
+        "data": {
+          "target": "Which lights?",
+          "do": "What should happen?",
+          "brightness": "Brightness",
+          "remove": "Remove this building block"
+        },
+        "data_description": {
+          "target": "Areas, devices or single entities. An area includes devices you add later.",
+          "brightness": "Only when turning on. Empty: as it was."
+        }
+      },
+      "block_cover": {
+        "title": "Covers",
+        "description": "Pick nothing and continue to go back without a change.",
+        "data": {
+          "target": "Which covers?",
+          "do": "What should happen?",
+          "position": "Position",
+          "remove": "Remove this building block"
+        },
+        "data_description": {
+          "target": "Areas, devices or single entities. An area includes devices you add later. Gates and doors are left out.",
+          "position": "0 is closed, 100 is open. Only for \"To a position\"."
+        }
+      },
+      "block_climate": {
+        "title": "Heating or cooling",
+        "description": "Pick nothing and continue to go back without a change.",
+        "data": {
+          "entities": "Which devices?",
+          "do": "What should happen?",
+          "temperature": "Temperature",
+          "remove": "Remove this building block"
+        },
+        "data_description": {
+          "do": "Not every device can do all of it. Radiators usually need the temperature only."
+        }
+      },
+      "block_music": {
+        "title": "Music",
+        "description": "Pick nothing and continue to go back without a change.",
+        "data": {
+          "media": "Speaker and music",
+          "here": "Play where somebody speaks",
+          "remove": "Remove this building block"
+        },
+        "data_description": {
+          "media": "Pick the speaker first, then its library with playlists and stations appears.",
+          "here": "Looks for a speaker of the same integration in the room of the voice satellite. Off: always the speaker you picked."
+        }
+      },
+      "block_device": {
+        "title": "Another device",
+        "description": "Pick nothing and continue to go back without a change.",
+        "data": {
+          "entities": "Which devices?",
+          "do": "What should happen?",
+          "remove": "Remove this building block"
+        }
+      },
+      "block_scene": {
+        "title": "Scene or script",
+        "description": "Pick nothing and continue to go back without a change.",
+        "data": {
+          "entities": "What should start?",
+          "remove": "Remove this building block"
+        }
+      },
+      "block_change": {
+        "title": "Change or remove a building block",
+        "data": {
+          "block": "Building block"
+        }
+      },
+      "phrase_try": {
+        "title": "Try it now",
+        "description": "**This really switches things**, just like a spoken sentence. The overview then shows the reply; it is not said aloud.",
+        "data": {
+          "satellite": "As if it had been said here"
+        },
+        "data_description": {
+          "satellite": "Matters for music and everything that depends on the room."
+        }
+      },
+      "phrase_save": {
+        "title": "Save"
+      },
+      "phrase_delete": {
+        "title": "Delete the entry",
+        "description": "Really delete \"{name}\"?"
+      },
+      "test": {
+        "title": "Test a sentence",
+        "description": "Who would take this sentence? Nothing is switched and no AI is asked. Leave empty and continue to go back to the menu.\n\n{result}",
+        "data": {
+          "sentence": "Sentence",
+          "satellite": "As if it had been said here"
+        }
+      },
+      "labels": {
+        "title": "Labels",
+        "description": "Labels decide in one place in Home Assistant what the butler may do. Pick existing ones or create new ones in the field. Without a choice he uses \"Assist Butler\" and \"Assist Butler: never\" and creates them once they are needed.",
+        "data": {
+          "read_labels": "May be read",
+          "never_labels": "Excluded"
+        },
+        "data_description": {
+          "read_labels": "Applies to entities and to all values of a device with this label. A spoken \"yes\" adds the first label of the list. It does not allow switching.",
+          "never_labels": "Applies to entities, devices and whole areas, and always wins. The butler does not read them, offer them or use them in building blocks. Home Assistant can still switch what is exposed to Assist. Change that under **Settings > Voice assistants > Expose**."
+        }
+      },
+      "exposure": {
+        "title": "Check what is exposed",
+        "description": "Compares what is exposed to Assist with your exclusions. Home Assistant can switch everything that is exposed, even if the butler leaves it alone. Gates, doors and locks are recognized by type and name, so take a look yourself, too.\n\n{result}",
+        "data": {
+          "withdraw": "No longer expose"
+        },
+        "data_description": {
+          "withdraw": "This applies to all your Assist agents. Undo it under **Settings > Voice assistants > Expose**."
+        }
       }
     },
     "error": {
@@ -344,7 +520,8 @@
       "ai_timeout": "The AI took too long. Try again.",
       "invalid_actions": "Home Assistant cannot run these actions: {text}",
       "no_sentence": "At least one sentence is needed.",
-      "does_nothing": "Enter a command, an action or a reply."
+      "gate": "Gates, doors and locks are not available as a building block: {text}. If you are sure, use \"Other actions\".",
+      "no_number": "A number is missing here."
     }
   },
   "selector": {
@@ -384,6 +561,35 @@
     "phrase": {
       "options": {
         "new": "New sentence"
+      }
+    },
+    "do_light": {
+      "options": {
+        "on": "Turn on",
+        "off": "Turn off"
+      }
+    },
+    "do_device": {
+      "options": {
+        "on": "Turn on",
+        "off": "Turn off"
+      }
+    },
+    "do_cover": {
+      "options": {
+        "open": "Open",
+        "close": "Close",
+        "position": "To a position"
+      }
+    },
+    "do_climate": {
+      "options": {
+        "heat": "Heat",
+        "cool": "Cool",
+        "auto": "Auto",
+        "heat_cool": "Heat or cool",
+        "keep": "Only change the temperature",
+        "off": "Turn off"
       }
     }
   },

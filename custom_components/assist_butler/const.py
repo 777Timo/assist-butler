@@ -15,6 +15,8 @@ CONF_HOME_AI: Final = "home_ai"
 CONF_HOME_ENTITIES: Final = "home_entities"
 CONF_SUGGEST: Final = "suggest"
 CONF_DECLINED: Final = "declined"
+CONF_READ_LABELS: Final = "read_labels"
+CONF_NEVER_LABELS: Final = "never_labels"
 CONF_UNRECOGNIZED: Final = "unrecognized"
 CONF_THINK_ALOUD: Final = "think_aloud"
 CONF_LEARN: Final = "learn"
@@ -28,9 +30,11 @@ CONF_MAX_WORDS: Final = "max_words"
 CONF_RESPONSES: Final = "responses"
 # Original settings of the assistants we changed, so they can be put back
 DATA_ORIGINALS: Final = "originals"
-# Entities with this label may be read
+# Our own labels, unless the user picked others: may be read, and hands off
 DATA_LABEL: Final = "label"
+DATA_NEVER_LABEL: Final = "never_label"
 LABEL_NAME: Final = "Assist Butler"
+LABEL_NEVER_NAME: Final = "Assist Butler: never"
 
 SUGGEST_OFF: Final = "off"
 SUGGEST_READING: Final = "reading"

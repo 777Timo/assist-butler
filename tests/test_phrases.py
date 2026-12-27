@@ -3,7 +3,6 @@
 import asyncio
 
 from homeassistant.core import SupportsResponse
-from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.exceptions import HomeAssistantError
 import pytest
 from pytest_homeassistant.common import async_mock_service
@@ -157,61 +156,3 @@ async def test_a_broken_one_does_not_stop_the_others(home, setup_butler):
         ]
     )
     assert spoken(await say(home, "two")) == "Works."
-
-
-async def test_settings(home, setup_butler):
-    """Add, refuse mistakes, change and delete."""
-    entry = await setup_butler()
-    options = home.config_entries.options
-
-    async def start():
-        flow = await options.async_init(entry.entry_id)
-        return await options.async_configure(
-            flow["flow_id"], {"next_step_id": "phrases"}
-        )
-
-    flow = await start()
-    assert flow["step_id"] == "phrase"
-    for wrong, errors in (
-        ({"sentences": ["(oops"], "replies": ["x"]}, {"sentences": "invalid_command"}),
-        ({"sentences": [" "], "replies": ["x"]}, {"sentences": "no_sentence"}),
-        ({"sentences": ["hello"]}, {"base": "does_nothing"}),
-        (
-            {"sentences": ["hello"], "actions": [{"nonsense": 1}]},
-            {"actions": "invalid_actions"},
-        ),
-    ):
-        flow = await options.async_configure(flow["flow_id"], wrong)
-        assert flow["errors"] == errors
-    flow = await options.async_configure(
-        flow["flow_id"], {"sentences": ["Hello"], "replies": ["Hi!", " "]}
-    )
-    assert flow["type"] is FlowResultType.CREATE_ENTRY
-    await home.async_block_till_done()
-    assert entry.options["phrases"] == [phrase("Hello", replies=["Hi!"])]
-    assert spoken(await say(home, "hello")) == "Hi!"
-
-    flow = await start()
-    assert flow["step_id"] == "phrases"
-    flow = await options.async_configure(flow["flow_id"], {"phrase": "new"})
-    await options.async_configure(
-        flow["flow_id"], {"sentences": ["Bye"], "replies": ["Bye!"]}
-    )
-    await home.async_block_till_done()
-
-    flow = await start()
-    flow = await options.async_configure(flow["flow_id"], {"phrase": "0"})
-    await options.async_configure(
-        flow["flow_id"], {"sentences": ["Hello"], "replies": ["Hey!"]}
-    )
-    await home.async_block_till_done()
-    assert spoken(await say(home, "hello")) == "Hey!"
-    assert spoken(await say(home, "bye")) == "Bye!"
-
-    flow = await start()
-    flow = await options.async_configure(flow["flow_id"], {"phrase": "0"})
-    await options.async_configure(
-        flow["flow_id"], {"sentences": ["Hello"], "delete": True}
-    )
-    await home.async_block_till_done()
-    assert [p["sentences"] for p in entry.options["phrases"]] == [["Bye"]]
