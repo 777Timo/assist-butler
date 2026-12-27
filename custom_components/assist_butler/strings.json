@@ -624,7 +624,7 @@
     "style": {
       "options": {
         "neutral": "Neutral: \"The light is on.\"",
-        "casual": "Casual: \"Let there be light.\"",
+        "casual": "Casual: \"Sure thing, light's on.\"",
         "butler": "Butler: \"Very good, the light is on.\""
       }
     },

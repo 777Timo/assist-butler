@@ -190,7 +190,7 @@
   ],
   "address": {
     "neutral": "Formuliere sachlich und ohne Anrede, zum Beispiel „Welcher Raum?“ oder „Ist … gemeint?“.",
-    "casual": "Falls du die Person ansprichst, dann mit „du“, nie mit „Sie“.",
+    "casual": "Falls du die Person ansprichst, dann mit „du“, nie mit „Sie“. Rede locker wie mit einem Kumpel, kurz und ohne Floskeln.",
     "butler": "Falls du die Person ansprichst, dann höflich mit „Sie“, nie mit „du“."
   },
   "styles": {
@@ -321,152 +321,171 @@
     },
     "casual": {
       "light_on": [
-        "Licht ist an.",
-        "Bitte sehr, Licht.",
+        "Geht klar, Licht ist an.",
+        "Zack, hell.",
+        "Licht läuft.",
+        "Jo, ist an.",
         "Es werde Licht."
       ],
       "light_off": [
-        "Licht ist aus.",
-        "Und dunkel.",
+        "Geht klar, Licht ist aus.",
+        "Zack, dunkel.",
         "Aus die Maus.",
-        "Hab ich."
+        "Jo, ist aus.",
+        "Und Feierabend fürs Licht."
       ],
       "light_all_on": [
-        "Festbeleuchtung läuft."
+        "Festbeleuchtung läuft.",
+        "Zack, alles hell."
       ],
       "light_all_off": [
-        "Alles dunkel.",
-        "Überall Licht aus."
+        "Zack, alles dunkel.",
+        "Geht klar, überall Licht aus."
       ],
       "light_brightness": [
+        "Geht klar.",
         "Passt.",
         "So ist's besser.",
-        "Hab ich."
+        "Jo, erledigt."
       ],
       "light_color": [
-        "Neue Farbe, bitte sehr.",
+        "Geht klar, neue Farbe.",
         "Schick.",
-        "Hab ich."
+        "Sieht gut aus.",
+        "Jo, hat was."
       ],
       "cover_open": [
-        "Fährt hoch.",
-        "Geht hoch.",
-        "Bin dran, geht hoch."
+        "Geht klar, fährt hoch.",
+        "Jo, geht hoch.",
+        "Und hoch damit."
       ],
       "cover_close": [
-        "Fährt runter.",
-        "Geht runter.",
-        "Bin dran, geht runter."
+        "Geht klar, fährt runter.",
+        "Jo, geht runter.",
+        "Und runter damit."
       ],
       "cover_position": [
-        "Fährt hin.",
-        "Bin dran."
+        "Geht klar, fährt hin.",
+        "Jo, bin dran."
       ],
       "device_on": [
-        "Ist an.",
+        "Geht klar, ist an.",
         "Läuft.",
-        "Hab ich."
+        "Zack, an.",
+        "Jo, ist an."
       ],
       "device_off": [
-        "Ist aus.",
-        "Und aus.",
-        "Hab ich."
+        "Geht klar, ist aus.",
+        "Zack, aus.",
+        "Jo, ist aus.",
+        "Und aus."
       ],
       "scene_on": [
+        "Geht klar.",
         "Läuft.",
-        "Ist gestartet."
+        "Jo, geht los."
       ],
       "climate_temperature": [
-        "{temperature} Grad, kommt.",
-        "Alles klar, {temperature} Grad."
+        "Geht klar, {temperature} Grad.",
+        "Jo, {temperature} Grad.",
+        "{temperature} Grad, läuft."
       ],
       "media_next": [
-        "Nächstes.",
-        "Weiter im Programm."
+        "Weiter geht's.",
+        "Zack, nächstes.",
+        "Okay, das nächste."
       ],
       "media_previous": [
-        "Noch mal zurück."
+        "Geht klar, noch mal zurück.",
+        "Jo, eins zurück."
       ],
       "media_pause": [
-        "Pause.",
-        "Ich halte an."
+        "Okay, Pause.",
+        "Jo, ich halt mal an."
       ],
       "media_resume": [
         "Weiter geht's.",
-        "Läuft."
+        "Läuft wieder."
       ],
       "volume": [
-        "Passt."
+        "Geht klar.",
+        "Passt.",
+        "Jo."
       ],
       "timer_cancel": [
-        "Timer ist weg.",
-        "Timer gestoppt."
+        "Geht klar, Timer ist weg.",
+        "Zack, Timer weg."
       ],
       "timer_pause": [
-        "Timer wartet."
+        "Okay, Timer wartet."
       ],
       "timer_resume": [
-        "Timer läuft weiter."
+        "Jo, Timer läuft weiter."
       ],
       "list_add": [
-        "{item} steht drauf.",
-        "{item} ist notiert."
+        "Geht klar, {item} steht drauf.",
+        "{item}, hab ich.",
+        "Jo, {item} ist notiert."
       ],
       "partly_failed": [
-        "Nicht alles hat geklappt."
+        "Hat nicht alles geklappt.",
+        "Hm, da hat was nicht hingehauen."
       ],
       "failed": [
-        "Das hat nicht geklappt."
+        "Ups, hat nicht geklappt.",
+        "Hm, das ging schief."
       ],
       "not_available": [
-        "Dafür ist hier nichts freigegeben.",
-        "Darauf habe ich keinen Zugriff."
+        "Da komm ich nicht ran.",
+        "Dafür ist hier nix freigegeben."
       ],
       "not_exposed": [
-        "{name} hast du noch nicht für mich freigegeben.",
-        "An {name} darf ich noch nicht ran."
+        "An {name} darf ich noch nicht ran.",
+        "{name} hast du mir noch nicht freigegeben."
       ],
       "not_possible": [
-        "Das kann ich leider nicht.",
-        "Das geht nicht per Sprache."
+        "Sorry, das kann ich nicht.",
+        "Nee, das geht nicht per Sprache."
       ],
       "no_answer": [
-        "Das kann ich dir nicht sicher sagen.",
-        "Da bin ich überfragt."
+        "Puh, da bin ich überfragt.",
+        "Keine Ahnung, ehrlich gesagt."
       ],
       "offer_agent": [
-        "Dazu finde ich hier nichts. Soll ich die KI fragen?",
+        "Dazu find ich hier nix. Soll ich die KI fragen?",
         "Da muss ich passen. Soll ich die KI fragen?"
       ],
       "offer_reading": [
-        "Dafür gibt es {name}, das darf ich aber noch nicht lesen. Möchtest du es freigeben?"
+        "Dafür gibt's {name}, das darf ich aber noch nicht lesen. Willst du es freigeben?"
       ],
       "offer_reading_choice": [
-        "Dafür gibt es {name} und {other}. Beides darf ich noch nicht lesen. Welches soll ich nehmen?"
+        "Dafür gibt's {name} und {other}. Beides darf ich noch nicht lesen. Welches soll ich nehmen?"
       ],
       "offer_switching": [
-        "{name} ist noch nicht freigegeben. Möchtest du das Gerät freigeben?"
+        "An {name} darf ich noch nicht ran. Willst du das Gerät freigeben?"
       ],
       "ask_what": [
         "Was soll ich mit {name} machen?",
         "{name} – an oder aus?",
-        "{name} habe ich verstanden. Und was soll damit passieren?"
+        "{name}, okay. Und was damit?"
       ],
       "not_understood": [
-        "Wie bitte?",
-        "Das hab ich nicht verstanden."
+        "Hä?",
+        "Wie war das?",
+        "Sorry, noch mal?"
       ],
       "ask_again": [
-        "Das hab ich nicht verstanden. Ja oder nein?",
-        "Wie bitte? Ja oder nein?"
+        "Sorry, ja oder nein?",
+        "Wie jetzt, ja oder nein?"
       ],
       "forgotten": [
-        "Okay, das vergesse ich wieder.",
-        "Gut, das merke ich mir so nicht."
+        "Okay, vergess ich wieder.",
+        "Alles klar, streich ich."
       ],
       "phrase_done": [
-        "Erledigt.",
-        "Mach ich."
+        "Geht klar.",
+        "Jo, erledigt.",
+        "Läuft."
       ],
       "thinking_home": [
         "Warte mal, ich mache mich auf die Suche.",

@@ -283,15 +283,16 @@
     },
     "casual": {
       "light_on": [
-        "Light's on.",
-        "Here you go, light.",
+        "Sure thing, light's on.",
+        "Boom, light.",
+        "Yep, it's on.",
         "Let there be light."
       ],
       "light_off": [
-        "Light's off.",
-        "And dark.",
+        "Sure thing, light's off.",
+        "Boom, dark.",
         "Lights out.",
-        "Got it."
+        "Yep, it's off."
       ],
       "light_all_on": [
         "Lit up like a Christmas tree."
@@ -301,44 +302,44 @@
         "Lights out everywhere."
       ],
       "light_brightness": [
-        "There we go.",
+        "No problem.",
         "That's better.",
-        "Got it."
+        "Yep, done."
       ],
       "light_color": [
-        "New color, there you go.",
+        "Sure thing, new color.",
         "Nice.",
-        "Got it."
+        "Looking good."
       ],
       "cover_open": [
-        "Going up.",
-        "On it, opening."
+        "Sure thing, going up.",
+        "Yep, opening."
       ],
       "cover_close": [
-        "Going down.",
-        "On it, closing."
+        "Sure thing, going down.",
+        "Yep, closing."
       ],
       "cover_position": [
-        "On its way.",
-        "On it."
+        "Sure thing, on its way.",
+        "Yep, on it."
       ],
       "device_on": [
-        "It's on.",
-        "Running.",
-        "Got it."
+        "Sure thing, it's on.",
+        "Yep, it's on.",
+        "Up and running."
       ],
       "device_off": [
-        "It's off.",
-        "And off.",
-        "Got it."
+        "Sure thing, it's off.",
+        "Yep, it's off.",
+        "And off."
       ],
       "scene_on": [
-        "Off it goes.",
-        "Started."
+        "You got it.",
+        "Off it goes."
       ],
       "climate_temperature": [
-        "{temperature} degrees, coming up.",
-        "All right, {temperature} degrees."
+        "Sure thing, {temperature} degrees.",
+        "{temperature} degrees, you got it."
       ],
       "media_next": [
         "Next one.",
@@ -356,6 +357,7 @@
         "Back on."
       ],
       "volume": [
+        "No problem.",
         "There we go."
       ],
       "timer_cancel": [
@@ -369,14 +371,15 @@
         "Timer's running again."
       ],
       "list_add": [
-        "{item} is on it.",
-        "{item}, noted."
+        "Sure thing, {item} is on it.",
+        "{item}, got it."
       ],
       "partly_failed": [
-        "Not all of that worked."
+        "Hm, not all of that worked."
       ],
       "failed": [
-        "That didn't work."
+        "Oops, that didn't work.",
+        "Hm, that went wrong."
       ],
       "not_available": [
         "I don't have access to anything like that.",
@@ -386,11 +389,11 @@
         "You haven't exposed {name} to me yet."
       ],
       "not_possible": [
-        "Sorry, I can't do that.",
-        "That doesn't work by voice."
+        "Sorry, can't do that.",
+        "Nope, that doesn't work by voice."
       ],
       "no_answer": [
-        "I can't say for sure.",
+        "No idea, honestly.",
         "You've got me there."
       ],
       "offer_agent": [
@@ -412,8 +415,9 @@
         "I heard {name}. What should happen with it?"
       ],
       "not_understood": [
-        "Sorry?",
-        "I didn't catch that."
+        "Huh?",
+        "Say again?",
+        "Sorry, what was that?"
       ],
       "ask_again": [
         "I didn't catch that. Yes or no?",
@@ -424,8 +428,9 @@
         "Alright, I won't remember it that way."
       ],
       "phrase_done": [
-        "Done.",
-        "On it."
+        "You got it.",
+        "Yep, done.",
+        "No problem."
       ],
       "thinking_home": [
         "Hang on, let me look around.",

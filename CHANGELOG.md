@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.1
+
+- The casual style is a lot more casual: "Geht klar, Licht ist an" instead of "Bitte sehr, Licht". Your own responses stay as they are
+- The AI that answers questions about the home is asked to sound like that, too (German)
+
 ## 0.9.0
 
 - New page **Not understood** under Test and improve: shows the latest sentences nobody understood, also misheard ones. Pick one, say what was meant, and it works next time, without an AI. At most 30 sentences are kept for 7 days, only in Home Assistant. Turn it off on the same page
