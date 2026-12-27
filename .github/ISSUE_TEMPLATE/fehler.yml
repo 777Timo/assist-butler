@@ -1,0 +1,52 @@
+name: Fehler melden / Report a problem
+description: Etwas klappt nicht wie erwartet / Something does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Deutsch oder Englisch, beides ist gut. / German or English, both are fine.
+
+        **Dieser Bericht ist öffentlich.** Bitte keine Passwörter, Schlüssel, Adressen oder Namen von Personen. / **This report is public.** Please leave out passwords, keys, addresses and names of people.
+  - type: input
+    id: version
+    attributes:
+      label: Version von Assist Butler / of Assist Butler
+      placeholder: 0.9.0
+    validations:
+      required: true
+  - type: input
+    id: ha
+    attributes:
+      label: Version von Home Assistant / of Home Assistant
+      placeholder: 2026.12.3
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Sprachgerät und Sprache / Voice device and language
+      placeholder: Voice Preview Edition, Deutsch
+  - type: input
+    id: ai
+    attributes:
+      label: KI, falls eine hilft / AI, if one helps
+      placeholder: keine / none
+  - type: textarea
+    id: said
+    attributes:
+      label: Was hast du gesagt oder eingestellt? / What did you say or set?
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: Was ist passiert, und was hattest du erwartet? / What happened, and what did you expect?
+      description: Was Home Assistant verstanden hat, steht unter Einstellungen > Sprachassistenten, im Menü des Assistenten unter „Debug“. / What Home Assistant heard is under Settings > Voice assistants, in the menu of the assistant, "Debug".
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Protokoll oder Diagnosedaten / Log or diagnostics
+      description: Freiwillig. Die Diagnosedaten des Butlers enthalten keine Sätze und keine eigenen Texte. Schau trotzdem hinein, bevor du sie anhängst. / Optional. The butler's diagnostics contain no sentences and none of your own texts. Have a look before you attach them anyway.

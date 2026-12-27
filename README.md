@@ -1,8 +1,132 @@
 # Assist Butler
 
-Friendlier replies for Home Assistant's voice assistant, and silence when nobody asked for anything.
+**Deutsch** · [English](#english)
 
-*Deutsche Anleitung: siehe [unten](#deutsch).*
+Freundlichere Antworten vom Sprachassistenten in Home Assistant, und Stille, wenn niemand etwas wollte.
+
+> **Frühe Version.** Es gibt automatische Tests, aber noch wenig Erfahrung in echten Haushalten. Installation und Nutzung auf eigene Gefahr, ohne Gewährleistung (siehe [LICENSE](LICENSE)). Mach vorher ein Backup.
+
+## Was er kann
+
+- **Antworten, die dir gefallen:** „Es werde Licht“ statt „Licht eingeschaltet“. Drei Stile (Sachlich, Locker, Butler) und eigene Texte.
+- **Schweigen bei Fehlalarm:** Hat nur der Fernseher das Aktivierungswort gesagt, bleibt es meistens still.
+- **Eigene Sätze ohne YAML:** „Wir gehen ins Bett“, und du suchst aus, was passiert.
+- **Aus Fehlern lernen:** Du siehst, was nicht verstanden wurde, und sagst, was gemeint war.
+- **Mit deiner KI oder ohne:** Auf Wunsch übersetzt eine KI „Hier ist es zu dunkel“ in einen Befehl oder beantwortet Fragen zu deinem Zuhause.
+- **Home Assistant behält die Kontrolle:** Es schaltet weiterhin selbst. Erfolg meldet der Butler nur, wenn Home Assistant Erfolg meldet.
+- **Ab Werk lokal:** Ohne eine KI oder einen Agenten aus dem Internet verlässt durch den Butler nichts dein Zuhause.
+
+## Installation
+
+Du brauchst Home Assistant ab 2026.10 und einen eingerichteten Sprachassistenten.
+
+1. Füge in HACS oder im Marketplace `https://github.com/777Timo/assist-butler` als eigenes Repository vom Typ *Integration* hinzu, lade es herunter und starte Home Assistant neu.
+2. Öffne **Einstellungen → Geräte & Dienste → Integration hinzufügen → Assist Butler**.
+3. Bestätige bis zu drei Antworten: Sprachassistent, Stil und ob eine KI helfen darf. Probier danach die Beispielsätze aus, die er dir zeigt.
+
+<img src="https://raw.githubusercontent.com/777Timo/assist-butler/main/docs/images/einrichtung.png" width="420" alt="Einrichtung mit Sprachassistent, Stil und KI">
+
+Der Butler wird in den gewählten Assistenten als Gesprächsagent eingetragen, und *Befehle bevorzugt lokal verarbeiten* wird ausgeschaltet. Sonst würde Home Assistant antworten, bevor er es kann. Befehle laufen weiterhin lokal. Entfernst du den Haken oder die Integration, kommen die alten Einstellungen zurück.
+
+**Du nutzt dort schon eine KI?** Sie ist vorausgewählt, und alles bleibt wie gewohnt: erst Home Assistant, dann die KI. Nutzt sie einen Internetdienst, verlassen die weitergegebenen Sätze wie bisher dein Zuhause.
+
+## Einstellungen
+
+Unter **Konfigurieren** gibt es vier Punkte. Zum Loslegen brauchst du keinen davon.
+
+<img src="https://raw.githubusercontent.com/777Timo/assist-butler/main/docs/images/menue.png" width="420" alt="Menü mit vier Punkten">
+
+| Punkt | Was du dort findest |
+|---|---|
+| Eigene Sätze | Was du sagst, und was dann passiert |
+| Geräte | Was der Butler lesen, anbieten und benutzen darf |
+| Stil und KI | Stil und Verhalten, KI, eigene Antworten, Fernseher und Musik leiser |
+| Testen und verbessern | Nicht verstandene Sätze, Satz testen, gelernte Sätze |
+
+### Eigene Sätze
+
+Schreib auf, was gesagt wird, zum Beispiel `[wir] gehen (schlafen|ins Bett)`. Wörter in eckigen Klammern sind freiwillig, in runden Klammern reicht eines davon. Dann wählst du Bausteine: Licht, Rollläden, Heizung/Klima, Musik, andere Geräte, Szenen und Skripte.
+
+<img src="https://raw.githubusercontent.com/777Timo/assist-butler/main/docs/images/eigener_satz.png" width="420" alt="Eigener Satz mit Bausteinen">
+
+- Die Übersicht zeigt, ob Home Assistant deine Befehle versteht. **Jetzt ausprobieren** führt alles einmal wirklich aus, bevor du speicherst.
+- Eigene Sätze haben Vorrang und brauchen keine KI. Jeder in Hörweite kann sie sagen, auch der Fernseher.
+- Tore, Türen und Schlösser gibt es nicht als Baustein.
+
+### Nicht verstanden
+
+**Testen und verbessern → Nicht verstanden** zeigt die letzten Sätze, die niemand verstanden hat, auch Hörfehler. Wähle einen aus und sag, was gemeint war. Ab dann klappt er ohne KI.
+
+<img src="https://raw.githubusercontent.com/777Timo/assist-butler/main/docs/images/nicht_verstanden.png" width="420" alt="Auswahl, was ein Satz bedeuten sollte">
+
+Gemerkt werden höchstens 30 Sätze für 7 Tage, nur in Home Assistant. Ausschalten kannst du das auf derselben Seite, dann werden sie gelöscht.
+
+**Satz testen** zeigt dir für jeden Satz, wer ihn übernehmen würde. Dabei wird nichts geschaltet und keine KI gefragt.
+
+### KI
+
+Unter **Stil und KI → KI** wählst du eine KI, die in Home Assistant eingerichtet ist.
+
+- **Freie Sätze:** „Mir ist zu dunkel“ wird zu „Schalte das Licht im Wohnzimmer an“. Die KI bekommt nur, was Home Assistant nicht selbst versteht, dazu die Namen deiner Räume, den Raum des Sprechers, die erlaubten Befehle und deine Hinweise. Ausgeführt werden nur erlaubte Befehle.
+- **Fragen ans Haus:** „Wie weit komme ich noch mit dem Auto?“ Diese KI liest nur. Sie bekommt Namen und Werte von allem, was für Assist freigegeben oder als lesbar markiert ist. Mit einer lokalen KI bleibt das im Haus. Kleine Modelle können sich irren, verlass dich bei Türen und Schlössern nicht darauf.
+- **Beim Nachdenken etwas sagen:** „Ich wühle mal in deinen Geräten.“ Stimme und Gerät müssen eine Antwort schon abspielen können, während sie entsteht. Bei Echos mit TECHO5: **Reply delivery** auf **Early**, **Reply buffer** unter einer Sekunde.
+- **Gelernte Sätze:** Hat die KI einen Satz im selben Raum zweimal gleich übersetzt, führt der Butler ihn künftig sofort aus. „Falsch“ direkt danach lässt ihn den Satz vergessen. Ab Werk aus, einschalten unter **Testen und verbessern**.
+
+Eine KI im Internet kann Geld kosten.
+
+### Geräte
+
+- **Lesbare Werte und Vorschläge:** Gibt es zu deiner Frage einen Sensor, der noch nicht lesbar ist, bietet der Butler ihn an. Auf Wunsch bietet er auch Geräte zum Schalten an. Ein „Ja“ kann jeder im Raum sagen, und ein so freigegebenes Gerät können auch deine anderen Assist-Agenten benutzen. Schlösser, Alarmanlagen, Garagentore und Tore bietet er nie an.
+- **Labels:** Bestimme mit Labels aus Home Assistant, was gelesen werden darf und was ausgeschlossen ist. Der Ausschluss gilt auch für ganze Bereiche und hat Vorrang.
+- **Freigaben prüfen:** Findet Ausgeschlossenes, Tore, Türen, Schlösser und Alarmanlagen, die Assist trotzdem schalten kann. Der Ausschluss im Butler allein ändert daran nichts.
+
+### Eigene Antworten
+
+Unter **Stil und KI → Eigene Antworten** schreibst du eigene Texte. Bleibt ein Feld leer, gilt der Text des Stils. Ein einzelnes `-` heißt: ausführen, aber nichts sagen. Du kannst sie auch von einer KI schreiben lassen, exportieren und importieren.
+
+### Fernseher und Musik leiser
+
+Solange ein Sprachgerät im selben Bereich zuhört oder spricht, werden gewählte Geräte leiser, danach wieder so laut wie vorher. Das Aktivierungswort selbst muss noch bei voller Lautstärke durchkommen.
+
+## Ja-Nein-Fragen für Automationen
+
+Die Aktion `assist_butler.ask_yes_no` stellt eine Frage und versteht auch „jup“ oder „lass mal“:
+
+```yaml
+- action: assist_butler.ask_yes_no
+  data:
+    entity_id: assist_satellite.wohnzimmer
+    question: "Ein Film läuft. Soll ich das Licht dimmen?"
+  response_variable: antwort
+- if: "{{ antwort.answer == 'yes' }}"
+  then:
+    - action: scene.turn_on
+      target:
+        entity_id: scene.film
+```
+
+`answer` ist `yes`, `no`, `unclear` oder `none`, wenn niemand geantwortet hat. Nimm das nicht für etwas, das nie versehentlich passieren darf: Auch ein „Ja“ aus dem Fernseher zählt.
+
+## Mit einer KI einrichten
+
+[AI_SETUP.md](AI_SETUP.md) ist eine Übergabe an einen KI-Chat deiner Wahl: hineinkopieren oder anhängen. Die KI fragt zuerst, ob du das möchtest, und führt dich dann Schritt für Schritt. Antwortet sie auf Englisch, schreib „Bitte auf Deutsch“ dazu. Nimm die Datei nur aus diesem Repository und vergleiche die [Prüfsumme](#let-an-ai-help-you-set-it-up). Gegen eine gefälschte Kopie hilft die Kennzeichnung in der Datei allein nicht.
+
+## Etwas klappt nicht?
+
+| Was passiert | Wahrscheinlichster Grund |
+|---|---|
+| Antworten klingen wie vorher | Der Sprachassistent ist unter **Stil und Verhalten** nicht angehakt |
+| Ein Gerät reagiert nicht | Es ist nicht freigegeben: **Einstellungen → Sprachassistenten → Freigeben** |
+| Wörter werden falsch verstanden | Das ist die Spracherkennung. Unter **Nicht verstanden** kannst du sagen, was gemeint war |
+| Der Fernseher bleibt laut | Fernseher und Sprachgerät sind in verschiedenen Bereichen |
+
+Fragen und Erfahrungen passen gut in den [Beitrag im simon42-Forum](https://community.simon42.com/t/assist-butler-mittester-fuer-eine-assist-integration-gesucht/98797). Bei Fehlern freue ich mich über eine [Meldung](https://github.com/777Timo/assist-butler/issues/new/choose), gern auf Deutsch. Sie ist öffentlich, also bitte keine Passwörter, Adressen oder Namen von Personen.
+
+---
+
+## English
+
+Friendlier replies for Home Assistant's voice assistant, and silence when nobody asked for anything.
 
 > **Early version.** It has automated tests, but little experience in real homes yet. You install and use it at your own risk, without any warranty (see [LICENSE](LICENSE)).
 
@@ -224,38 +348,6 @@ uv venv --python 3.14
 uv pip install -r requirements_test.txt
 .venv/bin/python -m pytest
 ```
-
----
-
-## Deutsch
-
-Freundlichere Antworten vom Sprachassistenten, und Stille, wenn niemand etwas wollte.
-
-> **Frühe Version.** Installation und Nutzung auf eigene Gefahr, ohne Gewährleistung (siehe [LICENSE](LICENSE)).
-
-- **Antworten, die dir gefallen:** drei Stile (Sachlich, Locker, Butler) und eigene Texte, einfach in der Oberfläche.
-- **Antworten schreiben lassen:** Stil beschreiben, KI auswählen, Vorschlag prüfen, speichern. Oder die Vorlage in einen beliebigen KI-Chat kopieren und das Ergebnis importieren.
-- **Schweigen bei Fehlalarm:** Hat nur der Fernseher das Aktivierungswort gesagt, bleibt es still.
-- **Home Assistant behält die Kontrolle:** Der Butler ändert nur den Wortlaut der Antwort. Erfolg meldet er nur, wenn Home Assistant Erfolg meldet. Auskünfte und Antworten eigener Automationen bleiben unverändert.
-- **Mit deiner KI oder ohne:** Auf Wunsch bekommt ein Agent deiner Wahl, was Home Assistant nicht versteht. Gesprächsfetzen werden vorher lokal aussortiert.
-- **Freie Sätze verstehen** (auf Wunsch): Eine KI übersetzt „Hier ist es zu dunkel“ in einen Befehl, den Home Assistant kennt. Ausgeführt wird nur, was auf der Liste erlaubter Befehle steht. Ist etwas unklar, fragt der Butler nach.
-- **Fragen ans Haus** (auf Wunsch): Eine KI beantwortet offene Fragen wie „Wie weit komme ich noch mit dem Auto?“ aus deinen Werten. Sie liest nur. Mit einer lokalen KI bleiben die Werte im Haus. Kleine Modelle können sich irren, verlass dich bei Wichtigem wie Türen und Schlössern nicht darauf.
-- **Fehlende Werte vorschlagen:** Gibt es zu deiner Frage einen Sensor, der noch nicht lesbar ist, bietet der Butler ihn an. Ein „Ja“ gibt ihn zum Lesen frei. Unter **Lesbare Werte und Vorschläge** nimmst du das wieder zurück.
-- **Fehlende Geräte vorschlagen** (auf Wunsch): „Schreibtischlampe an“ → „Schreibtischlampe ist noch nicht freigegeben. Möchtest du das Gerät freigeben?“ Ein „Ja“ gibt das Gerät für Assist frei und führt den Befehl aus. Einschalten unter **Lesbare Werte und Vorschläge**. Schlösser, Alarmanlagen, Garagentore und Tore bietet er nie an.
-- **Beim Nachdenken etwas sagen** (auf Wunsch): „Ich wühle mal in deinen Geräten.“ Nur, wenn eine KI einen Moment braucht; Befehle bleiben so schnell wie vorher. Die Stimme und das Gerät müssen eine Antwort schon abspielen können, während sie entsteht (bei Echos mit TECHO5: **Reply delivery** auf **Early**, **Reply buffer** unter einer Sekunde).
-- **Ab Werk lokal:** Ohne Agenten oder KI aus dem Internet verlässt nichts dein Zuhause.
-
-- **Lernen** (auf Wunsch): Was die KI im selben Raum zweimal gleich übersetzt hat, führt der Butler danach sofort aus. „Falsch“ lässt ihn den Satz vergessen.
-- **Eigene Sätze und Routinen:** „Wir gehen ins Bett“ löst Befehle oder Aktionen aus, mit eigener Antwort.
-- **Rückfrage zum Gerät:** Ist nur der Name angekommen, fragt er: „Was soll ich mit Stehlampe machen?“ Dafür braucht er eine KI.
-- **Fernseher und Musik leiser:** Solange ein Sprachsatellit im selben Bereich zuhört oder spricht. Mit Schalter und einer Lautstärke je Gerät.
-- **Ja-Nein-Fragen für Automationen:** Die Aktion `assist_butler.ask_yes_no` versteht auch „jup“ oder „lass mal“.
-
-**Mit einer KI einrichten:** Die Datei [AI_SETUP.md](AI_SETUP.md) ist eine Übergabe an einen KI-Chat deiner Wahl: hineinkopieren oder anhängen. Die KI fragt zuerst, ob du das möchtest, und führt dich erst nach deinem Ja in deiner Sprache durch die Einrichtung. Antwortet sie auf Englisch, schreib „Bitte auf Deutsch“ dazu. Nimm die Datei nur aus diesem Repository. Sie enthält klare Grenzen für die KI: nur Assist Butler, jede Änderung erst nach deinem Ja, keine Passwörter, keine Schlösser oder Alarmanlagen. Gegen eine gefälschte Kopie hilft eine solche Kennzeichnung allein nicht. Vergleiche deshalb die Prüfsumme [oben](#let-an-ai-help-you-set-it-up).
-
-**Installation** (ab Home Assistant 2026.10): im Marketplace oder in HACS `https://github.com/777Timo/assist-butler` als eigenes Repository vom Typ *Integration* hinzufügen, herunterladen, Home Assistant neu starten. Danach **Einstellungen → Geräte & Dienste → Integration hinzufügen → Assist Butler**, drei Antworten bestätigen (Sprachassistent, Stil, KI) und die gezeigten Beispielsätze ausprobieren.
-
-Der Butler wird dort als Gesprächsagent eingetragen und *Befehle bevorzugt lokal verarbeiten* ausgeschaltet. Beim Entfernen kommen die alten Einstellungen zurück. Eine KI, die dort schon arbeitet, ist vorausgewählt, dann bleibt alles wie gewohnt: erst Home Assistant, dann die KI. Nutzt sie einen Internetdienst, verlassen die weitergegebenen Sätze wie bisher das Haus.
 
 ## License
 
