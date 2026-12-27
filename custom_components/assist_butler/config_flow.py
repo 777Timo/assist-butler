@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from copy import deepcopy
 import logging
 from typing import Any, override
@@ -17,6 +17,7 @@ from homeassistant.config_entries import (
     OptionsFlowWithReload,
 )
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.data_entry_flow import section
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import selector
@@ -111,7 +112,21 @@ from .phrases import (
     compile_sentence,
 )
 from .readable import suggest_mode
-from .responses import ResponseError, clean_responses, pick_language
+from .responses import (
+    ResponseError,
+    clean_responses,
+    load_languages,
+    pick_language,
+)
+from .starting import (
+    AI,
+    MIXED,
+    NO_AI,
+    async_examples,
+    available,
+    current,
+    preferred_assistant,
+)
 
 _LOGGER = logging.getLogger(__name__)
 # Local models may have to be loaded first
@@ -139,6 +154,44 @@ def _assistants(hass: HomeAssistant) -> selector.SelectSelector:
             mode=selector.SelectSelectorMode.LIST,
         )
     )
+
+
+def _ais(
+    ais: Mapping[str, AI], texts: Mapping[str, str], mixed: bool = False
+) -> selector.SelectSelector:
+    """One choice instead of one for each thing an AI can do."""
+    options = [selector.SelectOptionDict(value=NO_AI, label=texts["none"])]
+    for key, ai in ais.items():
+        place = {True: "local", False: "internet", None: "unknown"}[ai.local]
+        options.append(
+            selector.SelectOptionDict(
+                value=key, label=texts[place].format(name=ai.name)
+            )
+        )
+    if mixed:
+        options.append(selector.SelectOptionDict(value=MIXED, label=texts["mixed"]))
+    return selector.SelectSelector(
+        selector.SelectSelectorConfig(
+            options=options, mode=selector.SelectSelectorMode.LIST
+        )
+    )
+
+
+def _advanced(fields: dict[Any, Any], collapsed: bool = True) -> dict[Any, Any]:
+    """Out of the way of those who do not need it."""
+    return {
+        probatio.Required(_ADVANCED): section(
+            probatio.Schema(fields), {"collapsed": collapsed}
+        )
+    }
+
+
+def _flat(user_input: dict[str, Any]) -> dict[str, Any]:
+    """The input without the section."""
+    return {
+        **{key: value for key, value in user_input.items() if key != _ADVANCED},
+        **user_input.get(_ADVANCED, {}),
+    }
 
 
 def _agents(hass: HomeAssistant) -> selector.EntitySelector:
@@ -186,6 +239,8 @@ def _read_upload(hass: HomeAssistant, file_id: str) -> str:
 _TEXTS = selector.TextSelector(selector.TextSelectorConfig(multiple=True))
 _MODE = _choice(["add", "replace"], "mode")
 _NEW = "new"
+_AI = "ai"
+_ADVANCED = "advanced"
 _SATELLITE = selector.EntitySelector(
     selector.EntitySelectorConfig(domain="assist_satellite")
 )
@@ -203,7 +258,7 @@ def _device_of(hass: HomeAssistant, entity_id: str | None) -> str | None:
 
 
 class ButlerConfigFlow(ConfigFlow, domain=DOMAIN):
-    """Three questions, none of which needs an answer to get going."""
+    """Three questions, all of them answered already."""
 
     VERSION = 1
 
@@ -211,25 +266,40 @@ class ButlerConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Ask for the style and the assistants."""
+        """Ask for the assistants, the style and an AI."""
+        packs = await self.hass.async_add_executor_job(load_languages)
+        texts = packs[pick_language(packs, self.hass.config.language)]["dialog"]
+        ais = available(self.hass)
+        assistant, agent = preferred_assistant(self.hass)
         if user_input is not None:
+            options = dict(user_input)
+            if ai := ais.get(options.pop(_AI, NO_AI)):
+                options[CONF_FALLBACK_AGENT], options[CONF_INTERPRETER] = ai.pick(agent)
+                # Values of the home only stay there with a local one
+                if ai.local:
+                    options[CONF_HOME_AI] = options[CONF_INTERPRETER]
+            examples = await async_examples(self.hass, texts["examples"])
             return self.async_create_entry(
-                title="Assist Butler", data={}, options=user_input
+                title="Assist Butler",
+                data={},
+                options=options,
+                description="default" if examples else "nothing_exposed",
+                description_placeholders={
+                    "examples": "\n".join(f"- {text}" for text in examples)
+                },
             )
-        return self.async_show_form(
-            step_id="user",
-            data_schema=probatio.Schema(
-                {
-                    probatio.Required(CONF_STYLE, default=DEFAULT_STYLE): _choice(
-                        STYLES, CONF_STYLE
-                    ),
-                    probatio.Optional(CONF_FALLBACK_AGENT): _agents(self.hass),
-                    probatio.Optional(CONF_ASSISTANTS, default=[]): _assistants(
-                        self.hass
-                    ),
-                }
+        used = next((key for key, ai in ais.items() if agent in ai.agents), NO_AI)
+        schema: dict[Any, Any] = {
+            probatio.Optional(
+                CONF_ASSISTANTS, default=[assistant] if assistant else []
+            ): _assistants(self.hass),
+            probatio.Required(CONF_STYLE, default=DEFAULT_STYLE): _choice(
+                STYLES, CONF_STYLE
             ),
-        )
+        }
+        if ais:
+            schema[probatio.Required(_AI, default=used)] = _ais(ais, texts["ai"])
+        return self.async_show_form(step_id="user", data_schema=probatio.Schema(schema))
 
     @staticmethod
     @callback
@@ -258,23 +328,62 @@ class ButlerOptionsFlow(OptionsFlowWithReload):
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Show the menu."""
-        ai = bool(self.hass.states.async_entity_ids("ai_task"))
-        options = [
-            "general",
-            *(["interpreter", "learned"] if ai else []),
-            "readable",
-            "labels",
-            "exposure",
-            "phrases",
-            "test",
-            "quieter",
-            "responses",
-            *(["write"] if ai else []),
-            "import",
-            "export",
-        ]
-        return self.async_show_menu(step_id="init", menu_options=options)
+        """Show the menu. Four things, the rest is one level below."""
+        return self.async_show_menu(
+            step_id="init",
+            menu_options=["phrases", "my_devices", "manner", "improve"],
+        )
+
+    @property
+    def _can_generate(self) -> bool:
+        """Whether there is an AI for tasks."""
+        return bool(self.hass.states.async_entity_ids("ai_task"))
+
+    async def async_step_back(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """From a menu to the first one."""
+        return await self.async_step_init()
+
+    async def async_step_my_devices(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """What the butler may read, offer and use."""
+        return self.async_show_menu(
+            step_id="my_devices",
+            menu_options=["readable", "exposure", "labels", "back"],
+        )
+
+    async def async_step_manner(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """How the butler talks, and who helps it."""
+        options = self.config_entry.options
+        # An AI that is gone can still be cleared
+        ai = available(self.hass) or any(
+            options.get(key)
+            for key in (CONF_FALLBACK_AGENT, CONF_INTERPRETER, CONF_HOME_AI)
+        )
+        return self.async_show_menu(
+            step_id="manner",
+            menu_options=[
+                "general",
+                *(["interpreter"] if ai else []),
+                "responses",
+                "quieter",
+                "back",
+            ],
+        )
+
+    async def async_step_improve(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Find out why something does not work."""
+        if not self._can_generate:
+            return await self.async_step_test()
+        return self.async_show_menu(
+            step_id="improve", menu_options=["test", "learned", "back"]
+        )
 
     @property
     def _own(self) -> dict[str, list[str]]:
@@ -301,93 +410,130 @@ class ButlerOptionsFlow(OptionsFlowWithReload):
     ) -> ConfigFlowResult:
         """Style, silence and assistants."""
         if user_input is not None:
-            user_input[CONF_MAX_WORDS] = int(user_input[CONF_MAX_WORDS])
-            # A cleared field is missing from the input
-            return self._save({CONF_FALLBACK_AGENT: None, **user_input})
+            changes = _flat(user_input)
+            changes[CONF_MAX_WORDS] = int(changes[CONF_MAX_WORDS])
+            return self._save(changes)
         schema = probatio.Schema(
             {
                 probatio.Required(CONF_STYLE, default=DEFAULT_STYLE): _choice(
                     STYLES, CONF_STYLE
                 ),
-                probatio.Optional(CONF_FALLBACK_AGENT): _agents(self.hass),
-                probatio.Optional(CONF_AGENT_NAMES, default=[]): _TEXTS,
                 probatio.Required(
                     CONF_UNRECOGNIZED, default=UNRECOGNIZED_SILENT
                 ): _choice(UNRECOGNIZED_MODES, CONF_UNRECOGNIZED),
-                probatio.Required(
-                    CONF_THINK_ALOUD, default=False
-                ): selector.BooleanSelector(),
-                probatio.Required(CONF_FILTER, default=FILTER_NORMAL): _choice(
-                    FILTER_MODES, CONF_FILTER
-                ),
-                probatio.Optional(CONF_EXTRA_FILLERS, default=[]): _TEXTS,
-                probatio.Required(
-                    CONF_MAX_WORDS, default=DEFAULT_MAX_WORDS
-                ): selector.NumberSelector(
-                    selector.NumberSelectorConfig(
-                        min=5, max=100, step=1, mode=selector.NumberSelectorMode.BOX
-                    )
-                ),
                 probatio.Optional(CONF_ASSISTANTS, default=[]): _assistants(self.hass),
+                **_advanced(
+                    {
+                        probatio.Required(CONF_FILTER, default=FILTER_NORMAL): _choice(
+                            FILTER_MODES, CONF_FILTER
+                        ),
+                        probatio.Optional(CONF_EXTRA_FILLERS, default=[]): _TEXTS,
+                        probatio.Required(
+                            CONF_MAX_WORDS, default=DEFAULT_MAX_WORDS
+                        ): selector.NumberSelector(
+                            selector.NumberSelectorConfig(
+                                min=5,
+                                max=100,
+                                step=1,
+                                mode=selector.NumberSelectorMode.BOX,
+                            )
+                        ),
+                    }
+                ),
             }
         )
         known = list_assistants(self.hass)
-        current = dict(self.config_entry.options)
+        shown = dict(self.config_entry.options)
         # An assistant that was deleted would make the form impossible to submit
-        current[CONF_ASSISTANTS] = [
-            a for a in current.get(CONF_ASSISTANTS, []) if a in known
+        shown[CONF_ASSISTANTS] = [
+            a for a in shown.get(CONF_ASSISTANTS, []) if a in known
         ]
         return self.async_show_form(
             step_id="general",
-            data_schema=self.add_suggested_values_to_schema(schema, current),
+            data_schema=self.add_suggested_values_to_schema(
+                schema, {**shown, _ADVANCED: shown}
+            ),
         )
 
     async def async_step_interpreter(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Pick an AI that rewrites loosely worded sentences."""
+        """Pick an AI for what Home Assistant does not understand."""
         errors: dict[str, str] = {}
         pack_language = pick_language(self._packs, self._language)
         placeholders = {
             "text": "",
-            "commands": "\n".join(
-                self._packs[pack_language]["interpreter"]["commands"]
-                if self._language.lower().startswith(pack_language)
-                else ["-"]
+            "commands": " · ".join(
+                f"`{command}`"
+                for command in (
+                    self._packs[pack_language]["interpreter"]["commands"]
+                    if self._language.lower().startswith(pack_language)
+                    else ["-"]
+                )
             ),
         }
+        ais = available(self.hass)
+        shown = dict(self.config_entry.options)
+        before = current(
+            ais, shown.get(CONF_FALLBACK_AGENT), shown.get(CONF_INTERPRETER)
+        )
+        shown[_AI] = before
         if user_input is not None:
+            shown = _flat(user_input)
+            agent, task = shown.get(CONF_FALLBACK_AGENT), shown.get(CONF_INTERPRETER)
+            # Another choice at the top counts for both, otherwise the fields do
+            if (picked := shown.get(_AI, before)) not in (before, MIXED):
+                ai = ais.get(picked)
+                agent, task = ai.pick() if ai else (None, None)
             try:
-                commands = clean_commands(user_input.get(CONF_EXTRA_COMMANDS, []))
                 return self._save(
                     {
-                        CONF_INTERPRETER: user_input.get(CONF_INTERPRETER),
-                        CONF_EXTRA_COMMANDS: commands,
-                        CONF_HINTS: user_input.get(CONF_HINTS, "").strip(),
-                        CONF_HOME_AI: user_input.get(CONF_HOME_AI),
+                        CONF_FALLBACK_AGENT: agent,
+                        CONF_INTERPRETER: task,
+                        CONF_HOME_AI: shown.get(CONF_HOME_AI),
+                        CONF_THINK_ALOUD: shown[CONF_THINK_ALOUD],
+                        CONF_AGENT_NAMES: shown.get(CONF_AGENT_NAMES, []),
+                        CONF_EXTRA_COMMANDS: clean_commands(
+                            shown.get(CONF_EXTRA_COMMANDS, [])
+                        ),
+                        CONF_HINTS: shown.get(CONF_HINTS, "").strip(),
                     }
                 )
             except CommandError as err:
-                errors[CONF_EXTRA_COMMANDS] = "invalid_command"
+                errors["base"] = "invalid_command"
                 placeholders["text"] = str(err)
+        ai_task = selector.EntitySelector(
+            selector.EntitySelectorConfig(domain="ai_task")
+        )
         return self.async_show_form(
             step_id="interpreter",
             data_schema=self.add_suggested_values_to_schema(
                 probatio.Schema(
                     {
-                        probatio.Optional(CONF_INTERPRETER): selector.EntitySelector(
-                            selector.EntitySelectorConfig(domain="ai_task")
+                        probatio.Required(_AI, default=before): _ais(
+                            ais, self._texts["ai"], before == MIXED
                         ),
-                        probatio.Optional(CONF_EXTRA_COMMANDS): _TEXTS,
-                        probatio.Optional(CONF_HINTS): selector.TextSelector(
-                            selector.TextSelectorConfig(multiline=True)
-                        ),
-                        probatio.Optional(CONF_HOME_AI): selector.EntitySelector(
-                            selector.EntitySelectorConfig(domain="ai_task")
+                        probatio.Optional(CONF_HOME_AI): ai_task,
+                        probatio.Required(
+                            CONF_THINK_ALOUD, default=False
+                        ): selector.BooleanSelector(),
+                        **_advanced(
+                            {
+                                probatio.Optional(CONF_HINTS): selector.TextSelector(
+                                    selector.TextSelectorConfig(multiline=True)
+                                ),
+                                probatio.Optional(CONF_EXTRA_COMMANDS): _TEXTS,
+                                probatio.Optional(CONF_AGENT_NAMES): _TEXTS,
+                                probatio.Optional(CONF_INTERPRETER): ai_task,
+                                probatio.Optional(CONF_FALLBACK_AGENT): _agents(
+                                    self.hass
+                                ),
+                            },
+                            collapsed=not errors,
                         ),
                     }
                 ),
-                user_input if user_input is not None else self.config_entry.options,
+                {**shown, _ADVANCED: shown},
             ),
             errors=errors,
             description_placeholders=placeholders,
@@ -1096,7 +1242,16 @@ class ButlerOptionsFlow(OptionsFlowWithReload):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Pick a group of occasions."""
-        return self.async_show_menu(step_id="responses", menu_options=list(OCCASIONS))
+        return self.async_show_menu(
+            step_id="responses",
+            menu_options=[
+                *OCCASIONS,
+                *(["write"] if self._can_generate else []),
+                "import",
+                "export",
+                "back",
+            ],
+        )
 
     async def _async_step_group(
         self, group: str, user_input: dict[str, Any] | None

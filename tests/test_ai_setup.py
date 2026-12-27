@@ -37,9 +37,12 @@ def test_labels_exist():
     """What the AI tells people to click has to be there."""
     path = ROOT / "custom_components/assist_butler/strings.json"
     options = json.loads(path.read_text(encoding="utf-8"))["options"]["step"]
-    labels = set(options["init"]["menu_options"].values())
+    labels = set()
     for step in options.values():
+        labels |= set(step.get("menu_options", {}).values())
         labels |= set(step.get("data", {}).values())
+        for part in step.get("sections", {}).values():
+            labels |= {part["name"], *part["data"].values()}
     table = GUIDE.split("## Step 3")[1].split("### Good hints")[0]
     rows = [row.split("|")[2:4] for row in table.splitlines() if row.startswith("| ")]
     names = {

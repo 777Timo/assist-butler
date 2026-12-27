@@ -889,6 +889,21 @@
       "sensitive": "gate, door, lock or alarm",
       "found": "⚠️ {count} to check. Whatever is selected is no longer exposed once you continue.",
       "fine": "✅ Nothing excluded is exposed, and no gate, door, lock or alarm."
+    },
+    "ai": {
+      "none": "No AI",
+      "local": "{name} (runs at home)",
+      "internet": "{name} (on the internet)",
+      "unknown": "{name}",
+      "mixed": "Mixed, as under Advanced"
+    },
+    "examples": {
+      "light": "Turn on {name}",
+      "cover": "Open {name}",
+      "climate": "What is the temperature of {name}",
+      "sensor": "What is {name}",
+      "fan": "Turn on {name}",
+      "media_player": "Turn off {name}"
     }
   }
 }

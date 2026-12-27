@@ -3,20 +3,24 @@
     "step": {
       "user": {
         "title": "Assist Butler",
-        "description": "Freundlichere Antworten von Assist, und Stille, wenn niemand etwas wollte. Alles lässt sich später ändern.",
+        "description": "Schon so gut wie möglich beantwortet: Wenn es passt, einfach bestätigen. Alles lässt sich später ändern.",
         "data": {
-          "style": "Antwortstil",
-          "fallback_agent": "Nicht Verstandenes weitergeben an",
-          "assistants": "Sprachassistenten"
+          "assistants": "Für welche Sprachassistenten?",
+          "style": "Wie soll der Butler klingen?",
+          "ai": "Darf eine KI helfen?"
         },
         "data_description": {
-          "fallback_agent": "Optional. Dieser Agent bekommt nur Sätze, die Home Assistant nicht selbst versteht und die kein Gesprächsfetzen sind. Nutzt er einen Internetdienst, verlassen diese Sätze dein Zuhause. Was der Agent darf, legst du bei ihm fest.",
-          "assistants": "Der Butler wird dort als Gesprächsagent eingetragen und „Befehle bevorzugt lokal verarbeiten“ ausgeschaltet. Die bisherigen Einstellungen kommen zurück, wenn du den Haken entfernst oder die Integration löschst."
+          "assistants": "Der Butler wird dort als Gesprächsagent eingetragen und „Befehle bevorzugt lokal verarbeiten“ ausgeschaltet. Die bisherigen Einstellungen kommen zurück, wenn du den Haken entfernst oder die Integration löschst.",
+          "ai": "Sie bekommt, was Home Assistant nicht selbst versteht, dazu die Namen deiner Räume. Im Internet verlässt das dein Zuhause und kann Geld kosten. Eine KI zu Hause beantwortet auch Fragen zu deinen Geräten."
         }
       }
     },
     "abort": {
       "single_instance_allowed": "Assist Butler ist bereits eingerichtet."
+    },
+    "create_entry": {
+      "default": "Assist Butler ist bereit. Sag oder tippe zum Beispiel:\n\n{examples}\n\nAlles Weitere ist freiwillig: Unter **Konfigurieren** findest du eigene Sätze, eigene Antworten und eine Seite, um Sätze zu testen.",
+      "nothing_exposed": "Assist Butler ist bereit, aber Assist darf noch keines deiner Geräte benutzen. Wähle sie unter **Einstellungen > Sprachassistenten > Freigeben** aus."
     }
   },
   "options": {
@@ -24,59 +28,78 @@
       "init": {
         "title": "Assist Butler",
         "menu_options": {
-          "general": "Stil und Verhalten",
-          "interpreter": "Freie Sätze verstehen",
-          "learned": "Gelernte Sätze",
-          "readable": "Lesbare Werte und Vorschläge",
-          "phrases": "Eigene Sätze und Routinen",
-          "quieter": "Fernseher und Musik leiser",
-          "responses": "Eigene Antworten",
-          "write": "Antworten schreiben lassen",
-          "import": "Antworten importieren",
-          "export": "Antworten exportieren, Vorlage für eine KI",
-          "labels": "Labels",
-          "test": "Satz testen",
-          "exposure": "Freigaben prüfen"
+          "phrases": "Eigene Sätze",
+          "my_devices": "Geräte",
+          "manner": "Stil und KI",
+          "improve": "Testen und verbessern"
+        },
+        "menu_option_descriptions": {
+          "phrases": "„Wir gehen ins Bett“: Du bestimmst, was passiert",
+          "my_devices": "Was der Butler lesen, anbieten und benutzen darf",
+          "manner": "Wie er klingt, wer ihm hilft, Fernseher leiser",
+          "improve": "Nachsehen, wer einen Satz versteht"
         }
       },
       "general": {
         "title": "Stil und Verhalten",
         "data": {
           "style": "Antwortstil",
-          "fallback_agent": "Nicht Verstandenes weitergeben an",
-          "agent_names": "Namen des Agenten",
           "unrecognized": "Wenn etwas nicht verstanden wurde",
-          "filter": "Filter für Gesprächsfetzen",
-          "extra_fillers": "Zusätzliche Füllwörter",
-          "max_words": "Höchstlänge in Wörtern",
-          "assistants": "Sprachassistenten",
-          "think_aloud": "Beim Nachdenken etwas sagen"
+          "assistants": "Sprachassistenten"
         },
         "data_description": {
-          "fallback_agent": "Optional. Dieser Agent bekommt nur Sätze, die Home Assistant nicht selbst versteht und die kein Gesprächsfetzen sind. Nutzt er einen Internetdienst, verlassen diese Sätze dein Zuhause. Was der Agent darf, legst du bei ihm fest.",
-          "agent_names": "Damit lässt sich der Agent direkt ansprechen: „Frag Jeeves, warum der Himmel blau ist“. Trage auch Schreibweisen ein, die bei der Spracherkennung herauskommen.",
           "unrecognized": "Auch bei „Kurz antworten“ bleiben erkannte Gesprächsfetzen still.",
-          "filter": "Der Filter arbeitet nur lokal mit dem erkannten Text.",
-          "extra_fillers": "Sätze, die nur aus Füllwörtern bestehen, gelten als Gesprächsfetzen.",
-          "max_words": "Längere Sätze, die Home Assistant nicht versteht, gelten als Gesprächsfetzen.",
-          "assistants": "Der Butler wird dort als Gesprächsagent eingetragen und „Befehle bevorzugt lokal verarbeiten“ ausgeschaltet. Die bisherigen Einstellungen kommen zurück, wenn du den Haken entfernst oder die Integration löschst.",
-          "think_aloud": "Braucht eine KI einen Moment, überbrückt der Butler die Stille: „Ich wühle mal in deinen Geräten.“ Befehle werden dadurch nie langsamer. Nötig sind eine Stimme, die früh beginnen kann, etwa Home Assistant Cloud oder Piper, und ein Gerät, das die Antwort schon abspielt, während sie entsteht. Sonst hörst du den Satz erst zusammen mit der Antwort."
+          "assistants": "Der Butler wird dort als Gesprächsagent eingetragen und „Befehle bevorzugt lokal verarbeiten“ ausgeschaltet. Die bisherigen Einstellungen kommen zurück, wenn du den Haken entfernst oder die Integration löschst."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Erweitert",
+            "description": "Braucht kaum jemand. Hier legst du fest, was als Gesprächsfetzen gilt.",
+            "data": {
+              "filter": "Filter für Gesprächsfetzen",
+              "extra_fillers": "Zusätzliche Füllwörter",
+              "max_words": "Höchstlänge in Wörtern"
+            },
+            "data_description": {
+              "filter": "Der Filter arbeitet nur lokal mit dem erkannten Text.",
+              "extra_fillers": "Sätze, die nur aus Füllwörtern bestehen, gelten als Gesprächsfetzen.",
+              "max_words": "Längere Sätze, die Home Assistant nicht versteht, gelten als Gesprächsfetzen."
+            }
+          }
         }
       },
       "interpreter": {
-        "title": "Freie Sätze verstehen",
-        "description": "Eine KI übersetzt frei formulierte Sätze in Befehle, die Home Assistant kennt: „Mir ist zu dunkel“ wird zu „Schalte das Licht im Wohnzimmer an“. Sie bekommt nur Sätze, die Home Assistant nicht selbst versteht und die kein Gesprächsfetzen sind, dazu die Namen deiner Räume, den Raum des Sprechers, die erlaubten Befehle und deine Hinweise. Nutzt sie einen Internetdienst, verlassen diese Angaben dein Zuhause. Geschaltet wird durch Home Assistant, und nur mit erlaubten Befehlen.\n\n**Eingebaute Befehle:**\n```\n{commands}\n```",
+        "title": "KI",
+        "description": "Eine KI hilft bei allem, was Home Assistant nicht selbst versteht: „Mir ist zu dunkel“ wird zu „Schalte das Licht im Wohnzimmer an“. Sie bekommt den Satz, die Namen deiner Räume, den Raum des Sprechers und deine Hinweise. Im Internet verlässt das dein Zuhause. Geschaltet wird durch Home Assistant, und nur mit erlaubten Befehlen.",
         "data": {
-          "interpreter": "KI",
-          "extra_commands": "Weitere erlaubte Befehle",
-          "hints": "Hinweise zu deinem Zuhause",
-          "home_ai": "KI für Fragen ans Haus"
+          "ai": "KI",
+          "home_ai": "KI für Fragen ans Haus",
+          "think_aloud": "Beim Nachdenken etwas sagen"
         },
         "data_description": {
-          "interpreter": "Leer: aus. Auf Wissensfragen antwortet der Agent, der unter „Stil und Verhalten“ eingetragen ist.",
-          "extra_commands": "Sätze, die Home Assistant schon versteht, auch aus deinen Automationen. Runde Klammern mit senkrechtem Strich: eines davon. Eckige Klammern: kann entfallen. Platzhalter in geschweiften Klammern: area, number, text. Vorsicht bei Schlössern und Toren: Was hier steht, kann auch durch einen Hörfehler ausgelöst werden.",
-          "hints": "Zum Beispiel: Mit „oben“ ist das Schlafzimmer gemeint.",
-          "home_ai": "Leer: aus. Beantwortet offene Fragen wie „Wie weit komme ich noch mit dem Auto?“. Sie liest nur und kann nichts schalten. Sie bekommt die Frage sowie Namen und Werte von allem, was für Assist freigegeben ist, und von den Werten unten. Damit das im Haus bleibt, wähle eine lokale KI. Kleine Modelle können sich irren."
+          "ai": "Übersetzt freie Sätze und beantwortet Wissensfragen, soweit sie beides kann.",
+          "home_ai": "Leer: aus. Beantwortet offene Fragen wie „Wie weit komme ich noch mit dem Auto?“. Sie liest nur und kann nichts schalten. Sie bekommt die Frage sowie Namen und Werte von allem, was für Assist freigegeben ist, und von den lesbaren Werten. Damit das im Haus bleibt, wähle eine lokale KI. Kleine Modelle können sich irren.",
+          "think_aloud": "Braucht eine KI einen Moment, überbrückt der Butler die Stille: „Ich wühle mal in deinen Geräten.“ Befehle werden dadurch nie langsamer. Nötig sind eine Stimme, die früh beginnen kann, etwa Home Assistant Cloud oder Piper, und ein Gerät, das die Antwort schon abspielt, während sie entsteht. Sonst hörst du den Satz erst zusammen mit der Antwort."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Erweitert",
+            "description": "Hinweise und Befehle für die KI. Mit den letzten beiden Feldern nimmst du für jede Aufgabe eine andere KI; eine andere Auswahl oben ersetzt sie.",
+            "data": {
+              "hints": "Hinweise zu deinem Zuhause",
+              "extra_commands": "Weitere erlaubte Befehle",
+              "agent_names": "Namen des Agenten",
+              "interpreter": "KI zum Übersetzen von Sätzen",
+              "fallback_agent": "Nicht Verstandenes weitergeben an"
+            },
+            "data_description": {
+              "hints": "Zum Beispiel: Mit „oben“ ist das Schlafzimmer gemeint.",
+              "extra_commands": "Sätze, die Home Assistant schon versteht, auch aus deinen Automationen. Runde Klammern mit senkrechtem Strich: eines davon. Eckige Klammern: kann entfallen. Platzhalter in geschweiften Klammern: area, number, text. Vorsicht bei Schlössern und Toren: Was hier steht, kann auch durch einen Hörfehler ausgelöst werden.\n\nEingebaut: {commands}",
+              "agent_names": "Damit lässt sich der Agent direkt ansprechen: „Frag Jeeves, warum der Himmel blau ist“. Trage auch Schreibweisen ein, die bei der Spracherkennung herauskommen.",
+              "interpreter": "Leer: aus.",
+              "fallback_agent": "Optional. Dieser Agent bekommt nur Sätze, die Home Assistant nicht selbst versteht und die kein Gesprächsfetzen sind. Nutzt er einen Internetdienst, verlassen diese Sätze dein Zuhause. Was der Agent darf, legst du bei ihm fest."
+            }
+          }
         }
       },
       "learned": {
@@ -129,7 +152,11 @@
           "covers": "Rollläden",
           "devices": "Geräte, Szenen und Heizung",
           "media": "Musik",
-          "other": "Timer, Listen und Fehler"
+          "other": "Timer, Listen und Fehler",
+          "write": "Antworten schreiben lassen",
+          "import": "Antworten importieren",
+          "export": "Antworten exportieren, Vorlage für eine KI",
+          "back": "← Zurück"
         }
       },
       "lights": {
@@ -506,6 +533,48 @@
         "data_description": {
           "withdraw": "Gilt für alle deine Assist-Agenten. Zurück geht das unter **Einstellungen > Sprachassistenten > Freigeben**."
         }
+      },
+      "my_devices": {
+        "title": "Geräte",
+        "menu_options": {
+          "readable": "Lesbare Werte und Vorschläge",
+          "exposure": "Freigaben prüfen",
+          "labels": "Labels",
+          "back": "← Zurück"
+        },
+        "menu_option_descriptions": {
+          "readable": "Für Fragen zum Zuhause",
+          "exposure": "Findet Tore, Türen und Schlösser, die Assist schalten kann",
+          "labels": "Mit Labels aus Home Assistant erlauben und ausschließen"
+        }
+      },
+      "manner": {
+        "title": "Stil und KI",
+        "menu_options": {
+          "general": "Stil und Verhalten",
+          "interpreter": "KI",
+          "responses": "Eigene Antworten",
+          "quieter": "Fernseher und Musik leiser",
+          "back": "← Zurück"
+        },
+        "menu_option_descriptions": {
+          "general": "Klang, Stille und Sprachassistenten",
+          "interpreter": "Für freie Sätze und Fragen",
+          "responses": "Schreiben, schreiben lassen, teilen",
+          "quieter": "Solange du mit einem Satelliten sprichst"
+        }
+      },
+      "improve": {
+        "title": "Testen und verbessern",
+        "menu_options": {
+          "test": "Satz testen",
+          "learned": "Gelernte Sätze",
+          "back": "← Zurück"
+        },
+        "menu_option_descriptions": {
+          "test": "Schaltet nichts und fragt keine KI",
+          "learned": "Laufen, ohne die KI zu fragen"
+        }
       }
     },
     "error": {
@@ -527,9 +596,9 @@
   "selector": {
     "style": {
       "options": {
-        "neutral": "Sachlich",
-        "casual": "Locker",
-        "butler": "Butler"
+        "neutral": "Sachlich: „Licht ist an.“",
+        "casual": "Locker: „Bitte sehr, Licht.“",
+        "butler": "Butler: „Sehr wohl, das Licht brennt.“"
       }
     },
     "unrecognized": {

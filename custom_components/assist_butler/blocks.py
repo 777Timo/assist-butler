@@ -58,7 +58,7 @@ DEVICE_DOMAINS = [
     "vacuum",
 ]
 SCENE_DOMAINS = ["scene", "script"]
-_WINDOW_COVERS = {"awning", "blind", "curtain", "shade", "shutter"}
+WINDOW_COVERS = {"awning", "blind", "curtain", "shade", "shutter"}
 
 type Block = Mapping[str, Any]
 type Call = tuple[str, str, dict[str, Any]]
@@ -74,7 +74,7 @@ def is_gate(hass: HomeAssistant, entity_id: str) -> bool:
     if state is None or state.domain not in ("cover", "switch", "input_boolean"):
         return False
     kind = state.attributes.get("device_class")
-    if state.domain == "cover" and kind in _WINDOW_COVERS:
+    if state.domain == "cover" and kind in WINDOW_COVERS:
         # The shutter in front of the patio door
         return False
     return kind in SENSITIVE_COVERS or secures(

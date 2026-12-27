@@ -10,6 +10,8 @@ from custom_components.assist_butler.diagnostics import (
     async_get_config_entry_diagnostics,
 )
 
+from .pages import open_page
+
 AGENT = "conversation.assist_butler"
 
 
@@ -56,18 +58,13 @@ async def test_deselect_gives_back(home, pipeline, setup_butler):
     before = settings(home, pipeline)
     entry = await setup_butler(assistants=[pipeline])
     assert settings(home, pipeline) == (AGENT, False)
-    flow = await home.config_entries.options.async_init(entry.entry_id)
-    flow = await home.config_entries.options.async_configure(
-        flow["flow_id"], {"next_step_id": "general"}
-    )
+    flow = await open_page(home, entry, "general")
     flow = await home.config_entries.options.async_configure(
         flow["flow_id"],
         {
             "style": "casual",
             "unrecognized": "silent",
-            "filter": "normal",
-            "extra_fillers": [],
-            "max_words": 30,
+            "advanced": {"filter": "normal", "extra_fillers": [], "max_words": 30},
             "assistants": [],
         },
     )
@@ -95,9 +92,7 @@ async def test_edit_responses(home, setup_butler):
     entry = await setup_butler(style="butler", responses={"volume": ["Louder"]})
     options = home.config_entries.options
 
-    flow = await options.async_init(entry.entry_id)
-    for step in ("responses", "lights"):
-        flow = await options.async_configure(flow["flow_id"], {"next_step_id": step})
+    flow = await open_page(home, entry, "lights")
     flow = await options.async_configure(flow["flow_id"], {"light_on": ["{oops}"]})
     assert flow["errors"] == {"light_on": "unknown_placeholder"}
     flow = await options.async_configure(flow["flow_id"], {"light_on": ["Hi", " "]})

@@ -17,6 +17,7 @@ from custom_components.assist_butler.readable import (
 )
 from custom_components.assist_butler.responses import load_languages
 
+from .pages import open_page
 from .test_fallback import OTHER, FakeAgent, say, spoken
 from .test_questions import AI, LOCAL, OPTIONS, ai  # noqa: F401
 
@@ -241,8 +242,7 @@ async def test_edit_list(home, setup_butler, garage, ai):  # noqa: F811
     await say(home, "both", conversation_id)
     home.states.async_set(AI, "unknown")
     flow = home.config_entries.options
-    result = await flow.async_init(entry.entry_id)
-    result = await flow.async_configure(result["flow_id"], {"next_step_id": "readable"})
+    result = await open_page(home, entry, "readable")
     shown = {
         str(key): (key.description or {}).get("suggested_value")
         for key in result["data_schema"].schema

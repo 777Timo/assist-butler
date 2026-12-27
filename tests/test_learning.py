@@ -13,6 +13,7 @@ from custom_components.assist_butler.diagnostics import (
     async_get_config_entry_diagnostics,
 )
 
+from .pages import open_page
 from .test_fallback import AGENT, spoken
 from .test_interpreter import AI, command
 
@@ -208,8 +209,7 @@ async def test_settings(home, setup_butler, ai, light_on):
     assert "dark" not in str(diagnostics)
 
     options = home.config_entries.options
-    flow = await options.async_init(entry.entry_id)
-    flow = await options.async_configure(flow["flow_id"], {"next_step_id": "learned"})
+    flow = await open_page(home, entry, "learned")
     field = flow["data_schema"].schema["sentences"]
     assert [option["label"] for option in field.config["options"]] == [
         "i can't see a thing in the kitchen → Turn on the lights in the kitchen",

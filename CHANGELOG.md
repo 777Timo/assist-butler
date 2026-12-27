@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.0
+
+- Setup: the default assistant and an AI it uses already are preselected, and at the end you get example sentences about your own devices
+- One choice for the AI instead of one for each task. A different one for each is still possible under Advanced
+- The settings menu has four entries instead of up to 13, with a short explanation for each. What hardly anybody needs is under Advanced. Your settings stay as they are
+- Test a sentence: names only the devices a sentence really acts on. A request for music no longer lists the lights in the room, and it says so if no exposed player there can search for music
+
 ## 0.7.0
 
 - Own sentences from building blocks: pick lights, covers, heating, music, other devices, scenes and scripts instead of writing commands. Music can play where somebody speaks. Existing entries stay as they are

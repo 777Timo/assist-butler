@@ -66,34 +66,35 @@ Suggest only what helps with that. Every part except the basics is optional.
 1. In HACS or the Marketplace, add `https://github.com/777Timo/assist-butler` as a custom repository of type **Integration** and download it.
 2. Restart Home Assistant.
 3. **Settings > Devices & services > Add integration > Assist Butler**.
-4. Choose a **Response style**: Neutral, Casual or Butler.
-5. If the voice assistant already uses an AI agent, pick it under **Pass on what was not understood to**. Otherwise leave it empty.
-6. Pick the **Voice assistants** the butler should work for.
+4. Three questions come up, answered already: the voice assistants, the style, and whether an AI may help. An AI the voice assistant uses already is preselected.
+5. Go through them with the person and confirm.
 
-Tell the person before step 6: the butler becomes the conversation agent there and "Prefer handling commands locally" is turned off. That is intended, commands are still handled locally. The previous settings return if the checkbox is cleared or the integration is deleted.
+Tell the person before step 5: the butler becomes the conversation agent there and "Prefer handling commands locally" is turned off. That is intended, commands are still handled locally. An AI gets what Home Assistant does not understand, with the names of the areas. The previous settings return if the checkbox is cleared or the integration is deleted.
 
 **Check:** say or type "Turn on the light in the kitchen", with a device they have. The reply should sound different from before.
 
 ## Step 3: Only what is wanted
 
-All of this is under **Settings > Devices & services > Assist Butler > Configure**.
+All of this is under **Settings > Devices & services > Assist Butler > Configure**. The four entries there are **Your own sentences**, **Devices**, **Style and AI** and **Test and improve**; the pages below are inside them.
 
 | Wish | Page | What to set | Say this first |
 |---|---|---|---|
 | A short reply instead of silence | **Style and behavior** | **When something was not understood**: Reply briefly | Scraps of conversation still get no reply |
-| "It's too dark in here" | **Understand loosely worded sentences** | **AI**: an AI Task entity | The AI gets the sentence, the areas and the hints. An AI on the internet may cost money |
+| "It's too dark in here" | **AI**, in **Style and AI** | **AI**: one that can do AI Tasks | The AI gets the sentence, the areas and the hints. An AI on the internet may cost money |
 | Questions about the home | the same page | **AI for questions about the home** | It gets the names and values of what is exposed. A local AI keeps them at home. Small models can be wrong |
 | Repeated sentences without the AI | **Learned sentences** | **Learn sentences** | It stores what was said, at home. Saying "wrong" makes it forget |
 | Offers for missing sensors or devices | **Readable values and suggestions** | **Offer what is not allowed yet** | Anyone in the room can say yes |
-| "We are going to bed" | **Your own sentences and routines** | Sentences, then building blocks. Check the overview and use **Test a sentence** | Anyone within earshot can say it |
+| "We are going to bed" | **Your own sentences** | Sentences, then building blocks. Check the overview and use **Test a sentence** | Anyone within earshot can say it |
 | Some devices are off limits | **Labels** | **Excluded**: a label for entities, devices or areas | Home Assistant can still switch what is exposed to Assist |
 | The television should be quieter | **Quieter television and music** | **Players** | Player and satellite have to be in the same area |
-| Something to bridge the wait | **Style and behavior** | **Say something while thinking** | Voice and satellite have to support streaming |
+| Something to bridge the wait | **AI** | **Say something while thinking** | Voice and satellite have to support streaming |
 | Their own replies | **Your own responses** or **Have responses written** | A single `-` means: say nothing | |
 
-No AI Task entity to choose from? The person first adds an AI integration to Home Assistant, for example a local one such as Ollama, and an AI Task in it. Keys are entered there, not in this chat.
+No AI to choose from? The person first adds an AI integration to Home Assistant, for example a local one such as Ollama, and an AI Task in it. Keys are entered there, not in this chat.
 
 ### Good hints and commands
+
+Both are on the page **AI** under **Advanced**.
 
 - **Hints about your home** are short facts: nicknames of rooms, words that are often misheard, which rooms have blinds. No passwords, addresses or names of children.
 - **More allowed commands** are sentences Home Assistant already understands. Placeholders are `{area}`, `{number}` and `{text}`, choices look like `(on|off)`, and `[please]` can be left out. Test each sentence under **Settings > Developer tools > Assist** before adding it. If that page is missing, type it into the voice assistant.

@@ -18,6 +18,8 @@ from custom_components.assist_butler.exchange import (
 )
 from custom_components.assist_butler.responses import ResponseError, load_languages
 
+from .pages import open_page
+
 PACKS = load_languages()
 
 
@@ -86,10 +88,7 @@ def test_merge_and_usable():
 
 async def step(hass, entry, name):
     """Open a page of the options."""
-    flow = await hass.config_entries.options.async_init(entry.entry_id)
-    return await hass.config_entries.options.async_configure(
-        flow["flow_id"], {"next_step_id": name}
-    )
+    return await open_page(hass, entry, name)
 
 
 @pytest.mark.parametrize(
@@ -173,7 +172,7 @@ async def test_write(home, setup_butler):
         return answer
 
     entry = await setup_butler(responses={"light_off": ["Old"]})
-    menu = await home.config_entries.options.async_init(entry.entry_id)
+    menu = await step(home, entry, "responses")
     assert "write" not in menu["menu_options"]
 
     home.states.async_set("ai_task.test", "unknown")

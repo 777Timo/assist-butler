@@ -7,6 +7,8 @@ import pytest
 
 from custom_components.assist_butler.chatter import for_agent
 
+from .pages import open_page
+
 AGENT = "conversation.assist_butler"
 OTHER = "test_agent"
 
@@ -126,16 +128,9 @@ async def test_can_be_cleared(home, setup_butler, agent):
     """Clearing the field in the options removes the agent."""
     entry = await setup_butler(fallback_agent=OTHER)
     options = home.config_entries.options
-    flow = await options.async_init(entry.entry_id)
-    flow = await options.async_configure(flow["flow_id"], {"next_step_id": "general"})
+    flow = await open_page(home, entry, "interpreter")
     await options.async_configure(
-        flow["flow_id"],
-        {
-            "style": "casual",
-            "unrecognized": "silent",
-            "filter": "normal",
-            "max_words": 30,
-        },
+        flow["flow_id"], {"think_aloud": False, "advanced": {}}
     )
     await home.async_block_till_done()
     assert spoken(await say(home, "who was Mozart")) == ""

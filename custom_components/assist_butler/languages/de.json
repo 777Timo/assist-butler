@@ -990,6 +990,21 @@
       "sensitive": "Tor, Tür, Schloss oder Alarm",
       "found": "⚠️ {count} zu prüfen. Was angehakt ist, wird mit „Weiter“ nicht mehr freigegeben.",
       "fine": "✅ Nichts Ausgeschlossenes ist freigegeben, auch kein Tor, keine Tür, kein Schloss und kein Alarm."
+    },
+    "ai": {
+      "none": "Keine KI",
+      "local": "{name} (läuft zu Hause)",
+      "internet": "{name} (im Internet)",
+      "unknown": "{name}",
+      "mixed": "Gemischt, wie unter „Erweitert“"
+    },
+    "examples": {
+      "light": "Schalte {name} an",
+      "cover": "Öffne {name}",
+      "climate": "Wie warm ist {name}",
+      "sensor": "Wie ist {name}",
+      "fan": "Schalte {name} an",
+      "media_player": "Schalte {name} aus"
     }
   }
 }

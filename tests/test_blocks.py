@@ -21,6 +21,7 @@ from custom_components.assist_butler.examine import (
 )
 from custom_components.assist_butler.responses import load_languages
 
+from .pages import open_page
 from .test_fallback import spoken
 from .test_learning import say
 from .test_phrases import phrase
@@ -62,8 +63,8 @@ class Dialog:
         self.flow, self.entry, self.home = home.config_entries.options, entry, home
 
     async def start(self, page="phrases"):
-        self.step = await self.flow.async_init(self.entry.entry_id)
-        return await self.go(page)
+        self.step = await open_page(self.home, self.entry, page)
+        return self.step
 
     async def go(self, page):
         return await self.fill(next_step_id=page)
@@ -392,3 +393,27 @@ def test_texts_are_complete(language):
     assert set(load_languages()["en"]["dialog"]["findings"]) == set(
         load_languages()[language]["dialog"]["findings"]
     )
+
+
+async def test_music_only_on_players(home, setup_butler, players):
+    """Not everything in the room plays music, and not every player can search."""
+    await async_setup_component(home, "media_player", {})
+    office = ar.async_get(home).async_get_area_by_name("Office")
+    add(home, "light.desk", "Desk", exposed=True, supported_features=0)
+    add(home, "media_player.radio", "Radio", exposed=True, supported_features=512)
+    for entity_id in ("light.desk", "media_player.radio"):
+        er.async_get(home).async_update_entity(entity_id, area_id=office.id)
+    entry = await setup_butler()
+    sentence = "play rock in the office"
+    found = await async_examine(home, entry, sentence)
+    assert found.key != "intent"
+    add(
+        home,
+        "media_player.library",
+        "Library",
+        exposed=True,
+        supported_features=512 | 4194304,
+    )
+    er.async_get(home).async_update_entity("media_player.library", area_id=office.id)
+    found = await async_examine(home, entry, sentence)
+    assert (found.key, found.values["name"]) == ("intent", "Library")

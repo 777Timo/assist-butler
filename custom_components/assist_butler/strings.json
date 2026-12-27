@@ -3,20 +3,24 @@
     "step": {
       "user": {
         "title": "Assist Butler",
-        "description": "Friendlier replies from Assist, and silence when nobody asked for anything. Everything can be changed later.",
+        "description": "Already answered as well as possible: if it fits, just confirm. Everything can be changed later.",
         "data": {
-          "style": "Response style",
-          "fallback_agent": "Pass on what was not understood to",
-          "assistants": "Voice assistants"
+          "assistants": "Which voice assistants is it for?",
+          "style": "How should the butler sound?",
+          "ai": "May an AI help?"
         },
         "data_description": {
-          "fallback_agent": "Optional. This agent only gets sentences that Home Assistant does not understand itself and that are no scraps of conversation. If it uses an internet service, those sentences leave your home. What the agent may do is set up there.",
-          "assistants": "The butler becomes the conversation agent there, and \"Prefer handling commands locally\" is turned off. The previous settings return when you clear the checkbox or delete the integration."
+          "assistants": "The butler becomes the conversation agent there, and \"Prefer handling commands locally\" is turned off. The previous settings return when you clear the checkbox or delete the integration.",
+          "ai": "It gets what Home Assistant does not understand itself, together with the names of your areas. On the internet, that leaves your home and may cost money. An AI at home also answers questions about your devices."
         }
       }
     },
     "abort": {
       "single_instance_allowed": "Assist Butler is already set up."
+    },
+    "create_entry": {
+      "default": "Assist Butler is ready. Say or type for example:\n\n{examples}\n\nEverything else is optional: **Configure** has your own sentences, your own replies and a page to test sentences.",
+      "nothing_exposed": "Assist Butler is ready, but Assist may not use any of your devices yet. Choose them under **Settings > Voice assistants > Expose**."
     }
   },
   "options": {
@@ -24,59 +28,78 @@
       "init": {
         "title": "Assist Butler",
         "menu_options": {
-          "general": "Style and behavior",
-          "interpreter": "Understand loosely worded sentences",
-          "learned": "Learned sentences",
-          "readable": "Readable values and suggestions",
-          "phrases": "Your own sentences and routines",
-          "quieter": "Quieter television and music",
-          "responses": "Your own responses",
-          "write": "Have responses written",
-          "import": "Import responses",
-          "export": "Export responses, template for an AI",
-          "labels": "Labels",
-          "test": "Test a sentence",
-          "exposure": "Check what is exposed"
+          "phrases": "Your own sentences",
+          "my_devices": "Devices",
+          "manner": "Style and AI",
+          "improve": "Test and improve"
+        },
+        "menu_option_descriptions": {
+          "phrases": "\"We are going to bed\": you decide what happens",
+          "my_devices": "What the butler may read, offer and use",
+          "manner": "How it sounds, who helps it, quieter television",
+          "improve": "See who understands a sentence"
         }
       },
       "general": {
         "title": "Style and behavior",
         "data": {
           "style": "Response style",
-          "fallback_agent": "Pass on what was not understood to",
-          "agent_names": "Names of the agent",
           "unrecognized": "When something was not understood",
-          "filter": "Filter for scraps of conversation",
-          "extra_fillers": "Additional filler words",
-          "max_words": "Maximum length in words",
-          "assistants": "Voice assistants",
-          "think_aloud": "Say something while thinking"
+          "assistants": "Voice assistants"
         },
         "data_description": {
-          "fallback_agent": "Optional. This agent only gets sentences that Home Assistant does not understand itself and that are no scraps of conversation. If it uses an internet service, those sentences leave your home. What the agent may do is set up there.",
-          "agent_names": "For asking the agent directly: \"Ask Jeeves why the sky is blue\". Add spellings that speech recognition comes up with, too.",
           "unrecognized": "Scraps of conversation stay unanswered even with \"Reply briefly\".",
-          "filter": "The filter works locally, on the recognized text only.",
-          "extra_fillers": "Sentences made up of filler words only count as scraps of conversation.",
-          "max_words": "Longer sentences that Home Assistant does not understand count as scraps of conversation.",
-          "assistants": "The butler becomes the conversation agent there, and \"Prefer handling commands locally\" is turned off. The previous settings return when you clear the checkbox or delete the integration.",
-          "think_aloud": "If an AI needs a moment, the butler bridges the silence: \"Let me dig through your devices.\" Commands are never delayed. This needs a voice that can start early, such as Home Assistant Cloud or Piper, and a satellite that plays an answer while it is still being written. Otherwise you hear it only together with the answer."
+          "assistants": "The butler becomes the conversation agent there, and \"Prefer handling commands locally\" is turned off. The previous settings return when you clear the checkbox or delete the integration."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Advanced",
+            "description": "Hardly anybody needs this. It decides what counts as a scrap of conversation.",
+            "data": {
+              "filter": "Filter for scraps of conversation",
+              "extra_fillers": "Additional filler words",
+              "max_words": "Maximum length in words"
+            },
+            "data_description": {
+              "filter": "The filter works locally, on the recognized text only.",
+              "extra_fillers": "Sentences made up of filler words only count as scraps of conversation.",
+              "max_words": "Longer sentences that Home Assistant does not understand count as scraps of conversation."
+            }
+          }
         }
       },
       "interpreter": {
-        "title": "Understand loosely worded sentences",
-        "description": "An AI translates loosely worded sentences into commands Home Assistant knows: \"It's too dark in here\" becomes \"Turn on the lights in the living room\". It only gets sentences that Home Assistant does not understand itself and that are not scraps of conversation, along with the names of your areas, the area of the speaker, the allowed commands and your hints. If it uses an internet service, this information leaves your home. Home Assistant does the switching, and only with allowed commands.\n\n**Built-in commands:**\n```\n{commands}\n```",
+        "title": "AI",
+        "description": "An AI helps with what Home Assistant does not understand itself: \"It's too dark in here\" becomes \"Turn on the lights in the living room\". It gets the sentence, the names of your areas, the area of the speaker and your hints. On the internet, that leaves your home. Home Assistant does the switching, and only with allowed commands.",
         "data": {
-          "interpreter": "AI",
-          "extra_commands": "More allowed commands",
-          "hints": "Hints about your home",
-          "home_ai": "AI for questions about the home"
+          "ai": "AI",
+          "home_ai": "AI for questions about the home",
+          "think_aloud": "Say something while thinking"
         },
         "data_description": {
-          "interpreter": "Empty: off. General questions are answered by the agent picked under \"Style and behavior\".",
-          "extra_commands": "Sentences Home Assistant already understands, including those of your automations. Round brackets with a vertical bar: one of them. Square brackets: can be left out. Placeholders in curly brackets: area, number, text. Be careful with locks and gates: whatever is listed here can also be triggered by a recognition mistake.",
-          "hints": "For example: \"upstairs\" means the bedroom.",
-          "home_ai": "Empty: off. Answers open questions such as \"How far can I still get with the car?\". It only reads and cannot switch anything. It gets the question and the names and values of everything exposed to Assist and of the values below. Pick a local AI to keep that in your home. Small models can be wrong."
+          "ai": "Translates loosely worded sentences and answers general questions, as far as it can do both.",
+          "home_ai": "Empty: off. Answers open questions such as \"How far can I still get with the car?\". It only reads and cannot switch anything. It gets the question and the names and values of everything exposed to Assist and of the readable values. Pick a local AI to keep that in your home. Small models can be wrong.",
+          "think_aloud": "If an AI needs a moment, the butler bridges the silence: \"Let me dig through your devices.\" Commands are never delayed. This needs a voice that can start early, such as Home Assistant Cloud or Piper, and a satellite that plays an answer while it is still being written. Otherwise you hear it only together with the answer."
+        },
+        "sections": {
+          "advanced": {
+            "name": "Advanced",
+            "description": "Hints and commands for the AI. The last two fields allow a different AI for each task; another choice at the top replaces them.",
+            "data": {
+              "hints": "Hints about your home",
+              "extra_commands": "More allowed commands",
+              "agent_names": "Names of the agent",
+              "interpreter": "AI for translating sentences",
+              "fallback_agent": "Pass on what was not understood to"
+            },
+            "data_description": {
+              "hints": "For example: \"upstairs\" means the bedroom.",
+              "extra_commands": "Sentences Home Assistant already understands, including those of your automations. Round brackets with a vertical bar: one of them. Square brackets: can be left out. Placeholders in curly brackets: area, number, text. Be careful with locks and gates: whatever is listed here can also be triggered by a recognition mistake.\n\nBuilt in: {commands}",
+              "agent_names": "For asking the agent directly: \"Ask Jeeves why the sky is blue\". Add spellings that speech recognition comes up with, too.",
+              "interpreter": "Empty: off.",
+              "fallback_agent": "Optional. This agent only gets sentences that Home Assistant does not understand itself and that are no scraps of conversation. If it uses an internet service, those sentences leave your home. What the agent may do is set up there."
+            }
+          }
         }
       },
       "learned": {
@@ -129,7 +152,11 @@
           "covers": "Covers",
           "devices": "Devices, scenes and heating",
           "media": "Media",
-          "other": "Timers, lists and problems"
+          "other": "Timers, lists and problems",
+          "write": "Have responses written",
+          "import": "Import responses",
+          "export": "Export responses, template for an AI",
+          "back": "← Back"
         }
       },
       "lights": {
@@ -506,6 +533,48 @@
         "data_description": {
           "withdraw": "This applies to all your Assist agents. Undo it under **Settings > Voice assistants > Expose**."
         }
+      },
+      "my_devices": {
+        "title": "Devices",
+        "menu_options": {
+          "readable": "Readable values and suggestions",
+          "exposure": "Check what is exposed",
+          "labels": "Labels",
+          "back": "← Back"
+        },
+        "menu_option_descriptions": {
+          "readable": "For questions about the home",
+          "exposure": "Finds gates, doors and locks Assist can switch",
+          "labels": "Allow and exclude with labels of Home Assistant"
+        }
+      },
+      "manner": {
+        "title": "Style and AI",
+        "menu_options": {
+          "general": "Style and behavior",
+          "interpreter": "AI",
+          "responses": "Your own responses",
+          "quieter": "Quieter television and music",
+          "back": "← Back"
+        },
+        "menu_option_descriptions": {
+          "general": "Sound, silence and voice assistants",
+          "interpreter": "For loosely worded sentences and questions",
+          "responses": "Write them, have them written, share them",
+          "quieter": "While you are talking to a satellite"
+        }
+      },
+      "improve": {
+        "title": "Test and improve",
+        "menu_options": {
+          "test": "Test a sentence",
+          "learned": "Learned sentences",
+          "back": "← Back"
+        },
+        "menu_option_descriptions": {
+          "test": "Switches nothing and asks no AI",
+          "learned": "Carried out without asking the AI"
+        }
       }
     },
     "error": {
@@ -527,9 +596,9 @@
   "selector": {
     "style": {
       "options": {
-        "neutral": "Neutral",
-        "casual": "Casual",
-        "butler": "Butler"
+        "neutral": "Neutral: \"The light is on.\"",
+        "casual": "Casual: \"Let there be light.\"",
+        "butler": "Butler: \"Very good, the light is on.\""
       }
     },
     "unrecognized": {

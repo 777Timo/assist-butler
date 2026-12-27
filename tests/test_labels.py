@@ -18,6 +18,7 @@ from custom_components.assist_butler.labels import (
 from custom_components.assist_butler.questions import collect
 from custom_components.assist_butler.responses import load_languages
 
+from .pages import open_page
 from .test_switching import add as add_entity
 from .test_switching import say
 
@@ -105,8 +106,7 @@ async def test_lists_become_labels(home, setup_butler):
     flow = home.config_entries.options
 
     async def save(**values):
-        step = await flow.async_init(entry.entry_id)
-        step = await flow.async_configure(step["flow_id"], {"next_step_id": "readable"})
+        step = await open_page(home, entry, "readable")
         await flow.async_configure(step["flow_id"], {"suggest": "reading", **values})
         await home.async_block_till_done()
 
@@ -125,8 +125,7 @@ async def test_page(home, setup_butler):
     label = lr.async_get(home).async_create("Private").label_id
     entry = await setup_butler()
     flow = home.config_entries.options
-    step = await flow.async_init(entry.entry_id)
-    step = await flow.async_configure(step["flow_id"], {"next_step_id": "labels"})
+    step = await open_page(home, entry, "labels")
     await flow.async_configure(step["flow_id"], {"never_labels": [label]})
     assert entry.options["never_labels"] == [label]
     assert entry.options["read_labels"] == []

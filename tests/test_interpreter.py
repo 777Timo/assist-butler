@@ -26,6 +26,7 @@ from custom_components.assist_butler.interpreter import (
 )
 from custom_components.assist_butler.responses import load_languages
 
+from .pages import open_page
 from .test_fallback import AGENT, OTHER, FakeAgent, say, spoken
 
 AI = "ai_task.test"
@@ -365,25 +366,32 @@ async def test_options(home, setup_butler):
     options = home.config_entries.options
 
     async def configure(data):
-        flow = await options.async_init(entry.entry_id)
-        assert "interpreter" in flow["menu_options"]
-        flow = await options.async_configure(
-            flow["flow_id"], {"next_step_id": "interpreter"}
-        )
+        flow = await open_page(home, entry, "interpreter")
         assert "Turn off all the lights" in flow["description_placeholders"]["commands"]
         return await options.async_configure(flow["flow_id"], data)
 
-    flow = await configure({"interpreter": AI, "extra_commands": ["Play {song}"]})
-    assert flow["errors"] == {"extra_commands": "invalid_command"}
+    flow = await configure(
+        {
+            "ai": AI,
+            "think_aloud": False,
+            "advanced": {"extra_commands": ["Play {song}"]},
+        }
+    )
+    assert flow["errors"] == {"base": "invalid_command"}
     flow = await options.async_configure(
-        flow["flow_id"], {"interpreter": AI, "extra_commands": ["Play {text}", " "]}
+        flow["flow_id"],
+        {
+            "ai": AI,
+            "think_aloud": False,
+            "advanced": {"extra_commands": ["Play {text}", " "]},
+        },
     )
     assert flow["type"] == "create_entry"
     await home.async_block_till_done()
     assert entry.options["interpreter"] == AI
     assert entry.options["extra_commands"] == ["Play {text}"]
     assert entry.options["style"] == "butler"
-    await configure({})
+    await configure({"ai": "none", "think_aloud": False, "advanced": {}})
     await home.async_block_till_done()
     assert entry.options["interpreter"] is None
     assert entry.options["extra_commands"] == []

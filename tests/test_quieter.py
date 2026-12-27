@@ -12,6 +12,8 @@ from pytest_homeassistant.common import async_fire_time_changed
 
 from custom_components.assist_butler.quieter import AT_MOST, RESTORE_AFTER
 
+from .pages import open_page
+
 SATELLITE = "assist_satellite.kitchen"
 TV = "media_player.tv"
 SWITCH = "switch.assist_butler_quieter_while_listening"
@@ -205,10 +207,7 @@ async def test_settings(room, setup_butler):
 
     async def pick(*players):
         options = hass.config_entries.options
-        flow = await options.async_init(entry.entry_id)
-        flow = await options.async_configure(
-            flow["flow_id"], {"next_step_id": "quieter"}
-        )
+        flow = await open_page(hass, entry, "quieter")
         flow = await options.async_configure(
             flow["flow_id"], {"quieter": True, "quiet_players": list(players)}
         )

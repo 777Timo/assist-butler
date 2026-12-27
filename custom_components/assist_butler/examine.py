@@ -9,7 +9,9 @@ from typing import TYPE_CHECKING, Any
 
 from homeassistant.components import automation, conversation
 from homeassistant.components.conversation import ConversationInput
-from homeassistant.core import Context, HomeAssistant
+from homeassistant.components.media_player import MediaPlayerEntityFeature
+from homeassistant.core import Context, HomeAssistant, State
+from homeassistant.helpers import intent
 
 from .chatter import is_chatter, normalize
 from .const import (
@@ -31,6 +33,7 @@ from .readable import async_named_device
 if TYPE_CHECKING:
     from . import ButlerConfigEntry
 
+_MEDIA_SEARCH = "HassMediaSearchAndPlay"
 _GROUP = re.compile(r"\[[^\[\]()]*\]|\(([^\[\]()|]*)(?:\|[^\[\]()]*)?\)")
 
 
@@ -83,6 +86,47 @@ def _automation(hass: HomeAssistant, template: str) -> str | None:
     return None
 
 
+def _targets(hass: HomeAssistant, found: Mapping[str, Any]) -> list[State] | None:
+    """What an intent would really act on. None if it is not about devices.
+
+    Home Assistant lists everything in the room, also what the intent cannot use.
+    """
+    name, slots = found["intent"]["name"], found["slots"]
+    if name == _MEDIA_SEARCH:
+        result = intent.async_match_targets(
+            hass,
+            intent.MatchTargetsConstraints(
+                name=slots.get("name"),
+                area_name=slots.get("area"),
+                floor_name=slots.get("floor"),
+                domains={"media_player"},
+                features=MediaPlayerEntityFeature.SEARCH_MEDIA
+                | MediaPlayerEntityFeature.PLAY_MEDIA,
+                assistant=conversation.DOMAIN,
+                single_target=True,
+            ),
+        )
+        return result.states if result.is_match else []
+    states = [
+        state
+        for entity_id, target in found["targets"].items()
+        if target["matched"] and (state := hass.states.get(entity_id))
+    ]
+    if not states:
+        return [] if {"name", "area", "floor"} & set(slots) else None
+    handler = next((h for h in intent.async_get(hass) if h.intent_type == name), None)
+    domains = getattr(handler, "required_domains", None) or getattr(
+        handler, "platforms", None
+    )
+    features = getattr(handler, "required_features", None) or 0
+    return [
+        state
+        for state in states
+        if (not domains or state.domain in domains)
+        and state.attributes.get("supported_features", 0) & features == features
+    ]
+
+
 async def async_ask_home_assistant(
     hass: HomeAssistant, user_input: ConversationInput
 ) -> Finding | None:
@@ -116,13 +160,11 @@ async def async_ask_home_assistant(
         return None
     slots = found["slots"]
     named = [str(slots[key]) for key in ("name", "area", "floor") if key in slots]
-    if named and not found["targets"]:
-        return Finding("no_device", {"name": ", ".join(named)})
-    devices = [
-        state.name
-        for entity_id, target in found["targets"].items()
-        if target["matched"] and (state := hass.states.get(entity_id))
-    ]
+    targets = _targets(hass, found)
+    if targets == []:
+        wanted = named or [str(slots.get("search_query", "-"))]
+        return Finding("no_device", {"name": ", ".join(wanted)})
+    devices = [state.name for state in targets or []]
     names = ", ".join(devices[:5]) + (" …" if len(devices) > 5 else "")
     return Finding("intent", {"name": names or ", ".join(named) or "-"})
 
