@@ -94,6 +94,24 @@ class Memory:
             key=lambda item: item.key,
         )
 
+    @property
+    def pending(self) -> list[Learned]:
+        """What was understood once and has to be confirmed, the latest first."""
+        return [
+            item
+            for item in reversed(self._items.values())
+            if item.commands and 0 < item.count < ENOUGH
+        ]
+
+    @callback
+    def confirm(self, shown: Iterable[Learned]) -> None:
+        """Rely on sentences right away, if they still mean what was shown."""
+        for old in shown:
+            item = self._items.get(old.key)
+            if item and item.count and item.commands == old.commands:
+                item.count = ENOUGH
+        self._changed()
+
     @callback
     def recall(self, key: tuple[str, str, str]) -> tuple[str, ...] | None:
         """Return the commands for a sentence, if they are certain."""

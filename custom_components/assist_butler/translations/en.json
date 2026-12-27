@@ -104,13 +104,15 @@
       },
       "learned": {
         "title": "Learned sentences",
-        "description": "Once the AI has translated a sentence the same way twice in the same area, the butler carries it out at once without asking the AI. If that is not what you meant, say \"wrong\" right afterwards and it is forgotten.\n\nSentences and commands are only stored in Home Assistant.",
+        "description": "Once the AI has translated a sentence the same way twice in the same area, the butler carries it out at once without asking the AI. If that is not what you meant, say \"wrong\" right afterwards and it is forgotten.\n\nSentences and commands are only stored in Home Assistant.\n\n**{status}**",
         "data": {
           "learn": "Learn sentences",
-          "sentences": "Learned"
+          "sentences": "Learned",
+          "pending": "Understood once"
         },
         "data_description": {
-          "sentences": "Untick a sentence to forget it."
+          "sentences": "Untick a sentence to forget it.",
+          "pending": "Tick a sentence to learn it right away. Otherwise it is learned the next time, or not at all if the AI then understands something else."
         }
       },
       "phrases": {

@@ -1,5 +1,7 @@
 """Remembering what sentences mean."""
 
+from dataclasses import replace
+
 from homeassistant.components import conversation
 from homeassistant.core import Context
 from homeassistant.data_entry_flow import FlowResultType
@@ -221,6 +223,45 @@ async def test_settings(home, setup_butler, ai, light_on):
     assert flow["type"] is FlowResultType.CREATE_ENTRY
     known = entry.runtime_data.memory.known
     assert [item.sentence for item in known] == ["kitchen is dark"]
+
+
+async def test_learn_right_away(home, setup_butler, ai, light_on):
+    """The page explains why it is empty, and one tick is enough to learn."""
+    entry = await setup_butler(interpreter=AI, learn=True)
+    home.states.async_set(AI, "unknown")
+    options = home.config_entries.options
+    flow = await open_page(home, entry, "learned")
+    assert set(flow["data_schema"].schema) == {"learn"}
+    assert "Nothing learned yet" in flow["description_placeholders"]["status"]
+    options.async_abort(flow["flow_id"])
+
+    ai.answers = [ON]
+    await say(home, DARK)
+    flow = await open_page(home, entry, "learned")
+    assert set(flow["data_schema"].schema) == {"learn", "pending"}
+    # Without a tick nothing changes
+    await options.async_configure(flow["flow_id"], {"learn": True})
+    await home.async_block_till_done()
+    assert entry.runtime_data.memory.known == []
+
+    flow = await open_page(home, entry, "learned")
+    await options.async_configure(flow["flow_id"], {"learn": True, "pending": ["0"]})
+    await home.async_block_till_done()
+    # The AI has no answers left, so it cannot have been asked
+    assert handled_by(await say(home, DARK)) == "learned"
+
+
+async def test_confirm_only_what_was_shown(home):
+    """A meaning that changed while the page was open is not confirmed."""
+    memory = learning.Memory(home)
+    key = ("a", "", "en")
+    memory.learn(key, ["x"], None)
+    shown = [replace(item) for item in memory.pending]
+    memory.learn(key, ["y"], None)
+    memory.confirm(shown)
+    assert memory.recall(key) is None
+    memory.confirm(memory.pending)
+    assert memory.recall(key) == ("y",)
 
 
 async def test_removing_forgets_everything(

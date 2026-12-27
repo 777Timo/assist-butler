@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Iterable, Mapping
 from copy import deepcopy
+from dataclasses import replace
 import logging
 from typing import Any, override
 
@@ -131,6 +132,8 @@ from .starting import (
 _LOGGER = logging.getLogger(__name__)
 # Local models may have to be loaded first
 AI_TIMEOUT = 120
+# Sentences heard once, the latest ones. More would be hard to look through
+MAX_PENDING = 20
 
 
 def _choice(options: list[str], key: str) -> selector.SelectSelector:
@@ -314,6 +317,7 @@ class ButlerOptionsFlow(OptionsFlowWithReload):
 
     _draft: dict[str, list[str]]
     _shown: dict[str, Learned]
+    _pending: dict[str, Learned]
     _dropped = 0
     # Which of the own sentences is being edited, None for a new one
     _phrase: int | None = None
@@ -542,36 +546,45 @@ class ButlerOptionsFlow(OptionsFlowWithReload):
     async def async_step_learned(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Show what was learned, and forget what is taken off the list."""
+        """Show what was learned and what is about to be. Both can be changed."""
         memory = self.config_entry.runtime_data.memory
-        known = {str(index): item for index, item in enumerate(memory.known)}
         if user_input is not None:
             kept = user_input.get("sentences", [])
-            memory.forget(self._shown[i].key for i in self._shown if i not in kept)
+            memory.forget(item.key for i, item in self._shown.items() if i not in kept)
+            memory.confirm(self._pending[i] for i in user_input.get("pending", []))
             return self._save({CONF_LEARN: user_input[CONF_LEARN]})
         # Something may be learned while the form is open
-        self._shown = known
-        schema: dict[Any, Any] = {
-            probatio.Required(
-                CONF_LEARN, default=self.config_entry.options.get(CONF_LEARN, False)
-            ): selector.BooleanSelector()
+        self._shown = {str(i): replace(item) for i, item in enumerate(memory.known)}
+        self._pending = {
+            str(i): replace(item) for i, item in enumerate(memory.pending[:MAX_PENDING])
         }
-        if known:
-            schema[probatio.Optional("sentences")] = selector.SelectSelector(
-                selector.SelectSelectorConfig(
-                    options=[
-                        selector.SelectOptionDict(value=index, label=item.label)
-                        for index, item in known.items()
-                    ],
-                    multiple=True,
-                    mode=selector.SelectSelectorMode.LIST,
+        learn = self.config_entry.options.get(CONF_LEARN, False)
+        schema: dict[Any, Any] = {
+            probatio.Required(CONF_LEARN, default=learn): selector.BooleanSelector()
+        }
+        for field, items in (("sentences", self._shown), ("pending", self._pending)):
+            if items:
+                schema[probatio.Optional(field)] = selector.SelectSelector(
+                    selector.SelectSelectorConfig(
+                        options=[
+                            selector.SelectOptionDict(value=index, label=item.label)
+                            for index, item in items.items()
+                        ],
+                        multiple=True,
+                        mode=selector.SelectSelectorMode.LIST,
+                    )
                 )
-            )
+        texts = self._texts["learned"]
+        if self._shown:
+            status = texts["some"].format(count=len(self._shown))
+        else:
+            status = texts["nothing"] if learn or self._pending else texts["off"]
         return self.async_show_form(
             step_id="learned",
             data_schema=self.add_suggested_values_to_schema(
-                probatio.Schema(schema), {"sentences": list(known)}
+                probatio.Schema(schema), {"sentences": list(self._shown)}
             ),
+            description_placeholders={"status": status},
         )
 
     async def async_step_quieter(

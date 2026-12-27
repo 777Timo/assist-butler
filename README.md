@@ -91,6 +91,7 @@ The AI gets the sentence, the area of the speaker, the names of your areas, the 
 - Say "wrong" within a minute if that is not what you meant. The butler forgets it and does not rely on that meaning again. It does not undo what was done.
 - Sentences that refer to something before ("the same again") are not learned, nor are questions.
 - The list shows everything learned so far. Untick a sentence to forget it.
+- **Understood once** lists the latest candidates. Tick one to learn it right away.
 
 Off by default, as it stores what was said. It stays in Home Assistant's own storage and is deleted with the integration.
 

@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 from homeassistant.components import assist_pipeline
 from homeassistant.data_entry_flow import FlowResultType
@@ -122,6 +123,33 @@ async def test_which_ai(home, ais):
     assert current(found, cloud, None) == MIXED
     assert current(found, cloud, "ai_task.homely") == MIXED
     assert current(found, "conversation.gone", None) == MIXED
+
+
+async def test_no_address_as_name(home, ais, monkeypatch):
+    """An address only shows up if there are two of the same kind."""
+    monkeypatch.setattr(
+        starting,
+        "async_get_loaded_integration",
+        lambda _hass, _name: SimpleNamespace(name="Llama"),
+    )
+
+    def server(number):
+        owner = MockConfigEntry(domain="llama", title=f"http://server{number}:11434")
+        owner.add_to_hass(home)
+        entity = er.async_get(home).async_get_or_create(
+            "ai_task", "llama", str(number), config_entry=owner
+        )
+        home.states.async_set(entity.entity_id, "unknown")
+
+    server(1)
+    assert {ai.name for ai in available(home).values()} == {"Cloudy", "Homely", "Llama"}
+    server(2)
+    assert {ai.name for ai in available(home).values()} == {
+        "Cloudy",
+        "Homely",
+        "Llama, http://server1:11434",
+        "Llama, http://server2:11434",
+    }
 
 
 async def test_ai_page(home, ais, setup_butler):

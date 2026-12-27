@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.1
+
+- Learned sentences: the page says if nothing has been learned yet and why, and lists sentences understood once. Tick one to learn it right away
+- Choice of the AI: shows the name of the integration instead of an address, such as "Ollama"
+
 ## 0.8.0
 
 - Setup: the default assistant and an AI it uses already are preselected, and at the end you get example sentences about your own devices

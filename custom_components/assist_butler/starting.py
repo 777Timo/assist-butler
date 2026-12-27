@@ -40,6 +40,16 @@ class AI:
         return agent, next(iter(self.tasks), None)
 
 
+def _name(hass: HomeAssistant, title: str, platform: str) -> str:
+    """Some integrations use an address as title, which tells nobody anything."""
+    if "://" not in title:
+        return title
+    try:
+        return async_get_loaded_integration(hass, platform).name
+    except IntegrationNotLoaded:
+        return title
+
+
 def _is_local(hass: HomeAssistant, platform: str | None) -> bool | None:
     try:
         kind = async_get_loaded_integration(hass, platform or "").iot_class or ""
@@ -66,12 +76,18 @@ def available(hass: HomeAssistant) -> dict[str, AI]:
         if entity and entity.config_entry_id:
             key = entity.config_entry_id
             if owner := hass.config_entries.async_get_entry(key):
-                name = owner.title
+                name = _name(hass, owner.title, entity.platform)
         ai = found.setdefault(
             key, AI(name, _is_local(hass, entity.platform if entity else None))
         )
         kind = ai.agents if entity_id.startswith("conversation.") else ai.tasks
         kind.append(entity_id)
+    # Two servers of the same kind still have to be told apart
+    names = [ai.name for ai in found.values()]
+    for key, ai in found.items():
+        owner = hass.config_entries.async_get_entry(key)
+        if owner and names.count(ai.name) > 1 and owner.title != ai.name:
+            ai.name = f"{ai.name}, {owner.title}"
     return found
 
 

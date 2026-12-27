@@ -1005,6 +1005,11 @@
       "sensor": "Wie ist {name}",
       "fan": "Schalte {name} an",
       "media_player": "Schalte {name} aus"
+    },
+    "learned": {
+      "some": "✅ Bisher gelernt: {count}",
+      "nothing": "Noch nichts gelernt. Ein Satz gilt als gelernt, wenn die KI ihn im selben Raum zweimal gleich übersetzt hat.",
+      "off": "Lernen ist ausgeschaltet, und gelernt ist noch nichts."
     }
   }
 }

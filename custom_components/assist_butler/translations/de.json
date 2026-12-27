@@ -104,13 +104,15 @@
       },
       "learned": {
         "title": "Gelernte Sätze",
-        "description": "Hat die KI einen Satz im selben Raum zweimal gleich übersetzt, führt der Butler ihn künftig sofort aus, ohne die KI zu fragen. Sag direkt danach „Falsch“, wenn etwas nicht gemeint war, dann vergisst er es.\n\nSätze und Befehle werden nur in Home Assistant gespeichert.",
+        "description": "Hat die KI einen Satz im selben Raum zweimal gleich übersetzt, führt der Butler ihn künftig sofort aus, ohne die KI zu fragen. Sag direkt danach „Falsch“, wenn etwas nicht gemeint war, dann vergisst er es.\n\nSätze und Befehle werden nur in Home Assistant gespeichert.\n\n**{status}**",
         "data": {
           "learn": "Sätze lernen",
-          "sentences": "Gelernt"
+          "sentences": "Gelernt",
+          "pending": "Einmal verstanden"
         },
         "data_description": {
-          "sentences": "Haken entfernen, um einen Satz zu vergessen."
+          "sentences": "Haken entfernen, um einen Satz zu vergessen.",
+          "pending": "Haken setzen, um einen Satz sofort zu lernen. Sonst lernt der Butler ihn beim nächsten Mal, sofern die KI ihn dann wieder gleich versteht."
         }
       },
       "phrases": {
