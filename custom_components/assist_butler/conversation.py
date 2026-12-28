@@ -26,11 +26,20 @@ from homeassistant.helpers.chat_session import async_get_chat_session
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from . import ButlerConfigEntry
+from . import ButlerConfigEntry, choices, covers, dim, rooms, status, styles
 from .asking import yes_or_no
-from .chatter import for_agent, is_chatter, normalize
+from .chatter import (
+    for_agent,
+    is_chatter,
+    is_number,
+    last_question,
+    normalize,
+    without_wake_word,
+)
+from .climate import async_set
 from .const import (
     CONF_AGENT_NAMES,
+    CONF_DAYLIGHT,
     CONF_EXTRA_COMMANDS,
     CONF_EXTRA_FILLERS,
     CONF_FALLBACK_AGENT,
@@ -41,11 +50,9 @@ from .const import (
     CONF_KEEP_MISSED,
     CONF_LEARN,
     CONF_MAX_WORDS,
-    CONF_STYLE,
     CONF_THINK_ALOUD,
     CONF_UNRECOGNIZED,
     DEFAULT_MAX_WORDS,
-    DEFAULT_STYLE,
     DOMAIN,
     FILTER_NORMAL,
     SILENT_MARK,
@@ -55,6 +62,8 @@ from .const import (
     UNRECOGNIZED_SILENT,
 )
 from .examine import as_input
+from .expect import ANSWER_SOON, async_elsewhere
+from .follow import Step
 from .interpreter import (
     CHATTER,
     COMMAND,
@@ -66,10 +75,13 @@ from .interpreter import (
     allowed_commands,
     allowed_patterns,
     async_interpret,
+    compile_command,
     speaker_area_name,
 )
 from .labels import NEVER, READ, add, never, readable
-from .occasions import Occasion, find_occasion
+from .music import Request, async_play
+from .named import Named, choose, complete, once_more
+from .occasions import ALREADY, Occasion, already, find_occasion
 from .phrases import Phrase
 from .questions import QuestionError, async_answer
 from .readable import (
@@ -84,6 +96,7 @@ from .readable import (
     suggest_mode,
 )
 from .responses import pick_language
+from .styles import address, characters
 from .thinking import ThinkingAloud
 
 _LOGGER = logging.getLogger(__name__)
@@ -105,10 +118,23 @@ _PHRASE = "phrase"
 _NOBODY = "nobody"
 # Speech slot with what the interpreter made of a sentence
 _COMMANDS = f"{DOMAIN}_commands"
+# Speech slot for a command that changed nothing
+_ALREADY = f"{DOMAIN}_already"
+# Speech slot for a text that may ask something: if it does, listen
+_MAY_ASK = f"{DOMAIN}_may_ask"
+# What was confirmed in our words, so that a remark may follow
+_OCCASION = f"{DOMAIN}_occasion"
 
 # How long the interpreter waits for an answer to its question, and how often it asks
 _ANSWER_WITHIN = 60
 _MAX_QUESTIONS = 3
+# Whoever wants the shutter closed does not want to be asked all the time
+_KEEP_CLOSED = 3600
+
+
+def _place(user_input: ConversationInput, chat_log: ChatLog) -> str:
+    """Where somebody speaks. In a chat window that is the conversation."""
+    return user_input.device_id or chat_log.conversation_id
 
 
 @contextmanager
@@ -157,6 +183,18 @@ class ButlerEntity(ConversationEntity):
         self._unfinished: dict[str, str] = {}
         # Conversations in which we asked to hear the sentence again, and when
         self._again: dict[str, float] = {}
+        # Devices of the same name in several rooms
+        self._rooms: dict[str, Named] = {}
+        # Lights to choose from
+        self._dims: dict[str, dim.Plan] = {}
+        # Shutters we offered to open, and the sentence that was about light
+        self._closed: dict[str, tuple[list[str], str]] = {}
+        # Where they should rather stay closed, and since when
+        self._keep_closed: dict[str, float] = {}
+        # Conversations in which we asked what else there is to do, and when
+        self._more: dict[str, float] = {}
+        # Commands that did not fit our question, until somebody confirms them
+        self._unsure: dict[str, str] = {}
         self._attr_unique_id = entry.entry_id
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
@@ -200,6 +238,10 @@ class ButlerEntity(ConversationEntity):
         self, user_input: ConversationInput, chat_log: ChatLog
     ) -> ConversationResult:
         """Handle a sentence."""
+        if not self._phrase(user_input.text):
+            pack = self._entry.runtime_data.pack(user_input.language)
+            said = without_wake_word(user_input.text, pack)
+            user_input = replace(user_input, text=said)
         sentence = normalize(user_input.text)
         result: ConversationResult | None = None
         handled_by = _NOBODY
@@ -207,18 +249,110 @@ class ButlerEntity(ConversationEntity):
         # The agent asked something back: even a mere "yes" is for them
         waiting = chat_log.conversation_id in self._waiting
         self._waiting.discard(chat_log.conversation_id)
+        asked_at = self._questions.get(chat_log.conversation_id, (0.0, []))[0]
         history = self._take_questions(chat_log.conversation_id)
+        unsure = self._unsure.pop(chat_log.conversation_id, None)
         offer = self._offers.pop(chat_log.conversation_id, None)
         reading = self._readings.pop(chat_log.conversation_id, None)
         switching = self._switching.pop(chat_log.conversation_id, None)
         unfinished = self._unfinished.pop(chat_log.conversation_id, None)
-        asked_again = self._asked_again(chat_log.conversation_id)
+        room = self._rooms.pop(chat_log.conversation_id, None)
+        lights = self._dims.pop(chat_log.conversation_id, None)
+        closed = self._closed.pop(chat_log.conversation_id, None)
+        asked_again = self._asked_before(self._again, chat_log.conversation_id)
+        # "It's off already. What else can I do?"
+        anything_else = self._asked_before(self._more, chat_log.conversation_id)
+        asked = waiting or bool(history)
+        if (asked or anything_else or asked_again) and (
+            result := await self._async_hush(user_input, chat_log, asked)
+        ):
+            return self._finish(result, _NOBODY, chat_log)
+
+        def keep_open() -> None:
+            """The question has not been answered yet."""
+            key = chat_log.conversation_id
+            self._questions[key] = (monotonic(), history)
+            for open_ones, value in (
+                (self._offers, offer),
+                (self._readings, reading),
+                (self._switching, switching),
+                (self._unfinished, unfinished),
+                (self._rooms, room),
+                (self._dims, lights),
+                (self._closed, closed),
+            ):
+                if value:
+                    open_ones[key] = value
+
+        if history and unsure:
+            answer = self._yes_or_no(user_input)
+            if answer or sentence == normalize(unsure):
+                # As if nothing had been asked before
+                user_input = replace(user_input, text=unsure)
+                sentence = normalize(unsure)
+                history, asked_again = [], False
+                offer = reading = switching = unfinished = room = lights = None
+                closed = None
+            elif answer is False:
+                keep_open()
+                response = intent.IntentResponse(language=user_input.language)
+                response.async_set_speech(last_question(history[-1][1]))
+                return self._finish(
+                    ConversationResult(
+                        response, chat_log.conversation_id, continue_conversation=True
+                    ),
+                    _NOBODY,
+                    chat_log,
+                )
         if (
             history
             and switching
             and (answer := self._yes_or_no(user_input)) is not None
         ):
             return await self._async_switch(answer, *switching, user_input, chat_log)
+        if (
+            history
+            and room
+            and (result := await self._async_in_room(room, user_input, chat_log))
+        ):
+            return result
+        if (
+            history
+            and lights
+            and (result := await self._async_which(lights, user_input, chat_log))
+        ):
+            return result
+        if (
+            history
+            and closed
+            and (result := await self._async_open(*closed, user_input, chat_log))
+        ):
+            return result
+        if (
+            history
+            and sentence
+            and not waiting
+            and await async_elsewhere(
+                self.hass,
+                self._entry,
+                user_input,
+                history,
+                self._choice(lights, room, switching, closed),
+            )
+        ):
+            soon = monotonic() - asked_at < ANSWER_SOON
+            if soon and (result := self._ask_meant(user_input, chat_log)):
+                keep_open()
+                return self._finish(result, _NOBODY, chat_log)
+            if not soon:
+                # Nobody answered, and now it is about something new
+                history, asked_again = [], False
+                offer = reading = switching = unfinished = room = lights = None
+                closed = None
+        if history and (
+            result := await self._async_guess(lights, room, user_input, chat_log)
+        ):
+            return result
         if (
             history
             and unfinished
@@ -249,7 +383,32 @@ class ButlerEntity(ConversationEntity):
             user_input = replace(user_input, text=request)
             sentence = normalize(request)
             waiting = True
-        expected = waiting or bool(history)
+        # Asked twice: that may be the answer, or the command from the beginning
+        expected = waiting or (bool(history) and not asked_again)
+        # Whoever says it again after a question does not need the AI for it
+        if (
+            history
+            and not waiting
+            and (result := self._change_style(user_input, chat_log))
+        ):
+            return self._finish(result, _HOME_ASSISTANT, chat_log)
+        if (
+            history
+            and not waiting
+            and (result := await self._async_dim(user_input, chat_log))
+        ):
+            return self._finish(result, _HOME_ASSISTANT, chat_log)
+        if (
+            history
+            and not waiting
+            and (result := await self._async_ask_with_name(user_input, chat_log))
+        ):
+            self._reword(result.response, user_input.language)
+            return self._finish(result, _HOME_ASSISTANT, chat_log)
+        if anything_else and self._yes_or_no(user_input) is False:
+            return self._finish(
+                self._quiet(user_input.language, chat_log), _NOBODY, chat_log
+            )
 
         if sentence and not expected and (phrase := self._phrase(sentence)):
             # Its own actions may say the same sentence to us
@@ -262,6 +421,12 @@ class ButlerEntity(ConversationEntity):
             with _asking(_HOME_ASSISTANT, sentence) as allowed:
                 if allowed:
                     result = await self._async_ask_home_assistant(user_input, chat_log)
+                    if result is None or result.response.error_code in (
+                        intent.IntentResponseErrorCode.NO_INTENT_MATCH,
+                        intent.IntentResponseErrorCode.NO_VALID_TARGETS,
+                    ):
+                        named = await self._async_ask_with_name(user_input, chat_log)
+                        result = named or result
             if result is not None:
                 offered = chat_log.conversation_id in self._switching
                 handled_by = _SUGGESTION if offered else _HOME_ASSISTANT
@@ -272,7 +437,9 @@ class ButlerEntity(ConversationEntity):
             result = self._say("forgotten", user_input.language, chat_log)
             return self._finish(result, _LEARNED, chat_log)
 
-        meant_for_us = bool(sentence) and (expected or not self._is_chatter(user_input))
+        meant_for_us = bool(sentence) and (
+            expected or bool(history) or not self._is_chatter(user_input)
+        )
         ask_agent = meant_for_us
         if result is None and meant_for_us and not expected:
             result = await self._async_offer_switching(user_input, chat_log)
@@ -306,16 +473,26 @@ class ButlerEntity(ConversationEntity):
         if handled_by == _NOBODY and meant_for_us and not expected:
             self._note_missed(user_input)
 
+        if result is None and anything_else:
+            # Probably not an answer to our question, but the television
+            result = self._quiet(user_input.language, chat_log)
         if result is None:
             response = self._unrecognized(user_input, answering=bool(history))
+            speech = response.speech["plain"]["speech"]
             # Keep listening, but only once: it may be the radio
-            listen = (
-                bool(response.speech["plain"]["speech"])
-                and not expected
-                and not asked_again
-            )
+            listen = bool(speech) and not asked_again
             if listen:
-                self._again[chat_log.conversation_id] = monotonic()
+                conversation_id = chat_log.conversation_id
+                self._again[conversation_id] = monotonic()
+                if history:
+                    keep_open()
+                    response.async_set_speech(
+                        f"{speech} {last_question(history[-1][1])}"
+                    )
+            elif speech.rstrip().endswith("?"):
+                # No question if nobody is going to listen
+                text = self._words(Occasion("failed"), user_input.language)
+                response.async_set_speech(text or "")
             result = ConversationResult(
                 response, chat_log.conversation_id, continue_conversation=listen
             )
@@ -381,8 +558,22 @@ class ButlerEntity(ConversationEntity):
         """Note who was responsible, and keep the conversation complete."""
         response = result.response
         # For anyone who evaluates pipeline runs; never spoken
-        response.async_set_speech_slots({**response.speech_slots, DOMAIN: handled_by})
+        slots = {**response.speech_slots, DOMAIN: handled_by}
         speech = response.speech.get("plain", {}).get("speech") or ""
+        if speech and (occasion := slots.pop(_OCCASION, None)):
+            more, asks = self._entry.runtime_data.responder.follow(
+                occasion, response.language, speech
+            )
+            if more:
+                speech = f"{speech} {more}"
+                response.async_set_speech(speech)
+            if asks:
+                slots[_MAY_ASK] = True
+        response.async_set_speech_slots(slots)
+        listen = result.continue_conversation
+        if _MAY_ASK in response.speech_slots and speech.rstrip().endswith("?"):
+            self._more[chat_log.conversation_id] = monotonic()
+            listen = True
         if chat_log.content[-1].role != "assistant":
             chat_log.async_add_assistant_content_without_tools(
                 AssistantContent(agent_id=self.entity_id, content=speech)
@@ -390,7 +581,7 @@ class ButlerEntity(ConversationEntity):
         return ConversationResult(
             response=response,
             conversation_id=chat_log.conversation_id,
-            continue_conversation=result.continue_conversation,
+            continue_conversation=listen,
         )
 
     @property
@@ -414,11 +605,13 @@ class ButlerEntity(ConversationEntity):
         }
         return self._questions.pop(conversation_id, (now, []))[1]
 
-    def _asked_again(self, conversation_id: str) -> bool:
-        """Whether this is the second try, and forget about the old ones."""
+    @staticmethod
+    def _asked_before(asked: dict[str, float], conversation_id: str) -> bool:
+        """Whether we asked in this conversation, and forget about the old ones."""
         now = monotonic()
-        self._again = {k: v for k, v in self._again.items() if now - v < _ANSWER_WITHIN}
-        return self._again.pop(conversation_id, None) is not None
+        for key in [k for k, v in asked.items() if now - v >= _ANSWER_WITHIN]:
+            del asked[key]
+        return asked.pop(conversation_id, None) is not None
 
     async def _async_ask_interpreter(
         self,
@@ -439,6 +632,17 @@ class ButlerEntity(ConversationEntity):
         key = None if history else self._learning_key(user_input)
         if key and (result := await self._async_recall(key, user_input, chat_log)):
             return result, _LEARNED
+        # What was just switched, for sentences we do not know ourselves
+        recent, place = self._entry.runtime_data.recent, _place(user_input, chat_log)
+        hints, about = options.get(CONF_HINTS) or "", []
+        if own_words := recent.names(place):
+            follow = packs[pack_language]["follow"]
+            names = "|".join(own_words)
+            state = follow["on" if recent.is_on(place) else "off"]
+            hints += "\n" + follow["context"].format(
+                names=", ".join(own_words), state=state
+            )
+            about = [follow["command"].replace("{names}", names)]
         try:
             meaning = await async_interpret(
                 self.hass,
@@ -446,8 +650,8 @@ class ButlerEntity(ConversationEntity):
                 pack=packs[pack_language],
                 own_language=language.lower().startswith(pack_language),
                 language=language,
-                extra_commands=options.get(CONF_EXTRA_COMMANDS, []),
-                hints=options.get(CONF_HINTS) or "",
+                extra_commands=[*self._extra_commands(language), *about],
+                hints=hints,
                 history=history,
                 sentence=user_input.text.strip(),
                 device_id=user_input.device_id,
@@ -463,6 +667,13 @@ class ButlerEntity(ConversationEntity):
                 return None, _AGENT
             return self._say("failed", language, chat_log), _INTERPRETER
 
+        if any(
+            compile_command(pattern).fullmatch(command)
+            for pattern in about
+            for command in meaning.commands
+        ):
+            # Next time it may be about another lamp
+            key = None
         if meaning.kind == COMMAND:
             result, flawless = await self._async_carry_out(
                 meaning.commands, user_input, chat_log
@@ -535,7 +746,9 @@ class ButlerEntity(ConversationEntity):
             key = "partly_failed" if phrase.commands and flawless else "failed"
             return self._say(key, language, chat_log)
         if flawless and (reply := phrase.reply()) is not None:
-            result.response.async_set_speech("" if reply == SILENT_MARK else reply)
+            response = result.response
+            response.async_set_speech("" if reply == SILENT_MARK else reply)
+            response.async_set_speech_slots({**response.speech_slots, _MAY_ASK: True})
         return result
 
     def _learning_key(
@@ -570,7 +783,7 @@ class ButlerEntity(ConversationEntity):
             allowed_commands(
                 packs[pack_language],
                 user_input.language.lower().startswith(pack_language),
-                self._entry.options.get(CONF_EXTRA_COMMANDS, []),
+                self._extra_commands(user_input.language),
             ),
         )
         if not all(any(p.fullmatch(c) for p in allowed) for c in commands):
@@ -780,8 +993,8 @@ class ButlerEntity(ConversationEntity):
 
     def _address(self, pack_language: str) -> str:
         """How the chosen style speaks to people, as a rule for an AI."""
-        pack = self._entry.runtime_data.packs[pack_language]
-        return pack["address"][self._entry.options.get(CONF_STYLE, DEFAULT_STYLE)]
+        packs = self._entry.runtime_data.packs
+        return address(self._entry.options, packs[pack_language], packs.values())
 
     def _for_agent(self, user_input: ConversationInput) -> str | None:
         """Return the request if somebody asked for the agent by name."""
@@ -860,7 +1073,7 @@ class ButlerEntity(ConversationEntity):
         spoken: dict[str, tuple[Occasion, str]] = {}
         texts: list[str] = []
         for response in responses:
-            occasion = find_occasion(response)
+            occasion = self._occasion(response)
             text = response.speech.get("plain", {}).get("speech") or ""
             if occasion is None:
                 texts.append(text)
@@ -872,6 +1085,9 @@ class ButlerEntity(ConversationEntity):
                 spoken[occasion.key] = (Occasion(occasion.key), text)
             else:
                 spoken[occasion.key] = (occasion, text)
+        if texts or not ALREADY.issuperset(spoken):
+            # Something was done, so nobody needs to hear what was not necessary
+            spoken = {k: v for k, v in spoken.items() if k not in ALREADY}
         for occasion, text in spoken.values():
             words = self._words(occasion, language)
             texts.append(text if words is None else words)
@@ -891,7 +1107,20 @@ class ButlerEntity(ConversationEntity):
                 key, values = "not_exposed", {"name": device.name}
             texts.append(self._words(Occasion(key, values), language) or "")
         summary.async_set_speech(" ".join(dict.fromkeys(t for t in texts if t)))
-        summary.async_set_speech_slots({_COMMANDS: " | ".join(commands)})
+        slots = {_COMMANDS: " | ".join(commands)}
+        if spoken and not problems and not unavailable and ALREADY.issuperset(spoken):
+            slots[_ALREADY] = next(iter(spoken))
+            slots[_MAY_ASK] = True
+        elif (
+            len(commands) == len(responses) == 1
+            and not problems
+            and _MAY_ASK in responses[0].speech_slots
+        ):
+            # The answer of an automation is passed on as it is
+            slots[_MAY_ASK] = True
+        if len(spoken) == 1 and len(texts) == 1 and not problems and not unavailable:
+            slots[_OCCASION] = next(iter(spoken))
+        summary.async_set_speech_slots(slots)
         return (
             ConversationResult(summary, chat_log.conversation_id),
             not problems and not unavailable,
@@ -909,14 +1138,137 @@ class ButlerEntity(ConversationEntity):
     async def _async_ask_home_assistant(
         self, user_input: ConversationInput, chat_log: ChatLog
     ) -> ConversationResult | None:
+        """Let Home Assistant handle the sentence, and note if nothing changed."""
+        before = {state.entity_id: state for state in self.hass.states.async_all()}
+        result = await self._async_have_it_handled(user_input, chat_log)
+        if result is not None:
+            self._entry.runtime_data.recent.note(
+                _place(user_input, chat_log), result.response, before
+            )
+        if result is not None and (occasion := already(result.response, before)):
+            response = result.response
+            response.async_set_speech_slots(
+                {
+                    **response.speech_slots,
+                    _ALREADY: occasion.key,
+                    _MAY_ASK: True,
+                }
+            )
+        return result
+
+    async def _async_ask_with_name(
+        self, user_input: ConversationInput, chat_log: ChatLog
+    ) -> ConversationResult | None:
+        """Once more with the proper name of the device, if we recognize it."""
+        pack = self._entry.runtime_data.pack(user_input.language)
+        # "Turn off the light again" is "turn off the light"
+        if (plain := once_more(user_input.text, pack)) and not self._phrase(
+            user_input.text
+        ):
+            user_input = replace(user_input, text=plain)
+            result = await self._async_ask_home_assistant(user_input, chat_log)
+            if result and result.response.error_code is None:
+                return result
+        named = complete(
+            self.hass,
+            user_input.text,
+            pack,
+            user_input.device_id,
+            never(self.hass, self._entry),
+        )
+        if named is None:
+            plan = rooms.understand(
+                self.hass,
+                user_input.text,
+                pack,
+                user_input.device_id,
+                never(self.hass, self._entry),
+            )
+            if plan is None:
+                return None
+            return await self._async_follow_plan(plan, user_input, chat_log)
+        if named.command is None:
+            return self._ask_room(named, user_input, chat_log)
+        return await self._async_ask_home_assistant(
+            replace(user_input, text=named.command), chat_log
+        )
+
+    def _ask_room(
+        self, named: Named, user_input: ConversationInput, chat_log: ChatLog
+    ) -> ConversationResult | None:
+        """ "Ceiling light on", but there is none in this room."""
+        result = self._say("ask_room", user_input.language, chat_log)
+        if not result.response.speech["plain"]["speech"]:
+            return None
+        self._rooms[chat_log.conversation_id] = named
+        return self._ask(result.response, user_input, chat_log)
+
+    async def _async_in_room(
+        self,
+        named: Named,
+        user_input: ConversationInput,
+        chat_log: ChatLog,
+        *,
+        guess: bool = False,
+    ) -> ConversationResult | None:
+        """Switch the one in the room somebody answered with."""
+        language = user_input.language
+        if self._yes_or_no(user_input) is False:
+            return self._finish(self._quiet(language, chat_log), _NOBODY, chat_log)
+        pack = self._entry.runtime_data.pack(language)
+        command = choose(self.hass, named, user_input.text, pack, guess=guess)
+        if command is None:
+            return None
+        user_input = replace(user_input, text=command)
+        result = await self._async_ask_home_assistant(user_input, chat_log)
+        if result is None or result.response.error_code:
+            named_one = await self._async_ask_with_name(user_input, chat_log)
+            result = named_one or result
+        if result is None:
+            return None
+        self._reword(result.response, language)
+        return self._finish(result, _HOME_ASSISTANT, chat_log)
+
+    async def _async_have_it_handled(
+        self, user_input: ConversationInput, chat_log: ChatLog
+    ) -> ConversationResult | None:
         """Let Home Assistant handle the sentence. None if it did not get it."""
+        # Before an automation that turns on the light if it is too dark
+        if offer := self._offer_daylight(user_input, chat_log):
+            return offer
         text = await conversation.async_handle_sentence_triggers(
             self.hass, user_input, chat_log
         )
+        recent, place = self._entry.runtime_data.recent, _place(user_input, chat_log)
         if text is not None:
+            recent.other(place)
             response = intent.IntentResponse(language=user_input.language)
             response.async_set_speech(text)
+            response.async_set_speech_slots({_MAY_ASK: True})
             return ConversationResult(response, chat_log.conversation_id)
+
+        if result := (
+            await self._async_hush(user_input, chat_log)
+            or self._change_style(user_input, chat_log)
+            or await self._async_dim(user_input, chat_log)
+            or await self._async_move_covers(user_input, chat_log)
+            or self._tell(user_input, chat_log)
+            or await self._async_choose(user_input, chat_log)
+        ):
+            return result
+        if result := (
+            await self._async_set_climate(user_input, chat_log)
+            or await self._async_play_music(user_input, chat_log)
+        ):
+            recent.other(place)
+            return result
+
+        # To Home Assistant, a mere "30" is a temperature for the whole room. It is
+        # rather the answer to a question that is over, or the television.
+        if is_number(
+            user_input.text, self._entry.runtime_data.pack(user_input.language)
+        ):
+            return None
 
         # Exact matches only if there is an agent that can do better than guessing,
         # the same order as in a voice assistant without us. Never try both here:
@@ -938,6 +1290,440 @@ class ButlerEntity(ConversationEntity):
         if result.response.error_code is intent.IntentResponseErrorCode.NO_INTENT_MATCH:
             return None
         return result
+
+    async def _async_hush(
+        self,
+        user_input: ConversationInput,
+        chat_log: ChatLog,
+        asked: bool | None = None,
+    ) -> ConversationResult | None:
+        """ "Stop" ends the music, or else the conversation. None if not said.
+
+        Within a conversation it matters whether we asked something particular.
+        """
+        data = self._entry.runtime_data
+        pack = data.pack(user_input.language)
+        if wish := covers.stopping(
+            self.hass, user_input.text, pack, user_input.device_id
+        ):
+            return await self._async_move(wish, user_input, chat_log)
+        words = pack["hush"]
+        said = " ".join(
+            w for w in normalize(user_input.text).split() if w not in words["polite"]
+        )
+        # "What should I do with the lamp?" - "Off"
+        if said not in words["stop"] and (asked or said not in words["off"]):
+            # "Thanks" is only the end of a conversation
+            if asked is None or said not in words["enough"]:
+                return None
+        elif request := data.music.stop_here(user_input.device_id):
+            return await self._async_do_music(request, user_input, chat_log)
+        return self._quiet(user_input.language, chat_log)
+
+    async def _async_dim(
+        self, user_input: ConversationInput, chat_log: ChatLog
+    ) -> ConversationResult | None:
+        """Brighter and darker, and whatever else is about the last light."""
+        data, language = self._entry.runtime_data, user_input.language
+        plan = dim.understand(
+            self.hass,
+            user_input.text,
+            data.pack(language),
+            user_input.device_id,
+            never(self.hass, self._entry),
+        )
+        if offer := self._offer_daylight(user_input, chat_log):
+            return offer
+        if (plan is None or not plan.addressed) and (
+            result := await self._async_follow_up(user_input, chat_log)
+        ):
+            return result
+        if plan is None:
+            return None
+        return await self._async_follow_plan(plan, user_input, chat_log)
+
+    async def _async_follow_plan(
+        self, plan: dim.Plan, user_input: ConversationInput, chat_log: ChatLog
+    ) -> ConversationResult | None:
+        """Switch the lights, or ask which ones."""
+        language = user_input.language
+        if plan.named:
+            return self._ask_room(plan.named, user_input, chat_log)
+        if plan.step:
+            return await self._async_take(plan.step, user_input, chat_log)
+        if not plan.lights:
+            return self._done(plan.say, language, chat_log)
+        response = intent.IntentResponse(language=language)
+        asked = self._words(plan.say, language) if plan.say else None
+        if not asked:
+            return None
+        response.async_set_speech(asked)
+        self._dims[chat_log.conversation_id] = plan
+        return self._ask(response, user_input, chat_log)
+
+    def _offer_daylight(
+        self, user_input: ConversationInput, chat_log: ChatLog
+    ) -> ConversationResult | None:
+        """ "Brighter", but the shutter is closed and the sun is up."""
+        data, language = self._entry.runtime_data, user_input.language
+        pack, place = data.pack(language), _place(user_input, chat_log)
+        if not self._entry.options.get(CONF_DAYLIGHT, True):
+            return None
+        since = self._keep_closed.get(place)
+        if since is not None and monotonic() - since < _KEEP_CLOSED:
+            return None
+        if not dim.wants_more(user_input.text, pack):
+            return None
+        closed = covers.closed_here(
+            self.hass, pack, user_input.device_id, never(self.hass, self._entry)
+        )
+        if not closed:
+            return None
+        name = pack["cover"]["the_one" if len(closed) == 1 else "the_many"]
+        text = self._words(Occasion("ask_open", {"name": name}), language)
+        if not text:
+            return None
+        response = intent.IntentResponse(language=language)
+        response.async_set_speech(text)
+        self._closed[chat_log.conversation_id] = (closed, user_input.text)
+        return self._ask(response, user_input, chat_log)
+
+    async def _async_open(
+        self,
+        closed: list[str],
+        wanted: str,
+        user_input: ConversationInput,
+        chat_log: ChatLog,
+    ) -> ConversationResult | None:
+        """The answer to that. None if it was something else."""
+        language = user_input.language
+        pack = self._entry.runtime_data.pack(language)
+        words, answer = pack["cover"], self._yes_or_no(user_input)
+        said = set(normalize(user_input.text).split())
+        move = covers.understand(
+            self.hass,
+            user_input.text,
+            pack,
+            user_input.device_id,
+            never(self.hass, self._entry),
+        )
+        if move and set(move.entities) & set(closed):
+            return self._finish(
+                await self._async_move(move, user_input, chat_log),
+                _HOME_ASSISTANT,
+                chat_log,
+            )
+        known = {*pack["yes"], *pack["fillers"], *words["skip"], *words["both"]}
+        opening = {*words["one"], *words["many"], *words["open"]}
+        if answer or (said & opening and said <= known | opening):
+            return self._finish(
+                await self._async_move(covers.Wish(closed, 100), user_input, chat_log),
+                _HOME_ASSISTANT,
+                chat_log,
+            )
+        before = replace(user_input, text=wanted)
+        # "No" or "the light": it should still be brighter
+        generic = {*pack["named"]["generic"]}
+        if answer is False or (said & generic and said <= known | generic):
+            self._keep_closed[_place(user_input, chat_log)] = monotonic()
+            result = await self._async_have_it_handled(before, chat_log)
+            return self._finish(
+                result or self._quiet(language, chat_log), _HOME_ASSISTANT, chat_log
+            )
+        # "The floor lamp"
+        plan = dim.understand(
+            self.hass,
+            wanted,
+            pack,
+            user_input.device_id,
+            never(self.hass, self._entry),
+        )
+        if plan and plan.lights:
+            return await self._async_which(plan, user_input, chat_log)
+        return None
+
+    async def _async_move(
+        self, wish: covers.Wish, user_input: ConversationInput, chat_log: ChatLog
+    ) -> ConversationResult:
+        """Move shutters and say so."""
+        self._entry.runtime_data.recent.other(_place(user_input, chat_log))
+        covers.remember(self.hass, user_input.device_id, wish.entities)
+        if wish.stop:
+            if not await covers.async_stop(self.hass, wish, user_input.context):
+                return self._done(None, user_input.language, chat_log)
+            pack = self._entry.runtime_data.pack(user_input.language)
+            result = self._plain(pack["status"]["stopped"], user_input, chat_log)
+            return self._say_where(result, wish, user_input)
+        occasion = await covers.async_move(self.hass, wish, user_input.context)
+        result = self._done(occasion, user_input.language, chat_log)
+        # "Is already open" would be a riddle: which one?
+        riddle = occasion.key in ALREADY or occasion.key in ("failed", "partly_failed")
+        return self._say_where(result, wish, user_input, always=riddle)
+
+    def _say_where(
+        self,
+        result: ConversationResult,
+        wish: covers.Wish,
+        user_input: ConversationInput,
+        *,
+        always: bool = False,
+    ) -> ConversationResult:
+        """Name the room if it is another one, so that nobody has to look."""
+        plain = result.response.speech.get("plain", {})
+        text = plain.get("speech")
+        device_id = user_input.device_id
+        # In a chat window there is no other room
+        if not text or (
+            not always
+            and (not device_id or covers.is_here(self.hass, wish.entities, device_id))
+        ):
+            return result
+        pack = self._entry.runtime_data.pack(user_input.language)
+        excluded = never(self.hass, self._entry)
+        where = covers.where(self.hass, wish.entities, pack, excluded)
+        # A text of a style may have it already
+        if where and where.lower() not in text.lower():
+            plain["speech"] = f"{where}: {text}"
+        return result
+
+    async def _async_move_covers(
+        self, user_input: ConversationInput, chat_log: ChatLog
+    ) -> ConversationResult | None:
+        """ "Office shutter down". None if the sentence is about something else."""
+        wish = covers.understand(
+            self.hass,
+            user_input.text,
+            self._entry.runtime_data.pack(user_input.language),
+            user_input.device_id,
+            never(self.hass, self._entry),
+        )
+        return await self._async_move(wish, user_input, chat_log) if wish else None
+
+    async def _async_choose(
+        self, user_input: ConversationInput, chat_log: ChatLog
+    ) -> ConversationResult | None:
+        """ "Scene office to movie". None if it is about something else."""
+        choice = choices.understand(
+            self.hass,
+            user_input.text,
+            self._entry.runtime_data.pack(user_input.language),
+            user_input.device_id,
+            never(self.hass, self._entry),
+        )
+        if choice is None:
+            return None
+        if isinstance(choice, Named):
+            return self._ask_room(choice, user_input, chat_log)
+        self._entry.runtime_data.recent.other(_place(user_input, chat_log))
+        occasion = await choices.async_choose(self.hass, choice, user_input.context)
+        return self._done(occasion, user_input.language, chat_log)
+
+    def _tell(
+        self, user_input: ConversationInput, chat_log: ChatLog
+    ) -> ConversationResult | None:
+        """ "Are the shutters closed?" None if that was not the question."""
+        about = (
+            self.hass,
+            user_input.text,
+            self._entry.runtime_data.pack(user_input.language),
+            user_input.device_id,
+            never(self.hass, self._entry),
+        )
+        text = status.answer(*about) or choices.answer(*about)
+        return self._plain(text, user_input, chat_log) if text else None
+
+    def _plain(
+        self, text: str, user_input: ConversationInput, chat_log: ChatLog
+    ) -> ConversationResult:
+        """A fact, in no particular style."""
+        response = intent.IntentResponse(language=user_input.language)
+        response.response_type = intent.IntentResponseType.QUERY_ANSWER
+        response.async_set_speech(text)
+        response.async_set_speech_slots({_MAY_ASK: True})
+        return ConversationResult(response, chat_log.conversation_id)
+
+    async def _async_take(
+        self, step: Step, user_input: ConversationInput, chat_log: ChatLog
+    ) -> ConversationResult:
+        """Switch or dim lights, and remember them for "a bit more"."""
+        occasion = await self._entry.runtime_data.recent.async_do(
+            _place(user_input, chat_log), step, user_input.context
+        )
+        return self._done(occasion, user_input.language, chat_log)
+
+    def _ask(
+        self,
+        response: intent.IntentResponse,
+        user_input: ConversationInput,
+        chat_log: ChatLog,
+    ) -> ConversationResult:
+        """Listen for an answer to what is said."""
+        asked = response.speech["plain"]["speech"]
+        self._questions[chat_log.conversation_id] = (
+            monotonic(),
+            [(user_input.text.strip(), asked)],
+        )
+        return ConversationResult(
+            response, chat_log.conversation_id, continue_conversation=True
+        )
+
+    def _choice(
+        self,
+        lights: dim.Plan | None,
+        room: Named | None,
+        switching: tuple[str, Suggestion] | None,
+        closed: tuple[list[str], str] | None,
+    ) -> set[str] | None:
+        """The devices our question was about, if we asked for one of them."""
+        if lights:
+            return {*lights.lights, *lights.agreed}
+        if switching:
+            return {switching[1].entity_id}
+        if closed:
+            return set(closed[0])
+        # By name, as that is all we know. The names are part of the command
+        return set() if room else None
+
+    def _ask_meant(
+        self, user_input: ConversationInput, chat_log: ChatLog
+    ) -> ConversationResult | None:
+        """ "Which lamp?" - "Shutter up": better ask before it moves."""
+        said = user_input.text.strip().rstrip(".!")
+        text = self._words(
+            Occasion("ask_meant", {"sentence": said}), user_input.language
+        )
+        if not text:
+            return None
+        self._unsure[chat_log.conversation_id] = said
+        response = intent.IntentResponse(language=user_input.language)
+        response.async_set_speech(text)
+        return ConversationResult(
+            response, chat_log.conversation_id, continue_conversation=True
+        )
+
+    async def _async_guess(
+        self,
+        lights: dim.Plan | None,
+        room: Named | None,
+        user_input: ConversationInput,
+        chat_log: ChatLog,
+    ) -> ConversationResult | None:
+        """Something that only sounds like one of the answers."""
+        if lights:
+            return await self._async_which(lights, user_input, chat_log, guess=True)
+        if room:
+            return await self._async_in_room(room, user_input, chat_log, guess=True)
+        return None
+
+    async def _async_which(
+        self,
+        plan: dim.Plan,
+        user_input: ConversationInput,
+        chat_log: ChatLog,
+        *,
+        guess: bool = False,
+    ) -> ConversationResult | None:
+        """Dim what somebody chose. None if they said something else."""
+        language = user_input.language
+        agrees = self._yes_or_no(user_input)
+        pack = self._entry.runtime_data.pack(language)
+        step = dim.answer(self.hass, plan, user_input.text, agrees, pack, guess=guess)
+        if step is None:
+            if agrees is False:
+                return self._finish(self._quiet(language, chat_log), _NOBODY, chat_log)
+            return None
+        result = await self._async_take(step, user_input, chat_log)
+        return self._finish(result, _HOME_ASSISTANT, chat_log)
+
+    async def _async_follow_up(
+        self, user_input: ConversationInput, chat_log: ChatLog
+    ) -> ConversationResult | None:
+        """ "Too bright" is about the lamp that was just turned on."""
+        data, language = self._entry.runtime_data, user_input.language
+        place = _place(user_input, chat_log)
+        step = data.recent.understand(
+            place, user_input.text, data.pack(language), never(self.hass, self._entry)
+        )
+        if step is None:
+            return None
+        occasion = await data.recent.async_do(place, step, user_input.context)
+        return self._done(occasion, language, chat_log)
+
+    def _change_style(
+        self, user_input: ConversationInput, chat_log: ChatLog
+    ) -> ConversationResult | None:
+        """ "Talk like a pirate". None if the sentence is about something else."""
+        language = user_input.language
+        pack = self._entry.runtime_data.pack(language)
+        change = styles.understand(user_input.text, self._entry.options, pack)
+        if change is None:
+            return None
+        occasion = styles.async_change(self.hass, self._entry, change, pack)
+        return self._done(occasion, language, chat_log)
+
+    async def _async_set_climate(
+        self, user_input: ConversationInput, chat_log: ChatLog
+    ) -> ConversationResult | None:
+        """Set a temperature. None if the sentence is about something else."""
+        data = self._entry.runtime_data
+        pack = data.pack(user_input.language)
+        wish = data.climate.understand(user_input.text, pack, user_input.device_id)
+        if wish is None:
+            return None
+        occasion = await async_set(data.climate, wish, pack, user_input.context)
+        return self._done(occasion, user_input.language, chat_log)
+
+    async def _async_play_music(
+        self, user_input: ConversationInput, chat_log: ChatLog
+    ) -> ConversationResult | None:
+        """Play or control music. None if the sentence is about something else."""
+        data = self._entry.runtime_data
+        pack = data.pack(user_input.language)
+        request = data.music.understand(user_input.text, pack, user_input.device_id)
+        if request is None:
+            return None
+        return await self._async_do_music(request, user_input, chat_log)
+
+    async def _async_do_music(
+        self, request: Request, user_input: ConversationInput, chat_log: ChatLog
+    ) -> ConversationResult:
+        """Do it and say so."""
+        data = self._entry.runtime_data
+        pack = data.pack(user_input.language)
+        occasion = await async_play(data.music, request, pack, user_input.context)
+        return self._done(occasion, user_input.language, chat_log)
+
+    def _done(
+        self, occasion: Occasion | None, language: str, chat_log: ChatLog
+    ) -> ConversationResult:
+        """Say what we did ourselves. None if it did not work."""
+        response = intent.IntentResponse(language=language)
+        if occasion is None:
+            response.async_set_error(
+                intent.IntentResponseErrorCode.FAILED_TO_HANDLE,
+                self._words(Occasion("failed"), language) or "",
+            )
+        else:
+            response.async_set_speech(self._words(occasion, language) or "")
+            response.async_set_speech_slots({_MAY_ASK: True, _OCCASION: occasion.key})
+        return ConversationResult(response, chat_log.conversation_id)
+
+    def _extra_commands(self, language: str) -> list[str]:
+        """What an AI may say besides the usual commands."""
+        data = self._entry.runtime_data
+        music = data.pack(language)["music"]["commands"] if data.music.wanted else []
+        climate = (
+            data.pack(language)["climate"]["commands"] if data.climate.wanted else []
+        )
+        words = data.pack(language)["style"]
+        names = "|".join(characters(self._entry.options, data.pack(language)))
+        style = [f"{words['command']} ({names})", words["normal"]] if names else []
+        return [
+            *music,
+            *climate,
+            *style,
+            *self._entry.options.get(CONF_EXTRA_COMMANDS, []),
+        ]
 
     async def _async_ask_agent(
         self, user_input: ConversationInput, chat_log: ChatLog
@@ -986,13 +1772,23 @@ class ButlerEntity(ConversationEntity):
             extra_system_prompt=user_input.extra_system_prompt,
         )
 
+    def _occasion(self, response: intent.IntentResponse) -> Occasion | None:
+        """What to talk about. Do not claim to have done what was done before."""
+        occasion = find_occasion(response)
+        if occasion and (key := response.speech_slots.get(_ALREADY)):
+            return Occasion(key, occasion.values)
+        return occasion
+
     def _reword(self, response: intent.IntentResponse, language: str) -> None:
         """Replace the text of a successful command."""
-        if (occasion := find_occasion(response)) is None:
+        if (occasion := self._occasion(response)) is None:
             return
         text = self._words(occasion, language)
         if text is not None:
             response.async_set_speech(text)
+            response.async_set_speech_slots(
+                {**response.speech_slots, _OCCASION: occasion.key}
+            )
 
     def _words(self, occasion: Occasion, language: str) -> str | None:
         """Return what to say, "" for nothing, or None if there is no text."""

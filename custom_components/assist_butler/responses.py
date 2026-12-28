@@ -6,17 +6,31 @@ from collections.abc import Mapping
 import json
 from pathlib import Path
 import random
+import re
 from string import Formatter
 from typing import Any
 
+import yaml
+
 from .const import (
-    DEFAULT_STYLE,
+    CONF_ASK_MORE,
+    CONF_REMARKS,
+    CONF_RESPONSES,
+    CONF_STYLE,
+    DEFAULT_ASK_MORE,
+    DEFAULT_REMARKS,
     FALLBACK_LANGUAGE,
+    NO_QUESTION,
     PLACEHOLDERS,
+    REMARKS,
     SILENT_MARK,
 )
+from .styles import CHARACTERS, TEXTS, base_of, character
+from .used import Used
 
+_SENTENCES = re.compile(r"[.!?]\s+\w")
 LANGUAGE_DIR = Path(__file__).parent / "languages"
+CHARACTER_DIR = Path(__file__).parent / "characters"
 
 
 class ResponseError(ValueError):
@@ -31,10 +45,16 @@ class ResponseError(ValueError):
 
 def load_languages() -> dict[str, dict[str, Any]]:
     """Read all language packs (blocking)."""
-    return {
-        path.stem: json.loads(path.read_text(encoding="utf-8"))
-        for path in sorted(LANGUAGE_DIR.glob("*.json"))
-    }
+    packs = {}
+    for path in sorted(LANGUAGE_DIR.glob("*.json")):
+        packs[path.stem] = pack = json.loads(path.read_text(encoding="utf-8"))
+        pack[CHARACTERS] = {}
+        # The same files as people get from an export
+        for file in sorted((CHARACTER_DIR / path.stem).glob("*.yaml")):
+            raw = yaml.safe_load(file.read_text(encoding="utf-8"))
+            about = {key: raw.pop(key) for key in ("name", "about", "base", "sound")}
+            pack[CHARACTERS][about["name"]] = {**about, TEXTS: raw}
+    return packs
 
 
 def pick_language(packs: Mapping[str, Any], language: str | None) -> str:
@@ -85,27 +105,69 @@ def clean_responses(raw: Any) -> dict[str, list[str]]:
     return result
 
 
+def _chance(percent: float) -> bool:
+    return random.random() * 100 < percent
+
+
 class Responder:
-    """Chooses responses: own texts first, then the texts of the style."""
+    """Chooses responses: the best source that has something to say."""
 
     def __init__(
         self,
         packs: Mapping[str, Any],
-        style: str = DEFAULT_STYLE,
-        own: Mapping[str, list[str]] | None = None,
+        options: Mapping[str, Any],
+        used: Used | None = None,
     ) -> None:
         """Set up the responder."""
         self._packs = packs
-        self._style = style
-        self._own = own or {}
-        self._last: dict[str, str] = {}
+        self._used = used or Used()
+        self.use(options)
 
-    def texts(self, occasion: str, language: str | None) -> list[str]:
-        """All texts that can be used for an occasion."""
-        if own := self._own.get(occasion):
-            return own
-        styles = self._packs[pick_language(self._packs, language)]["styles"]
-        return styles.get(self._style, {}).get(occasion) or []
+    def use(self, options: Mapping[str, Any]) -> None:
+        """Talk as these options say."""
+        self._options = options
+        self._base = base_of(options, self._packs.values())
+        self._remarks = options.get(CONF_REMARKS, DEFAULT_REMARKS)
+        self._ask_more = options.get(CONF_ASK_MORE, DEFAULT_ASK_MORE)
+
+    def _source(self, occasion: str, language: str | None) -> Mapping[str, list[str]]:
+        """Where the texts for an occasion come from."""
+        pack = self._packs[pick_language(self._packs, language)]
+        # Those that come with the butler only speak their own language
+        style = character(self._options.get(CONF_STYLE, ""), self._options, [pack])
+        # A character knows best how it sounds. Then own responses for all styles
+        sources = (
+            (style or {}).get(TEXTS, {}),
+            self._options.get(CONF_RESPONSES, {}),
+            pack["styles"].get(self._base, {}),
+        )
+        return next((source for source in sources if source.get(occasion)), {})
+
+    def follow(
+        self, occasion: str, language: str | None, said: str = ""
+    ) -> tuple[str, bool]:
+        """What to say after a confirmation, and whether that is a question.
+
+        Remarks come from where the confirmation is from: a pirate does not talk
+        like a butler halfway through. Styles without remarks go without.
+        """
+        if (kind := REMARKS.get(occasion)) is None:
+            return "", False
+        parts = []
+        source = self._source(occasion, language)
+        remarks = [*source.get(kind, []), *source.get("remark", [])]
+        # Several sentences: that text has its own remark already
+        if remarks and not _SENTENCES.search(said) and _chance(self._remarks):
+            parts.append(self._used.pick(kind, list(dict.fromkeys(remarks))))
+        asks = False
+        if (
+            occasion not in NO_QUESTION
+            and _chance(self._ask_more)
+            and (question := self.choose("ask_more", language))
+        ):
+            parts.append(question)
+            asks = True
+        return " ".join(part for part in parts if part != SILENT_MARK), asks
 
     def choose(
         self,
@@ -115,15 +177,13 @@ class Responder:
     ) -> str | None:
         """Return a text, "" to stay silent, or None if there is none to use."""
         values = values or {}
+        # Own texts that do not fit are no reason to talk like somebody else
         usable = [
             text
-            for text in self.texts(occasion, language)
+            for text in self._source(occasion, language).get(occasion, [])
             if used_placeholders(text) <= values.keys()
         ]
         if not usable:
             return None
-        if len(usable) > 1 and self._last.get(occasion) in usable:
-            usable.remove(self._last[occasion])
-        text = random.choice(usable)
-        self._last[occasion] = text
+        text = self._used.pick(occasion, usable)
         return "" if text == SILENT_MARK else text.format(**values)

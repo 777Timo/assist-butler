@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 import re
 from typing import TYPE_CHECKING, Any
 
@@ -13,8 +13,10 @@ from homeassistant.components.media_player import MediaPlayerEntityFeature
 from homeassistant.core import Context, HomeAssistant, State
 from homeassistant.helpers import intent
 
-from .chatter import is_chatter, normalize
+from . import choices, covers, dim, rooms, status, styles
+from .chatter import is_chatter, normalize, without_wake_word
 from .const import (
+    CONF_DAYLIGHT,
     CONF_EXTRA_FILLERS,
     CONF_FALLBACK_AGENT,
     CONF_FILTER,
@@ -27,13 +29,36 @@ from .const import (
     SUGGEST_SWITCHING,
 )
 from .interpreter import CommandError, speaker_area_name
+from .labels import never
+from .named import complete, once_more
 from .phrases import SENTENCES, compile_sentence
 from .readable import async_named_device
+from .styles import spoken_name
 
 if TYPE_CHECKING:
     from . import ButlerConfigEntry
 
+# The butler does it, or asks
+_BY_ITSELF = (
+    "style",
+    "lights",
+    "dim",
+    "dim_says",
+    "cover",
+    "climate",
+    "ask_room",
+    "choice",
+)
 _MEDIA_SEARCH = "HassMediaSearchAndPlay"
+# Intents that only answer something
+_ASKING = (
+    "HassGet",
+    "HassClimateGet",
+    "HassTimerStatus",
+    "HassNevermind",
+    "HassRespond",
+)
+_CLIMATE = "HassClimate"
 _GROUP = re.compile(r"\[[^\[\]()]*\]|\(([^\[\]()|]*)(?:\|[^\[\]()]*)?\)")
 
 
@@ -43,11 +68,22 @@ class Finding:
 
     key: str
     values: Mapping[str, str]
+    # What it would act on, as far as that is known
+    entities: tuple[str, ...] = field(default=(), compare=False)
+    # Only a question, nothing would change
+    asks: bool = field(default=False, compare=False)
 
     @property
     def understood(self) -> bool:
         """Whether something happens without asking an AI."""
-        return self.key in ("trigger", "trigger_any", "intent", "phrase", "learned")
+        return self.key in (
+            "trigger",
+            "trigger_any",
+            "music",
+            "intent",
+            "phrase",
+            "learned",
+        )
 
     def text(self, texts: Mapping[str, Any]) -> str:
         """Write it down."""
@@ -118,6 +154,9 @@ def _targets(hass: HomeAssistant, found: Mapping[str, Any]) -> list[State] | Non
     domains = getattr(handler, "required_domains", None) or getattr(
         handler, "platforms", None
     )
+    if not domains and name.startswith(_CLIMATE):
+        # It takes an area, and does not say what it looks for there
+        domains = {"climate"}
     features = getattr(handler, "required_features", None) or 0
     return [
         state
@@ -166,7 +205,12 @@ async def async_ask_home_assistant(
         return Finding("no_device", {"name": ", ".join(wanted)})
     devices = [state.name for state in targets or []]
     names = ", ".join(devices[:5]) + (" …" if len(devices) > 5 else "")
-    return Finding("intent", {"name": names or ", ".join(named) or "-"})
+    return Finding(
+        "intent",
+        {"name": names or ", ".join(named) or "-"},
+        tuple(state.entity_id for state in targets or []),
+        asks=found["intent"]["name"].startswith(_ASKING),
+    )
 
 
 async def async_examine(
@@ -181,11 +225,96 @@ async def async_examine(
     for phrase in data.phrases:
         if phrase.matches(text):
             return Finding("phrase", {"name": phrase.name})
+    pack = data.pack(hass.config.language)
+    text = without_wake_word(text, pack)
     user_input = as_input(hass, text, device_id, satellite_id)
+    if (
+        options.get(CONF_DAYLIGHT, True)
+        and dim.wants_more(text, pack)
+        and (closed := covers.closed_here(hass, pack, device_id, never(hass, entry)))
+    ):
+        name = pack["cover"]["the_one" if len(closed) == 1 else "the_many"]
+        asked = data.responder.choose("ask_open", hass.config.language, {"name": name})
+        if asked:
+            return Finding("dim_says", {"name": asked})
     found = await async_ask_home_assistant(hass, user_input)
+    if found and found.key.startswith("trigger"):
+        return found
+    if change := styles.understand(text, options, pack):
+        name = spoken_name(change.style, pack) if change.style else change.unknown
+        return Finding("style", {"name": name or "?"})
+    if plan := dim.understand(hass, text, pack, device_id, never(hass, entry)):
+        if plan.named:
+            return Finding("ask_room", {})
+        if plan.step is None:
+            asked = plan.say and data.responder.choose(
+                plan.say.key, hass.config.language, plan.say.values
+            )
+            return Finding("dim_says", {"name": asked or "-"})
+        lights = [s.name for e in plan.step.entities if (s := hass.states.get(e))]
+        return Finding("dim", {"name": ", ".join(lights)}, tuple(plan.step.entities))
+    if move := covers.understand(hass, text, pack, device_id, never(hass, entry)):
+        names = [s.name for e in move.entities if (s := hass.states.get(e))]
+        words = pack["status"]
+        what = words["moved"].format(position=move.position)
+        if move.stop:
+            what = words["halt"]
+        return Finding(
+            "cover",
+            {"what": what, "name": ", ".join(names)},
+            tuple(move.entities),
+        )
+    about = (hass, text, pack, device_id, never(hass, entry))
+    if told := status.answer(*about) or choices.answer(*about):
+        return Finding("dim_says", {"name": told})
+    if choice := choices.understand(hass, text, pack, device_id, never(hass, entry)):
+        if isinstance(choice, choices.Choice):
+            state = hass.states.get(choice.entity_id)
+            name = state.name if state else choice.entity_id
+            values = {"name": name, "what": choice.label}
+            return Finding("choice", values, (choice.entity_id,))
+        return Finding("ask_room", {})
+    if wish := data.climate.understand(text, pack, device_id):
+        state = hass.states.get(wish.device)
+        return Finding(
+            "climate",
+            {
+                "what": pack["dialog"]["climate_off"]
+                if wish.temperature is None
+                else f"{wish.temperature:g}°",
+                "name": state.name if state else wish.device,
+            },
+            (wish.device,),
+        )
+    if request := data.music.understand(text, pack, device_id):
+        state = hass.states.get(request.player)
+        what = request.station.names[0] if request.station else request.title
+        return Finding(
+            "music",
+            {
+                "what": what or pack["dialog"]["music"][request.action],
+                "player": state.name if state else request.player,
+            },
+            (request.player,),
+        )
     if found and found.understood:
         return found
-    pack = data.pack(hass.config.language)
+    if plain := once_more(text, pack):
+        found = await async_examine(hass, entry, plain, device_id, satellite_id)
+        if found.understood or found.key in _BY_ITSELF:
+            return found
+    if named := complete(hass, text, pack, device_id, never(hass, entry)):
+        if named.command is None:
+            return Finding("ask_room", {})
+        said = replace(user_input, text=named.command)
+        if found := await async_ask_home_assistant(hass, said):
+            return found
+    elif plan := rooms.understand(hass, text, pack, device_id, never(hass, entry)):
+        if plan.named:
+            return Finding("ask_room", {})
+        chosen = plan.step.entities if plan.step else []
+        lights = [s.name for e in chosen if (s := hass.states.get(e))]
+        return Finding("lights", {"name": ", ".join(lights) or "-"}, tuple(chosen))
     if is_chatter(
         text,
         mode=options.get(CONF_FILTER, FILTER_NORMAL),

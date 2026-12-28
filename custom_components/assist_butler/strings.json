@@ -29,13 +29,15 @@
         "title": "Assist Butler",
         "menu_options": {
           "phrases": "Your own sentences",
+          "announcements": "Announcements",
           "my_devices": "Devices",
           "manner": "Style and AI",
           "improve": "Test and improve"
         },
         "menu_option_descriptions": {
           "phrases": "\"We are going to bed\": you decide what happens",
-          "my_devices": "What the butler may read, offer and use",
+          "announcements": "For automations and Node-RED, by number",
+          "my_devices": "Music, and what the butler may read and use",
           "manner": "How it sounds, who helps it, quieter television",
           "improve": "See who understands a sentence"
         }
@@ -45,11 +47,17 @@
         "data": {
           "style": "Response style",
           "unrecognized": "When something was not understood",
-          "assistants": "Voice assistants"
+          "assistants": "Voice assistants",
+          "remarks_share": "Remarks",
+          "ask_more_share": "Questions afterwards",
+          "offer_daylight": "Offer to open closed shutters"
         },
         "data_description": {
           "unrecognized": "Scraps of conversation stay unanswered even with \"Reply briefly\".",
-          "assistants": "The butler becomes the conversation agent there, and \"Prefer handling commands locally\" is turned off. The previous settings return when you clear the checkbox or delete the integration."
+          "assistants": "The butler becomes the conversation agent there, and \"Prefer handling commands locally\" is turned off. The previous settings return when you clear the checkbox or delete the integration.",
+          "remarks_share": "How often a remark follows \"the light is on\". Never after something went wrong.",
+          "ask_more_share": "How often it asks whether you need anything else, and listens. Not while music starts.",
+          "offer_daylight": "For \"brighter\" by day, if a shutter in the room is closed. Otherwise the butler goes straight to the lamps."
         },
         "sections": {
           "advanced": {
@@ -154,6 +162,7 @@
           "covers": "Covers",
           "devices": "Devices, scenes and heating",
           "media": "Media",
+          "remarks": "Remarks and questions",
           "other": "Timers, lists and problems",
           "write": "Have responses written",
           "import": "Import responses",
@@ -170,13 +179,17 @@
           "light_all_on": "All lights on",
           "light_all_off": "All lights off",
           "light_brightness": "Brightness changed",
-          "light_color": "Light color changed"
+          "light_color": "Light color changed",
+          "light_already_on": "Light was on already",
+          "light_already_off": "Light was off already"
         },
         "data_description": {
           "light_on": "Placeholders, in curly braces: area, name",
           "light_off": "Placeholders, in curly braces: area, name",
           "light_brightness": "Placeholders, in curly braces: area, name, brightness",
-          "light_color": "Placeholders, in curly braces: area, name"
+          "light_color": "Placeholders, in curly braces: area, name",
+          "light_already_on": "Placeholders, in curly braces: area, name",
+          "light_already_off": "Placeholders, in curly braces: area, name"
         }
       },
       "covers": {
@@ -185,12 +198,16 @@
         "data": {
           "cover_open": "Cover opened",
           "cover_close": "Cover closed",
-          "cover_position": "Cover moved to position"
+          "cover_position": "Cover moved to position",
+          "already_open": "Was open already",
+          "already_closed": "Was closed already"
         },
         "data_description": {
           "cover_open": "Placeholders, in curly braces: area, name",
           "cover_close": "Placeholders, in curly braces: area, name",
-          "cover_position": "Placeholders, in curly braces: area, name, position"
+          "cover_position": "Placeholders, in curly braces: area, name, position",
+          "already_open": "Placeholders, in curly braces: area, name",
+          "already_closed": "Placeholders, in curly braces: area, name"
         }
       },
       "devices": {
@@ -200,13 +217,21 @@
           "device_on": "Device on",
           "device_off": "Device off",
           "scene_on": "Scene or script started",
-          "climate_temperature": "Temperature set"
+          "climate_temperature": "Temperature set",
+          "climate_range": "Temperature not possible",
+          "already_on": "Was on already",
+          "already_off": "Was off already",
+          "already_set": "Was set already"
         },
         "data_description": {
           "device_on": "Placeholders, in curly braces: area, name",
           "device_off": "Placeholders, in curly braces: area, name",
           "scene_on": "Placeholders, in curly braces: name",
-          "climate_temperature": "Placeholders, in curly braces: area, name, temperature"
+          "climate_temperature": "Placeholders, in curly braces: area, name, temperature",
+          "climate_range": "Placeholders, in curly braces: min, max",
+          "already_on": "Placeholders, in curly braces: area, name",
+          "already_off": "Placeholders, in curly braces: area, name",
+          "already_set": "Placeholders, in curly braces: area, name"
         }
       },
       "media": {
@@ -217,7 +242,20 @@
           "media_previous": "Previous track",
           "media_pause": "Media paused",
           "media_resume": "Media resumed",
-          "volume": "Volume changed"
+          "volume": "Volume changed",
+          "volume_up": "Louder",
+          "volume_down": "Quieter",
+          "volume_max": "Cannot get louder",
+          "volume_min": "Cannot get quieter",
+          "music_play": "Music starts",
+          "music_stop": "Music off",
+          "music_nothing": "Nothing is playing",
+          "music_running": "Music is already playing",
+          "music_not_found": "Nothing found"
+        },
+        "data_description": {
+          "music_play": "Placeholders, in curly braces: title",
+          "music_not_found": "Placeholders, in curly braces: title"
         }
       },
       "other": {
@@ -244,7 +282,19 @@
           "forgotten": "Misunderstood, will be forgotten",
           "phrase_done": "Own routine started",
           "thinking_home": "Thinking, about the home",
-          "thinking_agent": "Thinking, anything else"
+          "thinking_agent": "Thinking, anything else",
+          "style_changed": "Style changed",
+          "style_list": "Which styles there are",
+          "style_unknown": "No such style",
+          "ask_room": "Question for the room",
+          "ask_which": "Question which light",
+          "ask_which_many": "Question which of many lights",
+          "ask_turn_on": "Question whether to turn on a light",
+          "ask_other": "Cannot be dimmed, suggests another",
+          "ask_meant": "Heard something that does not fit",
+          "ask_open": "Offers to open the shutters",
+          "cannot_dim": "Cannot be dimmed",
+          "nothing_on": "Everything is off"
         },
         "data_description": {
           "list_add": "Placeholders, in curly braces: item",
@@ -252,7 +302,16 @@
           "offer_reading": "Placeholders, in curly braces: name",
           "offer_reading_choice": "Placeholders, in curly braces: name, other",
           "offer_switching": "Placeholders, in curly braces: name",
-          "ask_what": "Placeholders, in curly braces: name"
+          "ask_what": "Placeholders, in curly braces: name",
+          "style_changed": "Placeholders, in curly braces: name",
+          "style_list": "Placeholders, in curly braces: styles",
+          "style_unknown": "Placeholders, in curly braces: name, styles",
+          "ask_which": "Placeholders, in curly braces: names",
+          "ask_turn_on": "Placeholders, in curly braces: name",
+          "ask_other": "Placeholders, in curly braces: name, other",
+          "ask_meant": "Placeholders, in curly braces: sentence",
+          "ask_open": "Placeholders, in curly braces: name",
+          "cannot_dim": "Placeholders, in curly braces: name"
         }
       },
       "export": {
@@ -296,18 +355,35 @@
           "light_all_off": "All lights off",
           "light_brightness": "Brightness changed",
           "light_color": "Light color changed",
+          "light_already_on": "Light was on already",
+          "light_already_off": "Light was off already",
           "cover_open": "Cover opened",
           "cover_close": "Cover closed",
           "cover_position": "Cover moved to position",
+          "already_open": "Was open already",
+          "already_closed": "Was closed already",
           "device_on": "Device on",
           "device_off": "Device off",
           "scene_on": "Scene or script started",
           "climate_temperature": "Temperature set",
+          "climate_range": "Temperature not possible",
+          "already_on": "Was on already",
+          "already_off": "Was off already",
+          "already_set": "Was set already",
           "media_next": "Next track",
           "media_previous": "Previous track",
           "media_pause": "Media paused",
           "media_resume": "Media resumed",
           "volume": "Volume changed",
+          "volume_up": "Louder",
+          "volume_down": "Quieter",
+          "volume_max": "Cannot get louder",
+          "volume_min": "Cannot get quieter",
+          "music_play": "Music starts",
+          "music_stop": "Music off",
+          "music_nothing": "Nothing is playing",
+          "music_running": "Music is already playing",
+          "music_not_found": "Nothing found",
           "timer_cancel": "Timer canceled",
           "timer_pause": "Timer paused",
           "timer_resume": "Timer resumed",
@@ -329,21 +405,57 @@
           "phrase_done": "Own routine started",
           "thinking_home": "Thinking, about the home",
           "thinking_agent": "Thinking, anything else",
-          "mode": "Existing responses of your own"
+          "mode": "Existing responses of your own",
+          "style_changed": "Style changed",
+          "style_list": "Which styles there are",
+          "style_unknown": "No such style",
+          "remark_light_on": "Remark: light on",
+          "remark_light_off": "Remark: light off",
+          "remark_light": "Remark: brightness and color",
+          "remark_cover_open": "Remark: cover opened",
+          "remark_cover_close": "Remark: cover closed",
+          "remark_device_on": "Remark: device on",
+          "remark_device_off": "Remark: device off",
+          "remark_climate": "Remark: temperature",
+          "remark_music": "Remark: music starts",
+          "remark": "Remark: always fits",
+          "ask_more": "Question whether there is anything else",
+          "ask_room": "Question for the room",
+          "ask_which": "Question which light",
+          "ask_which_many": "Question which of many lights",
+          "ask_turn_on": "Question whether to turn on a light",
+          "ask_other": "Cannot be dimmed, suggests another",
+          "ask_meant": "Heard something that does not fit",
+          "ask_open": "Offers to open the shutters",
+          "cannot_dim": "Cannot be dimmed",
+          "nothing_on": "Everything is off"
         },
         "data_description": {
           "light_on": "Placeholders, in curly braces: area, name",
           "light_off": "Placeholders, in curly braces: area, name",
           "light_brightness": "Placeholders, in curly braces: area, name, brightness",
           "light_color": "Placeholders, in curly braces: area, name",
+          "light_already_on": "Placeholders, in curly braces: area, name",
+          "light_already_off": "Placeholders, in curly braces: area, name",
           "cover_open": "Placeholders, in curly braces: area, name",
           "cover_close": "Placeholders, in curly braces: area, name",
           "cover_position": "Placeholders, in curly braces: area, name, position",
+          "already_open": "Placeholders, in curly braces: area, name",
+          "already_closed": "Placeholders, in curly braces: area, name",
           "device_on": "Placeholders, in curly braces: area, name",
           "device_off": "Placeholders, in curly braces: area, name",
           "scene_on": "Placeholders, in curly braces: name",
           "climate_temperature": "Placeholders, in curly braces: area, name, temperature",
-          "list_add": "Placeholders, in curly braces: item"
+          "climate_range": "Placeholders, in curly braces: min, max",
+          "already_on": "Placeholders, in curly braces: area, name",
+          "already_off": "Placeholders, in curly braces: area, name",
+          "already_set": "Placeholders, in curly braces: area, name",
+          "list_add": "Placeholders, in curly braces: item",
+          "music_play": "Placeholders, in curly braces: title",
+          "music_not_found": "Placeholders, in curly braces: title",
+          "style_changed": "Placeholders, in curly braces: name",
+          "style_list": "Placeholders, in curly braces: styles",
+          "style_unknown": "Placeholders, in curly braces: name, styles"
         }
       },
       "phrase": {
@@ -526,6 +638,10 @@
           "never_labels": "Applies to entities, devices and whole areas, and always wins. The butler does not read them, offer them or use them in building blocks. Home Assistant can still switch what is exposed to Assist. Change that under **Settings > Voice assistants > Expose**."
         }
       },
+      "checkup": {
+        "title": "Check your home",
+        "description": "Voice commands need three things: the device is exposed to Assist, it has an area, and its name is clear. This page only shows, it changes nothing.\n\n{result}\n\nExpose devices under **Settings > Voice assistants > Expose**. Set the area in the settings of the device, also for the voice device itself."
+      },
       "exposure": {
         "title": "Check what is exposed",
         "description": "Compares what is exposed to Assist with your exclusions. Home Assistant can switch everything that is exposed, even if the butler leaves it alone. Gates, doors and locks are recognized by type and name, so take a look yourself, too.\n\n{result}",
@@ -539,12 +655,18 @@
       "my_devices": {
         "title": "Devices",
         "menu_options": {
+          "music": "Music and radio",
+          "voices": "Speakers for each voice device",
+          "climate": "Heating and air conditioning",
           "readable": "Readable values and suggestions",
           "exposure": "Check what is exposed",
           "labels": "Labels",
           "back": "← Back"
         },
         "menu_option_descriptions": {
+          "music": "\"Play …\", \"music on\", \"quieter\"",
+          "voices": "Where music plays, and what gets quieter while listening",
+          "climate": "\"Set the garage to 21 degrees\", \"AC off\"",
           "readable": "For questions about the home",
           "exposure": "Finds gates, doors and locks Assist can switch",
           "labels": "Allow and exclude with labels of Home Assistant"
@@ -554,6 +676,7 @@
         "title": "Style and AI",
         "menu_options": {
           "general": "Style and behavior",
+          "styles": "Own styles",
           "interpreter": "AI",
           "responses": "Your own responses",
           "quieter": "Quieter television and music",
@@ -561,6 +684,7 @@
         },
         "menu_option_descriptions": {
           "general": "Sound, silence and voice assistants",
+          "styles": "Pirate, robot, granny: by an AI or by hand",
           "interpreter": "For loosely worded sentences and questions",
           "responses": "Write them, have them written, share them",
           "quieter": "While you are talking to a satellite"
@@ -571,12 +695,14 @@
         "menu_options": {
           "missed": "Not understood",
           "test": "Test a sentence",
+          "checkup": "Check your home",
           "learned": "Learned sentences",
           "back": "← Back"
         },
         "menu_option_descriptions": {
           "missed": "Say what was meant, and it works next time",
           "test": "Switches nothing and asks no AI",
+          "checkup": "Finds devices without an area and names used twice",
           "learned": "Carried out without asking the AI"
         }
       },
@@ -601,6 +727,197 @@
         "data_description": {
           "command": "For example \"Turn on the lights in the kitchen\". If something is written here, it counts instead of the choice above."
         }
+      },
+      "music": {
+        "title": "Music and radio",
+        "description": "Say \"Play Queen\", \"music on\", \"next song\", \"quieter\" or \"music off\", for example. It plays in the same room, or where you want it: \"Play Queen in the kitchen\".\n\nYour own automations come first.",
+        "data": {
+          "music_players": "Speakers",
+          "stations": "Radio stations"
+        },
+        "data_description": {
+          "music_players": "Without speakers music is off. Voice device and speaker have to be in the same area. If there are several in a room, the topmost one plays. To look for music it has to be able to search, for example with Music Assistant.",
+          "stations": "One per line: name = address. More names with a comma, for example \"My station, Rock = https://…\". \"Radio on\" starts the first one."
+        }
+      },
+      "voices": {
+        "title": "Speakers for each voice device",
+        "description": "Usually it is what is in the same area. Here you can pick it for a single voice device.\n\n{list}",
+        "data": {
+          "satellite": "Voice device"
+        }
+      },
+      "voice": {
+        "title": "{name}",
+        "description": "Both are optional. If left empty, the area decides.",
+        "data": {
+          "play": "Play music on",
+          "quiet": "Turn down while listening"
+        },
+        "data_description": {
+          "play": "\"Louder\", \"quieter\" and \"stop\" are for this speaker, too.",
+          "quiet": "For example the television, or the speaker that plays the music. There is an entity for each of them to set how quiet. Do not pick the voice device itself, or its answers get quiet, too."
+        }
+      },
+      "climate": {
+        "title": "Heating and air conditioning",
+        "description": "Say for example \"Set the garage to 21 degrees\" or \"Turn off the heating\". Without a room it is the one you are in. If the device is off, it is turned on and heats, or cools if you say \"cool\".\n\nYour own automations come first.",
+        "data": {
+          "climate_devices": "Devices"
+        },
+        "data_description": {
+          "climate_devices": "The butler only controls these itself. If there are several in an area, it is the first one. Home Assistant takes care of all others."
+        }
+      },
+      "styles": {
+        "title": "Own styles",
+        "description": "Pick a style to edit, begin a new one, or import one.",
+        "data": {
+          "own_style": "Style"
+        }
+      },
+      "own_style": {
+        "title": "Own style",
+        "description": "Then you can say \"Talk like a pirate\" and \"Talk normally again\". The select entity \"Style\" changes it, too.\n\n{written}",
+        "data": {
+          "name": "Name",
+          "about": "In a few words",
+          "sound": "How should it sound?",
+          "base": "Based on",
+          "ai_task": "Have the texts written now by",
+          "texts": "Texts",
+          "use": "Use this style now",
+          "remove": "Delete this style"
+        },
+        "data_description": {
+          "name": "What you call it, for example \"Pirate\".",
+          "sound": "For example: like a cheerful pirate, short and cheeky. The AI follows it as well when it answers questions.",
+          "base": "All texts that are missing below come from it, and so does the form of address.",
+          "ai_task": "Optional. The AI only gets the description, nothing about your home, and replaces the texts below. You see them before anything is saved. This can take up to two minutes.",
+          "texts": "The same format as under \"Export responses\". Whatever is missing comes from the style it is based on.",
+          "about": "Shown in the list of styles, such as \"rough but friendly\"."
+        }
+      },
+      "import_style": {
+        "title": "Import a style",
+        "description": "Pick a file or paste the text. You see everything again before it is saved. If there is an own style with this name already, saving replaces it.",
+        "data": {
+          "file": "File",
+          "content": "Text"
+        },
+        "data_description": {
+          "file": "A file takes precedence over the text."
+        }
+      },
+      "export_style": {
+        "title": "Export a style",
+        "description": "The styles that come with the butler work as well, for example as a template.",
+        "data": {
+          "style": "Style"
+        }
+      },
+      "style_text": {
+        "title": "Style to copy",
+        "description": "Copy the text and save it as a file ending in .yaml. The name, the style it is based on and the description for the AI are at the top. Nothing in here is saved.",
+        "data": {
+          "content": "Text"
+        }
+      },
+      "remarks": {
+        "title": "Remarks and questions",
+        "description": "Several responses for one occasion take turns at random. Empty: text of the chosen style. Just a minus sign (-): do it, but say nothing.",
+        "data": {
+          "remark_light_on": "Remark: light on",
+          "remark_light_off": "Remark: light off",
+          "remark_light": "Remark: brightness and color",
+          "remark_cover_open": "Remark: cover opened",
+          "remark_cover_close": "Remark: cover closed",
+          "remark_device_on": "Remark: device on",
+          "remark_device_off": "Remark: device off",
+          "remark_climate": "Remark: temperature",
+          "remark_music": "Remark: music starts",
+          "remark": "Remark: always fits",
+          "ask_more": "Question whether there is anything else"
+        }
+      },
+      "announcements": {
+        "title": "Announcements",
+        "description": "Each announcement has a number. Automations and Node-RED only pass on that number, everything else is set here.",
+        "menu_options": {
+          "announcement_new": "+ New announcement",
+          "sequence_new": "+ New sequence",
+          "announcement_pick": "Change or try",
+          "quiet_hours": "Quiet hours",
+          "back": "← Back"
+        },
+        "menu_option_descriptions": {
+          "announcement_new": "\"The dishwasher is done\"",
+          "sequence_new": "Several announcements in a row",
+          "quiet_hours": "Then only the important ones are said"
+        }
+      },
+      "announcement_pick": {
+        "title": "Change or try",
+        "data": {
+          "announcement": "Announcement"
+        }
+      },
+      "announcement_edit": {
+        "title": "Announcement",
+        "data": {
+          "name": "Name",
+          "texts": "Texts",
+          "satellites": "Voice devices",
+          "chime": "Chime first",
+          "remark": "Add a remark",
+          "important": "Also during quiet hours"
+        },
+        "data_description": {
+          "texts": "With several texts they take turns. A word in curly braces is a placeholder that the automation fills in, such as the name of a window.",
+          "satellites": "Empty: all of them.",
+          "remark": "One that fits the current style."
+        }
+      },
+      "sequence_edit": {
+        "title": "Sequence",
+        "data": {
+          "name": "Name",
+          "items": "Announcements",
+          "any": "Only one of them, at random",
+          "satellites": "Voice devices",
+          "chime": "Chime first",
+          "remark": "Add a remark",
+          "important": "Also during quiet hours"
+        },
+        "data_description": {
+          "items": "They are said in the order in which you pick them. Where, chime and quiet hours are set here, not by the single announcements.",
+          "satellites": "Empty: all of them.",
+          "remark": "One that fits the current style."
+        }
+      },
+      "announcement": {
+        "title": "Announcement",
+        "description": "{overview}",
+        "menu_options": {
+          "announcement_try": "▶ Announce now",
+          "announcement_edit": "Change",
+          "sequence_edit": "Change",
+          "announcement_save": "💾 Save",
+          "announcement_delete": "🗑 Delete"
+        }
+      },
+      "announcement_delete": {
+        "title": "Delete the announcement",
+        "description": "Really delete \"{name}\"? Automations that use this number will fail. The number is not given away again."
+      },
+      "quiet_hours": {
+        "title": "Quiet hours",
+        "description": "During this time only announcements marked with **Also during quiet hours** are said. The others are dropped, not made up for.",
+        "data": {
+          "quiet_on": "Use quiet hours",
+          "quiet_from": "From",
+          "quiet_to": "Until"
+        }
       }
     },
     "error": {
@@ -617,7 +934,11 @@
       "no_sentence": "At least one sentence is needed.",
       "gate": "Gates, doors and locks are not available as a building block: {text}. If you are sure, use \"Other actions\".",
       "no_number": "A number is missing here.",
-      "unknown_command": "Home Assistant does not understand this sentence either. Try other words."
+      "unknown_command": "Home Assistant does not understand this sentence either. Try other words.",
+      "invalid_station": "This line does not fit: \"{text}\". Write it like this: name = https://…",
+      "invalid_name": "The name is taken or has characters that do not work. Letters, digits, spaces and hyphens are fine.",
+      "no_text": "At least one text is needed.",
+      "no_items": "Pick at least one announcement."
     }
   },
   "selector": {
@@ -687,6 +1008,13 @@
         "keep": "Only change the temperature",
         "off": "Turn off"
       }
+    },
+    "own_style": {
+      "options": {
+        "new": "New style",
+        "import": "Import from a file",
+        "export": "Export"
+      }
     }
   },
   "services": {
@@ -707,11 +1035,38 @@
           "description": "Play a sound before the question."
         }
       }
+    },
+    "announce": {
+      "name": "Announce",
+      "description": "Says an announcement of the butler. Waits up to a minute if somebody is talking to the voice device. Result: the text, and for each voice device spoken, quiet_hours, repeated, busy, unavailable or failed.",
+      "fields": {
+        "preset": {
+          "name": "Announcement",
+          "description": "Its number."
+        },
+        "values": {
+          "name": "Values",
+          "description": "What to put in for the placeholders."
+        },
+        "entity_id": {
+          "name": "Other voice devices",
+          "description": "Instead of those set in the butler."
+        }
+      }
     }
   },
   "exceptions": {
     "not_loaded": {
       "message": "Assist Butler is not loaded."
+    },
+    "unknown_announcement": {
+      "message": "There is no announcement with the number {number}."
+    },
+    "missing_value": {
+      "message": "\"{name}\" needs a value for: {missing}."
+    },
+    "empty_announcement": {
+      "message": "\"{name}\" has nothing to say."
     }
   },
   "entity": {
@@ -723,6 +1078,22 @@
     "number": {
       "quiet_level": {
         "name": "Quiet volume {player}"
+      },
+      "remarks_share": {
+        "name": "Remarks"
+      },
+      "ask_more_share": {
+        "name": "Questions afterwards"
+      }
+    },
+    "select": {
+      "style": {
+        "name": "Style",
+        "state": {
+          "neutral": "Neutral",
+          "casual": "Casual",
+          "butler": "Butler"
+        }
       }
     }
   }

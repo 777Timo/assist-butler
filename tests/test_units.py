@@ -4,8 +4,8 @@ import itertools
 
 import pytest
 
-from custom_components.assist_butler.chatter import is_chatter
-from custom_components.assist_butler.const import PLACEHOLDERS, STYLES
+from custom_components.assist_butler.chatter import is_chatter, without_wake_word
+from custom_components.assist_butler.const import DEFAULT_STYLE, PLACEHOLDERS, STYLES
 from custom_components.assist_butler.responses import (
     Responder,
     ResponseError,
@@ -21,8 +21,11 @@ PACKS = load_languages()
 def test_language_pack_is_complete(language):
     """Every style has valid texts for every occasion."""
     assert set(PACKS[language]["styles"]) == set(STYLES)
+    assert set(PACKS[language]["styles"][DEFAULT_STYLE]) == set(PLACEHOLDERS)
     for style in PACKS[language]["styles"].values():
-        assert set(style) == set(PLACEHOLDERS)
+        missing = set(PLACEHOLDERS) - set(style)
+        # Matter-of-fact means without remarks
+        assert all(occasion.startswith("remark") for occasion in missing)
         assert clean_responses(style) == style
 
 
@@ -35,7 +38,7 @@ def test_pick_language():
 
 def test_no_direct_repeat():
     """The same text never comes twice in a row."""
-    responder = Responder(PACKS, own={"light_on": ["a", "b", "c"]})
+    responder = Responder(PACKS, {"responses": {"light_on": ["a", "b", "c"]}})
     texts = [responder.choose("light_on", "en") for _ in range(50)]
     assert all(a != b for a, b in itertools.pairwise(texts))
 
@@ -43,7 +46,7 @@ def test_no_direct_repeat():
 def test_silent_missing_and_unfillable():
     """A minus is silence; texts with unknown values are not used."""
     responder = Responder(
-        PACKS, own={"light_on": ["-"], "cover_open": ["{area} opens"]}
+        PACKS, {"responses": {"light_on": ["-"], "cover_open": ["{area} opens"]}}
     )
     assert responder.choose("light_on", "en") == ""
     assert responder.choose("cover_open", "en") is None
@@ -91,3 +94,20 @@ def test_chatter(language, text, mode, expected):
     """Scraps are recognized, questions and commands are not."""
     fillers = PACKS[language]["fillers"]
     assert is_chatter(text, mode=mode, fillers=fillers, max_words=30) is expected
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Alexa, stopp.", "stopp."),
+        (" Alexa stoppt den Rollladen.", "stoppt den Rollladen."),
+        ("Okay Nabu, Licht an", "Licht an"),
+        ("Alexa", "Alexa"),
+        ("Alexas Lampe an", "Alexas Lampe an"),
+        ("Sprich wie Jarvis", "Sprich wie Jarvis"),
+    ],
+)
+def test_wake_word(text, expected):
+    """Said again in the middle of a conversation."""
+    pack = load_languages()["de"]
+    assert without_wake_word(text, pack) == expected

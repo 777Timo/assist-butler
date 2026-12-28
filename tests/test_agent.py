@@ -42,6 +42,7 @@ async def test_all_lights(home, setup_butler):
     """Switching everything off gets its own text."""
     async_mock_service(home, "light", "turn_off")
     await setup_butler(style="neutral")
+    home.states.async_set("light.lamp", "on", {"friendly_name": "Lamp"})
     assert await say(home, "turn off all the lights") == "All lights are off."
     assert await say(home, "turn off the lights in the kitchen") == "The light is off."
 

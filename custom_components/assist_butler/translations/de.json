@@ -29,13 +29,15 @@
         "title": "Assist Butler",
         "menu_options": {
           "phrases": "Eigene Sätze",
+          "announcements": "Ansagen",
           "my_devices": "Geräte",
           "manner": "Stil und KI",
           "improve": "Testen und verbessern"
         },
         "menu_option_descriptions": {
           "phrases": "„Wir gehen ins Bett“: Du bestimmst, was passiert",
-          "my_devices": "Was der Butler lesen, anbieten und benutzen darf",
+          "announcements": "Für Automationen und Node-RED, per Nummer",
+          "my_devices": "Musik, und was der Butler lesen und benutzen darf",
           "manner": "Wie er klingt, wer ihm hilft, Fernseher leiser",
           "improve": "Nachsehen, wer einen Satz versteht"
         }
@@ -45,11 +47,17 @@
         "data": {
           "style": "Antwortstil",
           "unrecognized": "Wenn etwas nicht verstanden wurde",
-          "assistants": "Sprachassistenten"
+          "assistants": "Sprachassistenten",
+          "remarks_share": "Sprüche",
+          "ask_more_share": "Nachfragen",
+          "offer_daylight": "Geschlossene Rollläden anbieten"
         },
         "data_description": {
           "unrecognized": "Auch bei „Kurz antworten“ bleiben erkannte Gesprächsfetzen still.",
-          "assistants": "Der Butler wird dort als Gesprächsagent eingetragen und „Befehle bevorzugt lokal verarbeiten“ ausgeschaltet. Die bisherigen Einstellungen kommen zurück, wenn du den Haken entfernst oder die Integration löschst."
+          "assistants": "Der Butler wird dort als Gesprächsagent eingetragen und „Befehle bevorzugt lokal verarbeiten“ ausgeschaltet. Die bisherigen Einstellungen kommen zurück, wenn du den Haken entfernst oder die Integration löschst.",
+          "remarks_share": "Wie oft nach „Licht ist an“ noch ein Spruch kommt. Bei Fehlern kommt nie einer.",
+          "ask_more_share": "Wie oft er danach fragt, ob du noch etwas brauchst, und zuhört. Nicht, wenn gerade Musik startet.",
+          "offer_daylight": "Bei „heller“ am Tag, wenn im Raum ein Rollladen zu ist. Sonst geht es gleich um die Lampen."
         },
         "sections": {
           "advanced": {
@@ -154,6 +162,7 @@
           "covers": "Rollläden",
           "devices": "Geräte, Szenen und Heizung",
           "media": "Musik",
+          "remarks": "Sprüche und Nachfragen",
           "other": "Timer, Listen und Fehler",
           "write": "Antworten schreiben lassen",
           "import": "Antworten importieren",
@@ -170,13 +179,17 @@
           "light_all_on": "Alle Lichter an",
           "light_all_off": "Alle Lichter aus",
           "light_brightness": "Helligkeit geändert",
-          "light_color": "Lichtfarbe geändert"
+          "light_color": "Lichtfarbe geändert",
+          "light_already_on": "Licht war schon an",
+          "light_already_off": "Licht war schon aus"
         },
         "data_description": {
           "light_on": "Platzhalter in geschweiften Klammern: area, name",
           "light_off": "Platzhalter in geschweiften Klammern: area, name",
           "light_brightness": "Platzhalter in geschweiften Klammern: area, name, brightness",
-          "light_color": "Platzhalter in geschweiften Klammern: area, name"
+          "light_color": "Platzhalter in geschweiften Klammern: area, name",
+          "light_already_on": "Platzhalter in geschweiften Klammern: area, name",
+          "light_already_off": "Platzhalter in geschweiften Klammern: area, name"
         }
       },
       "covers": {
@@ -185,12 +198,16 @@
         "data": {
           "cover_open": "Rollladen auf",
           "cover_close": "Rollladen zu",
-          "cover_position": "Rollladen auf Position"
+          "cover_position": "Rollladen auf Position",
+          "already_open": "War schon offen",
+          "already_closed": "War schon zu"
         },
         "data_description": {
           "cover_open": "Platzhalter in geschweiften Klammern: area, name",
           "cover_close": "Platzhalter in geschweiften Klammern: area, name",
-          "cover_position": "Platzhalter in geschweiften Klammern: area, name, position"
+          "cover_position": "Platzhalter in geschweiften Klammern: area, name, position",
+          "already_open": "Platzhalter in geschweiften Klammern: area, name",
+          "already_closed": "Platzhalter in geschweiften Klammern: area, name"
         }
       },
       "devices": {
@@ -200,13 +217,21 @@
           "device_on": "Gerät an",
           "device_off": "Gerät aus",
           "scene_on": "Szene oder Skript gestartet",
-          "climate_temperature": "Temperatur eingestellt"
+          "climate_temperature": "Temperatur eingestellt",
+          "climate_range": "Temperatur nicht möglich",
+          "already_on": "War schon an",
+          "already_off": "War schon aus",
+          "already_set": "War schon so eingestellt"
         },
         "data_description": {
           "device_on": "Platzhalter in geschweiften Klammern: area, name",
           "device_off": "Platzhalter in geschweiften Klammern: area, name",
           "scene_on": "Platzhalter in geschweiften Klammern: name",
-          "climate_temperature": "Platzhalter in geschweiften Klammern: area, name, temperature"
+          "climate_temperature": "Platzhalter in geschweiften Klammern: area, name, temperature",
+          "climate_range": "Platzhalter in geschweiften Klammern: min, max",
+          "already_on": "Platzhalter in geschweiften Klammern: area, name",
+          "already_off": "Platzhalter in geschweiften Klammern: area, name",
+          "already_set": "Platzhalter in geschweiften Klammern: area, name"
         }
       },
       "media": {
@@ -217,7 +242,20 @@
           "media_previous": "Voriger Titel",
           "media_pause": "Musik angehalten",
           "media_resume": "Musik läuft weiter",
-          "volume": "Lautstärke geändert"
+          "volume": "Lautstärke geändert",
+          "volume_up": "Lauter",
+          "volume_down": "Leiser",
+          "volume_max": "Lauter geht nicht",
+          "volume_min": "Leiser geht nicht",
+          "music_play": "Musik startet",
+          "music_stop": "Musik aus",
+          "music_nothing": "Es läuft nichts",
+          "music_running": "Musik läuft schon",
+          "music_not_found": "Nichts gefunden"
+        },
+        "data_description": {
+          "music_play": "Platzhalter in geschweiften Klammern: title",
+          "music_not_found": "Platzhalter in geschweiften Klammern: title"
         }
       },
       "other": {
@@ -244,7 +282,19 @@
           "forgotten": "Falsch verstanden, wird vergessen",
           "phrase_done": "Eigene Routine gestartet",
           "thinking_home": "Nachdenken, übers Zuhause",
-          "thinking_agent": "Nachdenken, alles andere"
+          "thinking_agent": "Nachdenken, alles andere",
+          "style_changed": "Stil gewechselt",
+          "style_list": "Welche Stile es gibt",
+          "style_unknown": "Stil gibt es nicht",
+          "ask_room": "Rückfrage nach dem Raum",
+          "ask_which": "Rückfrage, welche Lampe",
+          "ask_which_many": "Rückfrage, welche von vielen Lampen",
+          "ask_turn_on": "Rückfrage, ob er einschalten soll",
+          "ask_other": "Nicht dimmbar, anderer Vorschlag",
+          "ask_meant": "Gehörtes passt nicht zur Frage",
+          "ask_open": "Angebot, den Rollladen zu öffnen",
+          "cannot_dim": "Nicht dimmbar",
+          "nothing_on": "Schon alles aus"
         },
         "data_description": {
           "list_add": "Platzhalter in geschweiften Klammern: item",
@@ -252,7 +302,16 @@
           "offer_reading": "Platzhalter in geschweiften Klammern: name",
           "offer_reading_choice": "Platzhalter in geschweiften Klammern: name, other",
           "offer_switching": "Platzhalter in geschweiften Klammern: name",
-          "ask_what": "Platzhalter in geschweiften Klammern: name"
+          "ask_what": "Platzhalter in geschweiften Klammern: name",
+          "style_changed": "Platzhalter in geschweiften Klammern: name",
+          "style_list": "Platzhalter in geschweiften Klammern: styles",
+          "style_unknown": "Platzhalter in geschweiften Klammern: name, styles",
+          "ask_which": "Platzhalter in geschweiften Klammern: names",
+          "ask_turn_on": "Platzhalter in geschweiften Klammern: name",
+          "ask_other": "Platzhalter in geschweiften Klammern: name, other",
+          "ask_meant": "Platzhalter in geschweiften Klammern: sentence",
+          "ask_open": "Platzhalter in geschweiften Klammern: name",
+          "cannot_dim": "Platzhalter in geschweiften Klammern: name"
         }
       },
       "export": {
@@ -296,18 +355,35 @@
           "light_all_off": "Alle Lichter aus",
           "light_brightness": "Helligkeit geändert",
           "light_color": "Lichtfarbe geändert",
+          "light_already_on": "Licht war schon an",
+          "light_already_off": "Licht war schon aus",
           "cover_open": "Rollladen auf",
           "cover_close": "Rollladen zu",
           "cover_position": "Rollladen auf Position",
+          "already_open": "War schon offen",
+          "already_closed": "War schon zu",
           "device_on": "Gerät an",
           "device_off": "Gerät aus",
           "scene_on": "Szene oder Skript gestartet",
           "climate_temperature": "Temperatur eingestellt",
+          "climate_range": "Temperatur nicht möglich",
+          "already_on": "War schon an",
+          "already_off": "War schon aus",
+          "already_set": "War schon so eingestellt",
           "media_next": "Nächster Titel",
           "media_previous": "Voriger Titel",
           "media_pause": "Musik angehalten",
           "media_resume": "Musik läuft weiter",
           "volume": "Lautstärke geändert",
+          "volume_up": "Lauter",
+          "volume_down": "Leiser",
+          "volume_max": "Lauter geht nicht",
+          "volume_min": "Leiser geht nicht",
+          "music_play": "Musik startet",
+          "music_stop": "Musik aus",
+          "music_nothing": "Es läuft nichts",
+          "music_running": "Musik läuft schon",
+          "music_not_found": "Nichts gefunden",
           "timer_cancel": "Timer gestoppt",
           "timer_pause": "Timer angehalten",
           "timer_resume": "Timer läuft weiter",
@@ -329,21 +405,57 @@
           "phrase_done": "Eigene Routine gestartet",
           "thinking_home": "Nachdenken, übers Zuhause",
           "thinking_agent": "Nachdenken, alles andere",
-          "mode": "Vorhandene eigene Antworten"
+          "mode": "Vorhandene eigene Antworten",
+          "style_changed": "Stil gewechselt",
+          "style_list": "Welche Stile es gibt",
+          "style_unknown": "Stil gibt es nicht",
+          "remark_light_on": "Spruch: Licht an",
+          "remark_light_off": "Spruch: Licht aus",
+          "remark_light": "Spruch: Helligkeit und Farbe",
+          "remark_cover_open": "Spruch: Rollladen auf",
+          "remark_cover_close": "Spruch: Rollladen zu",
+          "remark_device_on": "Spruch: Gerät an",
+          "remark_device_off": "Spruch: Gerät aus",
+          "remark_climate": "Spruch: Temperatur",
+          "remark_music": "Spruch: Musik startet",
+          "remark": "Spruch: passt immer",
+          "ask_more": "Nachfrage, ob noch etwas ist",
+          "ask_room": "Rückfrage nach dem Raum",
+          "ask_which": "Rückfrage, welche Lampe",
+          "ask_which_many": "Rückfrage, welche von vielen Lampen",
+          "ask_turn_on": "Rückfrage, ob er einschalten soll",
+          "ask_other": "Nicht dimmbar, anderer Vorschlag",
+          "ask_meant": "Gehörtes passt nicht zur Frage",
+          "ask_open": "Angebot, den Rollladen zu öffnen",
+          "cannot_dim": "Nicht dimmbar",
+          "nothing_on": "Schon alles aus"
         },
         "data_description": {
           "light_on": "Platzhalter in geschweiften Klammern: area, name",
           "light_off": "Platzhalter in geschweiften Klammern: area, name",
           "light_brightness": "Platzhalter in geschweiften Klammern: area, name, brightness",
           "light_color": "Platzhalter in geschweiften Klammern: area, name",
+          "light_already_on": "Platzhalter in geschweiften Klammern: area, name",
+          "light_already_off": "Platzhalter in geschweiften Klammern: area, name",
           "cover_open": "Platzhalter in geschweiften Klammern: area, name",
           "cover_close": "Platzhalter in geschweiften Klammern: area, name",
           "cover_position": "Platzhalter in geschweiften Klammern: area, name, position",
+          "already_open": "Platzhalter in geschweiften Klammern: area, name",
+          "already_closed": "Platzhalter in geschweiften Klammern: area, name",
           "device_on": "Platzhalter in geschweiften Klammern: area, name",
           "device_off": "Platzhalter in geschweiften Klammern: area, name",
           "scene_on": "Platzhalter in geschweiften Klammern: name",
           "climate_temperature": "Platzhalter in geschweiften Klammern: area, name, temperature",
-          "list_add": "Platzhalter in geschweiften Klammern: item"
+          "climate_range": "Platzhalter in geschweiften Klammern: min, max",
+          "already_on": "Platzhalter in geschweiften Klammern: area, name",
+          "already_off": "Platzhalter in geschweiften Klammern: area, name",
+          "already_set": "Platzhalter in geschweiften Klammern: area, name",
+          "list_add": "Platzhalter in geschweiften Klammern: item",
+          "music_play": "Platzhalter in geschweiften Klammern: title",
+          "music_not_found": "Platzhalter in geschweiften Klammern: title",
+          "style_changed": "Platzhalter in geschweiften Klammern: name",
+          "style_list": "Platzhalter in geschweiften Klammern: styles",
+          "style_unknown": "Platzhalter in geschweiften Klammern: name, styles"
         }
       },
       "phrase": {
@@ -526,6 +638,10 @@
           "never_labels": "Gilt für Einträge, Geräte und ganze Bereiche und hat Vorrang. Der Butler liest sie nicht vor, bietet sie nicht an und verwendet sie nicht in Bausteinen. Was für Assist freigegeben ist, kann Home Assistant trotzdem schalten. Das änderst du unter **Einstellungen > Sprachassistenten > Freigeben**."
         }
       },
+      "checkup": {
+        "title": "Zuhause prüfen",
+        "description": "Damit Sprachbefehle klappen, braucht es drei Dinge: Das Gerät ist für Assist freigegeben, hat einen Bereich, und sein Name ist eindeutig. Diese Seite zeigt nur an und ändert nichts.\n\n{result}\n\nFreigeben kannst du unter **Einstellungen > Sprachassistenten > Freigeben**. Den Bereich legst du in den Einstellungen des Geräts fest, auch beim Sprachgerät selbst."
+      },
       "exposure": {
         "title": "Freigaben prüfen",
         "description": "Vergleicht die Freigaben für Assist mit deinen Ausschlüssen. Was freigegeben ist, kann Home Assistant schalten, auch wenn der Butler es in Ruhe lässt. Tore, Türen und Schlösser erkennt er an Art und Namen, schau also auch selbst nach.\n\n{result}",
@@ -539,12 +655,18 @@
       "my_devices": {
         "title": "Geräte",
         "menu_options": {
+          "music": "Musik und Radio",
+          "voices": "Lautsprecher je Sprachgerät",
+          "climate": "Heizung und Klima",
           "readable": "Lesbare Werte und Vorschläge",
           "exposure": "Freigaben prüfen",
           "labels": "Labels",
           "back": "← Zurück"
         },
         "menu_option_descriptions": {
+          "music": "„Spiele …“, „Radio an“, „leiser“",
+          "voices": "Wo Musik läuft und was beim Zuhören leiser wird",
+          "climate": "„Stell die Garage auf 21 Grad“, „Klima aus“",
           "readable": "Für Fragen zum Zuhause",
           "exposure": "Findet Tore, Türen und Schlösser, die Assist schalten kann",
           "labels": "Mit Labels aus Home Assistant erlauben und ausschließen"
@@ -554,6 +676,7 @@
         "title": "Stil und KI",
         "menu_options": {
           "general": "Stil und Verhalten",
+          "styles": "Eigene Stile",
           "interpreter": "KI",
           "responses": "Eigene Antworten",
           "quieter": "Fernseher und Musik leiser",
@@ -561,6 +684,7 @@
         },
         "menu_option_descriptions": {
           "general": "Klang, Stille und Sprachassistenten",
+          "styles": "Pirat, Roboter, Oma: mit KI oder von Hand",
           "interpreter": "Für freie Sätze und Fragen",
           "responses": "Schreiben, schreiben lassen, teilen",
           "quieter": "Solange du mit einem Satelliten sprichst"
@@ -571,12 +695,14 @@
         "menu_options": {
           "missed": "Nicht verstanden",
           "test": "Satz testen",
+          "checkup": "Zuhause prüfen",
           "learned": "Gelernte Sätze",
           "back": "← Zurück"
         },
         "menu_option_descriptions": {
           "missed": "Sag, was gemeint war, dann klappt es beim nächsten Mal",
           "test": "Schaltet nichts und fragt keine KI",
+          "checkup": "Findet Geräte ohne Bereich und doppelte Namen",
           "learned": "Laufen, ohne die KI zu fragen"
         }
       },
@@ -601,6 +727,197 @@
         "data_description": {
           "command": "Zum Beispiel „Schalte das Licht in der Küche an“. Steht hier etwas, gilt es statt der Auswahl oben."
         }
+      },
+      "music": {
+        "title": "Musik und Radio",
+        "description": "Sag zum Beispiel „Spiele Nena“, „Radio an“, „nächstes Lied“, „leiser“ oder „Musik aus“. Gespielt wird im selben Raum, oder dort, wo du es sagst: „Spiele Nena in der Küche“.\n\nDeine eigenen Automationen haben Vorrang.",
+        "data": {
+          "music_players": "Lautsprecher",
+          "stations": "Radiosender"
+        },
+        "data_description": {
+          "music_players": "Ohne Lautsprecher ist die Musik aus. Sprachgerät und Lautsprecher müssen demselben Bereich zugeordnet sein. Sind mehrere in einem Raum, spielt der oberste. Um nach Musik zu suchen, muss er das können, zum Beispiel über Music Assistant.",
+          "stations": "Je Zeile: Name = Adresse. Weitere Namen mit Komma, zum Beispiel „Mein Sender, Rock = https://…“. „Radio an“ startet den ersten."
+        }
+      },
+      "voices": {
+        "title": "Lautsprecher je Sprachgerät",
+        "description": "Normalerweise zählt, was im selben Raum steht. Hier legst du es für ein Sprachgerät genau fest.\n\n{list}",
+        "data": {
+          "satellite": "Sprachgerät"
+        }
+      },
+      "voice": {
+        "title": "{name}",
+        "description": "Beide Felder sind freiwillig. Was leer bleibt, richtet sich nach dem Raum.",
+        "data": {
+          "play": "Musik abspielen auf",
+          "quiet": "Beim Zuhören leiser stellen"
+        },
+        "data_description": {
+          "play": "Auch „lauter“, „leiser“ und „Stopp“ gelten für diesen Lautsprecher.",
+          "quiet": "Zum Beispiel der Fernseher oder die Box, auf der die Musik läuft. Wie leise, stellst du je Gerät mit einer eigenen Entität ein. Das Sprachgerät selbst gehört nicht hierher, sonst wird auch seine Antwort leise."
+        }
+      },
+      "climate": {
+        "title": "Heizung und Klima",
+        "description": "Sag zum Beispiel „Stell die Garage auf 21 Grad“, „Heizung auf 20,5 Grad“ oder „Klima aus“. Ohne Raum ist der gemeint, in dem du sprichst. Ist das Gerät aus, wird es eingeschaltet und heizt, bei „Kühle …“ kühlt es.\n\nDeine eigenen Automationen haben Vorrang.",
+        "data": {
+          "climate_devices": "Geräte"
+        },
+        "data_description": {
+          "climate_devices": "Nur diese Geräte schaltet der Butler selbst. Stehen mehrere in einem Raum, gilt das oberste. Für alle anderen ist weiter Home Assistant zuständig."
+        }
+      },
+      "styles": {
+        "title": "Eigene Stile",
+        "description": "Such einen Stil zum Bearbeiten aus, leg einen neuen an oder importiere einen.",
+        "data": {
+          "own_style": "Stil"
+        }
+      },
+      "own_style": {
+        "title": "Eigener Stil",
+        "description": "Danach kannst du sagen: „Sprich wie ein Pirat“ und „Rede wieder normal“. Umschalten geht auch mit der Auswahl-Entität „Stil“.\n\n{written}",
+        "data": {
+          "name": "Name",
+          "about": "In wenigen Worten",
+          "sound": "Wie soll er klingen?",
+          "base": "Grundstil",
+          "ai_task": "Texte jetzt schreiben lassen von",
+          "texts": "Texte",
+          "use": "Diesen Stil jetzt benutzen",
+          "remove": "Diesen Stil löschen"
+        },
+        "data_description": {
+          "name": "So sprichst du ihn an, zum Beispiel „Pirat“.",
+          "sound": "Zum Beispiel: wie ein gut gelaunter Pirat, kurz und frech. Danach richtet sich auch die KI, wenn sie Fragen beantwortet.",
+          "base": "Von ihm kommen alle Texte, die unten fehlen, und ob du mit „du“ oder „Sie“ angesprochen wirst.",
+          "ai_task": "Freiwillig. Die KI bekommt nur die Beschreibung, nichts über dein Zuhause, und ersetzt die Texte unten. Du siehst sie, bevor gespeichert wird. Das kann bis zu zwei Minuten dauern.",
+          "texts": "Im selben Format wie bei „Antworten exportieren“. Was fehlt, kommt aus dem Grundstil.",
+          "about": "Steht in der Liste der Stile, zum Beispiel „rau, aber herzlich“."
+        }
+      },
+      "import_style": {
+        "title": "Stil importieren",
+        "description": "Wähle eine Datei oder füge den Text ein. Danach siehst du alles noch einmal, bevor gespeichert wird. Gibt es schon einen eigenen Stil mit diesem Namen, wird er beim Speichern ersetzt.",
+        "data": {
+          "file": "Datei",
+          "content": "Text"
+        },
+        "data_description": {
+          "file": "Eine Datei hat Vorrang vor dem Text."
+        }
+      },
+      "export_style": {
+        "title": "Stil exportieren",
+        "description": "Auch die eingebauten Stile gehen, zum Beispiel als Vorlage.",
+        "data": {
+          "style": "Stil"
+        }
+      },
+      "style_text": {
+        "title": "Stil zum Kopieren",
+        "description": "Kopiere den Text und speichere ihn als Datei mit der Endung .yaml. Name, Grundstil und Beschreibung für die KI stehen oben. Hier wird nichts gespeichert.",
+        "data": {
+          "content": "Text"
+        }
+      },
+      "remarks": {
+        "title": "Sprüche und Nachfragen",
+        "description": "Mehrere Antworten je Anlass werden zufällig abgewechselt. Leer: Text aus dem gewählten Stil. Nur ein Minuszeichen (-): ausführen, aber nichts sagen.",
+        "data": {
+          "remark_light_on": "Spruch: Licht an",
+          "remark_light_off": "Spruch: Licht aus",
+          "remark_light": "Spruch: Helligkeit und Farbe",
+          "remark_cover_open": "Spruch: Rollladen auf",
+          "remark_cover_close": "Spruch: Rollladen zu",
+          "remark_device_on": "Spruch: Gerät an",
+          "remark_device_off": "Spruch: Gerät aus",
+          "remark_climate": "Spruch: Temperatur",
+          "remark_music": "Spruch: Musik startet",
+          "remark": "Spruch: passt immer",
+          "ask_more": "Nachfrage, ob noch etwas ist"
+        }
+      },
+      "announcements": {
+        "title": "Ansagen",
+        "description": "Jede Ansage hat eine Nummer. Automationen und Node-RED geben nur diese Nummer an, alles andere legst du hier fest.",
+        "menu_options": {
+          "announcement_new": "+ Neue Ansage",
+          "sequence_new": "+ Neuer Ablauf",
+          "announcement_pick": "Ändern oder ausprobieren",
+          "quiet_hours": "Ruhezeit",
+          "back": "← Zurück"
+        },
+        "menu_option_descriptions": {
+          "announcement_new": "„Die Spülmaschine ist fertig“",
+          "sequence_new": "Mehrere Ansagen hintereinander",
+          "quiet_hours": "Dann kommen nur die wichtigen"
+        }
+      },
+      "announcement_pick": {
+        "title": "Ändern oder ausprobieren",
+        "data": {
+          "announcement": "Ansage"
+        }
+      },
+      "announcement_edit": {
+        "title": "Ansage",
+        "data": {
+          "name": "Name",
+          "texts": "Texte",
+          "satellites": "Sprachgeräte",
+          "chime": "Ton vorher",
+          "remark": "Spruch anhängen",
+          "important": "Auch in der Ruhezeit"
+        },
+        "data_description": {
+          "texts": "Bei mehreren Texten wechselt er ab. Ein Wort in geschweiften Klammern ist ein Platzhalter, den die Automation füllt, zum Beispiel der Name eines Fensters.",
+          "satellites": "Leer: alle.",
+          "remark": "Einer, der zum gewählten Stil passt."
+        }
+      },
+      "sequence_edit": {
+        "title": "Ablauf",
+        "data": {
+          "name": "Name",
+          "items": "Ansagen",
+          "any": "Nur eine davon, zufällig",
+          "satellites": "Sprachgeräte",
+          "chime": "Ton vorher",
+          "remark": "Spruch anhängen",
+          "important": "Auch in der Ruhezeit"
+        },
+        "data_description": {
+          "items": "Gesprochen wird in der Reihenfolge, in der du sie auswählst. Sprachgeräte, Ton und Ruhezeit gelten von hier, nicht aus den einzelnen Ansagen.",
+          "satellites": "Leer: alle.",
+          "remark": "Einer, der zum gewählten Stil passt."
+        }
+      },
+      "announcement": {
+        "title": "Ansage",
+        "description": "{overview}",
+        "menu_options": {
+          "announcement_try": "▶ Jetzt ansagen",
+          "announcement_edit": "Ändern",
+          "sequence_edit": "Ändern",
+          "announcement_save": "💾 Speichern",
+          "announcement_delete": "🗑 Löschen"
+        }
+      },
+      "announcement_delete": {
+        "title": "Ansage löschen",
+        "description": "„{name}“ wirklich löschen? Automationen mit dieser Nummer melden dann einen Fehler. Die Nummer wird nicht neu vergeben."
+      },
+      "quiet_hours": {
+        "title": "Ruhezeit",
+        "description": "In dieser Zeit kommen nur Ansagen mit **Auch in der Ruhezeit**. Die anderen entfallen und werden nicht nachgeholt.",
+        "data": {
+          "quiet_on": "Ruhezeit verwenden",
+          "quiet_from": "Von",
+          "quiet_to": "Bis"
+        }
       }
     },
     "error": {
@@ -617,7 +934,11 @@
       "no_sentence": "Mindestens ein Satz wird gebraucht.",
       "gate": "Tore, Türen und Schlösser gibt es hier nicht als Baustein: {text}. Wenn du sicher bist, nimm „Weitere Aktionen“.",
       "no_number": "Hier fehlt eine Zahl.",
-      "unknown_command": "Auch diesen Satz versteht Home Assistant nicht. Versuch es mit anderen Worten."
+      "unknown_command": "Auch diesen Satz versteht Home Assistant nicht. Versuch es mit anderen Worten.",
+      "invalid_station": "Diese Zeile passt nicht: „{text}“. Schreib sie so: Name = https://…",
+      "invalid_name": "Der Name ist schon vergeben oder enthält Zeichen, die nicht gehen. Erlaubt sind Buchstaben, Ziffern, Leerzeichen und Bindestriche.",
+      "no_text": "Mindestens ein Text wird gebraucht.",
+      "no_items": "Wähle mindestens eine Ansage aus."
     }
   },
   "selector": {
@@ -687,6 +1008,13 @@
         "keep": "Nur die Temperatur ändern",
         "off": "Ausschalten"
       }
+    },
+    "own_style": {
+      "options": {
+        "new": "Neuer Stil",
+        "import": "Aus Datei importieren",
+        "export": "Exportieren"
+      }
     }
   },
   "services": {
@@ -707,11 +1035,38 @@
           "description": "Vor der Frage einen Ton abspielen."
         }
       }
+    },
+    "announce": {
+      "name": "Ansage abspielen",
+      "description": "Spricht eine Ansage aus dem Butler. Wartet bis zu einer Minute, wenn am Sprachgerät gerade gesprochen wird. Ergebnis: der Text und je Sprachgerät spoken, quiet_hours, repeated, busy, unavailable oder failed.",
+      "fields": {
+        "preset": {
+          "name": "Ansage",
+          "description": "Ihre Nummer."
+        },
+        "values": {
+          "name": "Werte",
+          "description": "Was für die Platzhalter eingesetzt wird."
+        },
+        "entity_id": {
+          "name": "Andere Sprachgeräte",
+          "description": "Statt der im Butler festgelegten."
+        }
+      }
     }
   },
   "exceptions": {
     "not_loaded": {
       "message": "Assist Butler ist nicht geladen."
+    },
+    "unknown_announcement": {
+      "message": "Es gibt keine Ansage mit der Nummer {number}."
+    },
+    "missing_value": {
+      "message": "„{name}“ braucht einen Wert für: {missing}."
+    },
+    "empty_announcement": {
+      "message": "„{name}“ enthält nichts zum Ansagen."
     }
   },
   "entity": {
@@ -723,6 +1078,22 @@
     "number": {
       "quiet_level": {
         "name": "Leise-Lautstärke {player}"
+      },
+      "remarks_share": {
+        "name": "Sprüche"
+      },
+      "ask_more_share": {
+        "name": "Nachfragen"
+      }
+    },
+    "select": {
+      "style": {
+        "name": "Stil",
+        "state": {
+          "neutral": "Sachlich",
+          "casual": "Locker",
+          "butler": "Butler"
+        }
       }
     }
   }

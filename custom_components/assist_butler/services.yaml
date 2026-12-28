@@ -16,3 +16,22 @@ ask_yes_no:
       default: true
       selector:
         boolean:
+announce:
+  fields:
+    preset:
+      required: true
+      example: 3
+      selector:
+        number:
+          min: 1
+          mode: box
+    values:
+      example: '{"window": "Kitchen"}'
+      selector:
+        object:
+    entity_id:
+      selector:
+        entity:
+          multiple: true
+          filter:
+            domain: assist_satellite

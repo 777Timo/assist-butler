@@ -192,8 +192,8 @@ async def test_rewritten_command(home, setup_butler, ai, light_on, desk):
 @pytest.mark.parametrize(
     ("answer", "kind", "expected"),
     [
-        ("it is it", "chatter", "I did not understand that."),
-        ("it is it", "unclear", "I did not understand that."),
+        ("it is it", "chatter", "I did not understand that. Which room?"),
+        ("it is it", "unclear", "I did not understand that. Which room?"),
         ("no", "chatter", ""),
         ("no", "unclear", ""),
     ],

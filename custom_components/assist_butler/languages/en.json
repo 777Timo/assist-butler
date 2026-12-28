@@ -99,6 +99,9 @@
     "nah",
     "later"
   ],
+  "again": [
+    "again"
+  ],
   "refers_back": [
     "again",
     "too",
@@ -147,6 +150,36 @@
       "temperature"
     ]
   },
+  "topics": {
+    "light": [
+      "light",
+      "lamp",
+      "bright",
+      "darker",
+      "dimm"
+    ],
+    "cover": [
+      "shutter",
+      "blind",
+      "curtain",
+      "awning",
+      "shade"
+    ],
+    "climate": [
+      "temperature",
+      "heating",
+      "thermostat",
+      "degree"
+    ],
+    "media_player": [
+      "music",
+      "radio",
+      "volume",
+      "louder",
+      "quieter",
+      "song"
+    ]
+  },
   "ask": [
     "ask"
   ],
@@ -175,6 +208,12 @@
       "light_color": [
         "Light color is set."
       ],
+      "light_already_on": [
+        "The light is already on."
+      ],
+      "light_already_off": [
+        "The light is already off."
+      ],
       "cover_open": [
         "Opening."
       ],
@@ -183,6 +222,12 @@
       ],
       "cover_position": [
         "Moving to position."
+      ],
+      "already_open": [
+        "Already open."
+      ],
+      "already_closed": [
+        "Already closed."
       ],
       "device_on": [
         "Turned on."
@@ -195,6 +240,15 @@
       ],
       "climate_temperature": [
         "Set to {temperature} degrees."
+      ],
+      "already_on": [
+        "Already on."
+      ],
+      "already_off": [
+        "Already off."
+      ],
+      "already_set": [
+        "Already set."
       ],
       "media_next": [
         "Next track."
@@ -210,6 +264,33 @@
       ],
       "volume": [
         "Volume is set."
+      ],
+      "volume_up": [
+        "Louder."
+      ],
+      "volume_down": [
+        "Quieter."
+      ],
+      "volume_max": [
+        "That is as loud as it gets."
+      ],
+      "volume_min": [
+        "That is as quiet as it gets."
+      ],
+      "music_play": [
+        "{title}."
+      ],
+      "music_stop": [
+        "The music is off."
+      ],
+      "music_nothing": [
+        "No music is playing."
+      ],
+      "music_running": [
+        "Already playing."
+      ],
+      "music_not_found": [
+        "Nothing found for {title}."
       ],
       "timer_cancel": [
         "Timer canceled."
@@ -279,6 +360,49 @@
         "One moment.",
         "Thinking.",
         "Just a moment."
+      ],
+      "climate_range": [
+        "{min} to {max} degrees are possible."
+      ],
+      "style_changed": [
+        "Style {name}."
+      ],
+      "style_list": [
+        "Available: {styles}."
+      ],
+      "style_unknown": [
+        "There is no style {name}. Available: {styles}."
+      ],
+      "ask_more": [
+        "Anything else?",
+        "Can I do anything else?"
+      ],
+      "ask_room": [
+        "In which room?"
+      ],
+      "ask_which": [
+        "{names} or all of them?"
+      ],
+      "ask_which_many": [
+        "All of them or a certain one?"
+      ],
+      "ask_turn_on": [
+        "Should I turn on {name}?"
+      ],
+      "ask_other": [
+        "I can't dim {name}. Should I take {other}?"
+      ],
+      "ask_meant": [
+        "That sounded like \"{sentence}\". Is that right?"
+      ],
+      "ask_open": [
+        "Should I open {name}?"
+      ],
+      "cannot_dim": [
+        "I can't dim {name}."
+      ],
+      "nothing_on": [
+        "Everything is off here."
       ]
     },
     "casual": {
@@ -311,6 +435,14 @@
         "Nice.",
         "Looking good."
       ],
+      "light_already_on": [
+        "The light's on already. What else can I do?",
+        "It's on already. Anything else?"
+      ],
+      "light_already_off": [
+        "The light's off already. What else can I do?",
+        "It's off already. Anything else?"
+      ],
       "cover_open": [
         "Sure thing, going up.",
         "Yep, opening."
@@ -322,6 +454,12 @@
       "cover_position": [
         "Sure thing, on its way.",
         "Yep, on it."
+      ],
+      "already_open": [
+        "It's open already. What else can I do?"
+      ],
+      "already_closed": [
+        "It's closed already. What else can I do?"
       ],
       "device_on": [
         "Sure thing, it's on.",
@@ -341,6 +479,15 @@
         "Sure thing, {temperature} degrees.",
         "{temperature} degrees, you got it."
       ],
+      "already_on": [
+        "It's on already. What else can I do?"
+      ],
+      "already_off": [
+        "It's off already. What else can I do?"
+      ],
+      "already_set": [
+        "It's like that already. What else can I do?"
+      ],
       "media_next": [
         "Next one.",
         "Moving on."
@@ -359,6 +506,36 @@
       "volume": [
         "No problem.",
         "There we go."
+      ],
+      "volume_up": [
+        "Sure thing, louder.",
+        "More of that."
+      ],
+      "volume_down": [
+        "Sure thing, quieter."
+      ],
+      "volume_max": [
+        "That's as loud as it gets."
+      ],
+      "volume_min": [
+        "That's as quiet as it gets."
+      ],
+      "music_play": [
+        "Sure thing, {title}.",
+        "{title}, here we go."
+      ],
+      "music_stop": [
+        "Sure thing, music's off.",
+        "And silence."
+      ],
+      "music_nothing": [
+        "There's nothing playing. Anything else?"
+      ],
+      "music_running": [
+        "It's playing already."
+      ],
+      "music_not_found": [
+        "Can't find {title}. Something else?"
       ],
       "timer_cancel": [
         "Timer's gone.",
@@ -463,6 +640,94 @@
         "Let me get this right.",
         "Hold that thought.",
         "Thinking."
+      ],
+      "climate_range": [
+        "It only does {min} to {max} degrees."
+      ],
+      "style_changed": [
+        "Sure thing, {name} from now on."
+      ],
+      "style_list": [
+        "I can do {styles}."
+      ],
+      "style_unknown": [
+        "I don't know {name}. I can do {styles}."
+      ],
+      "remark_light_on": [
+        "Nice and bright.",
+        "There you are."
+      ],
+      "remark_light_off": [
+        "Cozy.",
+        "Saves power."
+      ],
+      "remark_light": [
+        "Looks good.",
+        "Suits the room."
+      ],
+      "remark_cover_open": [
+        "Hello, world.",
+        "What a view."
+      ],
+      "remark_cover_close": [
+        "Nobody's watching now.",
+        "All snug."
+      ],
+      "remark_device_on": [
+        "Have fun with it.",
+        "Purrs like a kitten."
+      ],
+      "remark_device_off": [
+        "It earned a break.",
+        "Peace and quiet."
+      ],
+      "remark_climate": [
+        "Almost comfy.",
+        "Won't be long."
+      ],
+      "remark_music": [
+        "Good choice.",
+        "My foot is tapping."
+      ],
+      "remark": [
+        "My pleasure.",
+        "No worries.",
+        "Anytime."
+      ],
+      "ask_more": [
+        "Anything else?",
+        "What else can I do?",
+        "What else do you need?"
+      ],
+      "ask_room": [
+        "Which room?"
+      ],
+      "ask_which": [
+        "{names} or all of them?",
+        "Which one: {names} or all?"
+      ],
+      "ask_which_many": [
+        "All of them or just one?"
+      ],
+      "ask_turn_on": [
+        "Want me to turn on {name}?"
+      ],
+      "ask_other": [
+        "{name} only does on and off. {other} instead?"
+      ],
+      "ask_meant": [
+        "I heard \"{sentence}\". Really?",
+        "\"{sentence}\"? Do you mean that?"
+      ],
+      "ask_open": [
+        "It's bright outside. Open {name}?",
+        "Should I open {name} instead?"
+      ],
+      "cannot_dim": [
+        "{name} only does on and off."
+      ],
+      "nothing_on": [
+        "Can't get any darker, it's all off."
       ]
     },
     "butler": {
@@ -487,6 +752,12 @@
         "An excellent choice of color.",
         "Very good, the color is set."
       ],
+      "light_already_on": [
+        "The light is already on. May I do anything else?"
+      ],
+      "light_already_off": [
+        "The light is already off. May I do anything else?"
+      ],
       "cover_open": [
         "Very good, letting the world in.",
         "Opening now."
@@ -497,6 +768,12 @@
       ],
       "cover_position": [
         "Very good, it is on its way."
+      ],
+      "already_open": [
+        "It is already open."
+      ],
+      "already_closed": [
+        "It is already closed."
       ],
       "device_on": [
         "Very good, it is on.",
@@ -513,6 +790,15 @@
         "Very good, {temperature} degrees.",
         "{temperature} degrees, as requested."
       ],
+      "already_on": [
+        "It is already on."
+      ],
+      "already_off": [
+        "It is already off."
+      ],
+      "already_set": [
+        "It is already set that way."
+      ],
       "media_next": [
         "The next piece, if you please."
       ],
@@ -527,6 +813,34 @@
       ],
       "volume": [
         "Very good, the volume is set."
+      ],
+      "volume_up": [
+        "Very good, a little louder."
+      ],
+      "volume_down": [
+        "Very good, a little quieter."
+      ],
+      "volume_max": [
+        "I am afraid it does not go any louder."
+      ],
+      "volume_min": [
+        "I am afraid it does not go any quieter."
+      ],
+      "music_play": [
+        "Very good, {title}.",
+        "With pleasure, {title}."
+      ],
+      "music_stop": [
+        "The music has been silenced."
+      ],
+      "music_nothing": [
+        "No music is playing. May I do anything else?"
+      ],
+      "music_running": [
+        "The music is already playing."
+      ],
+      "music_not_found": [
+        "I could not find {title}. Would you like something else?"
       ],
       "timer_cancel": [
         "The timer has been dismissed."
@@ -611,6 +925,89 @@
         "Permit me to reflect.",
         "Let me gather my thoughts.",
         "This deserves some thought."
+      ],
+      "climate_range": [
+        "I am afraid only {min} to {max} degrees are possible."
+      ],
+      "style_changed": [
+        "Very good, {name} from now on."
+      ],
+      "style_list": [
+        "I am proficient in {styles}."
+      ],
+      "style_unknown": [
+        "I am afraid {name} is beyond me. I can offer {styles}."
+      ],
+      "remark_light_on": [
+        "May it shine upon you.",
+        "An illuminating moment."
+      ],
+      "remark_light_off": [
+        "Pleasant darkness.",
+        "The night is grateful."
+      ],
+      "remark_light": [
+        "A stylish choice.",
+        "Most tasteful."
+      ],
+      "remark_cover_open": [
+        "Do enjoy the view.",
+        "Daylight sends its regards."
+      ],
+      "remark_cover_close": [
+        "Discretion is a point of honor.",
+        "You are undisturbed now."
+      ],
+      "remark_device_on": [
+        "Always at your service.",
+        "It works to your satisfaction."
+      ],
+      "remark_device_off": [
+        "It has earned its rest.",
+        "Very good."
+      ],
+      "remark_climate": [
+        "Your comfort is close to my heart.",
+        "It will be pleasant shortly."
+      ],
+      "remark_music": [
+        "An excellent choice.",
+        "Music refines the day."
+      ],
+      "remark": [
+        "It was an honor.",
+        "With the greatest pleasure."
+      ],
+      "ask_more": [
+        "Will there be anything else?",
+        "How else may I be of service?"
+      ],
+      "ask_room": [
+        "In which room, please?"
+      ],
+      "ask_which": [
+        "{names} or all of them, if I may ask?"
+      ],
+      "ask_which_many": [
+        "All of the lights or a certain one?"
+      ],
+      "ask_turn_on": [
+        "May I turn on {name}?"
+      ],
+      "ask_other": [
+        "I am afraid {name} cannot be dimmed. Would {other} do?"
+      ],
+      "ask_meant": [
+        "I understood \"{sentence}\". Is that correct?"
+      ],
+      "ask_open": [
+        "May I open {name} to let the daylight in?"
+      ],
+      "cannot_dim": [
+        "I am afraid {name} cannot be dimmed."
+      ],
+      "nothing_on": [
+        "Everything is off already."
       ]
     }
   },
@@ -626,7 +1023,8 @@
       "Do not claim anything the occasion does not say. Do not mention which device was meant, except with a placeholder.",
       "For problems it must be clear at once that it did not work.",
       "Write placeholders exactly as given, in curly braces, and only for their occasion. At least one reply per occasion without a placeholder.",
-      "{area} and {name} are replaced by the bare name, such as \"Hallway\" or \"Reading corner\". The reply must still be correct with any name."
+      "{area} and {name} are replaced by the bare name, such as \"Hallway\" or \"Reading corner\". The reply must still be correct with any name.",
+      "Occasions that begin with remark are appended to a confirmation and must not repeat it: 4 to 8 for each, at most 10 words, this is where the character shows. The confirmations themselves stay short and clear."
     ],
     "format": "Answer with a YAML code block only, in exactly this structure. Keep the keys as they are and put every reply in quotes:"
   },
@@ -637,18 +1035,34 @@
     "light_all_off": "all lights were turned off",
     "light_brightness": "brightness was changed, brighter or darker",
     "light_color": "light color was changed",
+    "light_already_on": "lights should be turned on but were on already",
+    "light_already_off": "lights should be turned off but were off already",
     "cover_open": "a blind, curtain or awning is opening",
     "cover_close": "a blind, curtain or awning is closing",
     "cover_position": "a cover is moving to a position in percent",
+    "already_open": "a cover should open but was fully open already",
+    "already_closed": "a cover should close but was closed already",
     "device_on": "a device was turned on",
     "device_off": "a device was turned off",
     "scene_on": "a scene or script was started",
     "climate_temperature": "target temperature was set",
+    "already_on": "a device should be turned on but was on already",
+    "already_off": "a device should be turned off but was off already",
+    "already_set": "brightness, position or target temperature was as wanted already",
     "media_next": "the next track is played",
     "media_previous": "the previous track is played",
     "media_pause": "playback was paused",
     "media_resume": "playback continues",
     "volume": "volume was changed, louder or quieter",
+    "volume_up": "music was turned up",
+    "volume_down": "music was turned down",
+    "volume_max": "it cannot get any louder",
+    "volume_min": "it cannot get any quieter",
+    "music_play": "music or a radio station starts",
+    "music_stop": "music was turned off",
+    "music_nothing": "music should be stopped or controlled, but nothing is playing",
+    "music_running": "music should resume but is playing already",
+    "music_not_found": "no music was found for the request",
     "timer_cancel": "a timer was canceled",
     "timer_pause": "a timer was paused",
     "timer_resume": "a paused timer continues",
@@ -669,7 +1083,31 @@
     "forgotten": "somebody says the command before was misunderstood; the assistant will not remember that meaning",
     "phrase_done": "a routine set up by the user was started",
     "thinking_home": "an AI is still looking for the answer in the values of the home; a short sentence to bridge the silence, eight words at most. Please write many different ones",
-    "thinking_agent": "an AI is still thinking about a general question; a short sentence to bridge the silence, eight words at most. Please write many different ones"
+    "thinking_agent": "an AI is still thinking about a general question; a short sentence to bridge the silence, eight words at most. Please write many different ones",
+    "climate_range": "the wanted temperature is not possible, the device only does a certain range",
+    "style_changed": "somebody changed the way of speaking, this is said in the new style already",
+    "style_list": "somebody asks which ways of speaking there are",
+    "style_unknown": "somebody wants a way of speaking that does not exist",
+    "remark_light_on": "remark that follows \"the light is on\"",
+    "remark_light_off": "remark that follows \"the light is off\"",
+    "remark_light": "remark after the brightness or color was changed",
+    "remark_cover_open": "remark after a cover was opened",
+    "remark_cover_close": "remark after a cover was closed",
+    "remark_device_on": "remark after a device was turned on",
+    "remark_device_off": "remark after a device was turned off",
+    "remark_climate": "remark after the temperature was changed",
+    "remark_music": "remark when music starts",
+    "remark": "remark that fits any successful confirmation",
+    "ask_more": "question whether anything else is needed, ends with a question mark",
+    "ask_room": "question for the room, as there is such a device in several",
+    "ask_which": "question which of a few lights should be brighter or darker",
+    "ask_which_many": "the same question for many lights, without names",
+    "ask_turn_on": "question after \"brighter\" if no light is on that can be dimmed",
+    "ask_other": "the device cannot be dimmed, suggests another one in the room",
+    "ask_meant": "what was heard is a command for something else than the open question, asks to be sure",
+    "ask_open": "\"brighter\" by day, but a shutter in the room is closed: offers to open it. {name} is \"the shutter\" or \"the shutters\"",
+    "cannot_dim": "cannot be dimmed, and there is nothing else",
+    "nothing_on": "\"darker\", but everything is off"
   },
   "interpreter": {
     "task": "You translate spoken sentences into fixed commands for a home control system. The sentences come from speech recognition and may contain mistakes. You do not carry out anything and do not chat. Every command you write is carried out at once.",
@@ -690,7 +1128,7 @@
     "rules": [
       "If a word sounds like the name of an area or like an allowed command, it is probably a recognition mistake: use the similar name or command. If no area is mentioned, use the speaker's area. If that is unknown and needed: question.",
       "If a name fits several areas, use the speaker's area if it is one of them, otherwise question.",
-      "Translate paraphrases and indirect questions too, they are not chatter: \"too dark\" or \"I can't see a thing\" means light on, \"too bright\" means light off, \"I'm cold\" or \"I'm hot\" means changing the temperature (question for the degrees), \"did we leave anything open\" asks about the windows.",
+      "Translate paraphrases and indirect questions too, they are not chatter: \"too dark\" or \"I can't see a thing\" means light on, \"too bright\" means light off, but \"brighter\" and \"darker\" never mean on or off, only a different brightness (question for the percentage), \"I'm cold\" or \"I'm hot\" means changing the temperature (question for the degrees), \"did we leave anything open\" asks about the windows.",
       "Only switch what the sentence really asks for. All areas only if all or everywhere is explicitly meant. \"All the lights in the hall\" means the hall only.",
       "Several areas or wishes become several commands.",
       "A question changes nothing: \"Is it freezing in the bathroom?\" means \"What is the temperature in the bathroom?\", not setting it.",
@@ -699,7 +1137,8 @@
       "If there is an earlier sentence with your question, combine everything into one complete command. If the speaker declines: chatter.",
       "If the speaker confirms your reading, act on it. Never ask back if the sentence could be a conversation or a fragment: chatter or unclear.",
       "A complete question about a value or state in the home is addressed to you even if exactly one word in it makes no sense: replace it with the similar sounding one that fits. If none fits for certain: question with your reading. If several words make no sense: unclear.",
-      "Questions about what somebody did or does (\"Did you …\", \"Where do the kids sleep\") are people talking to each other: chatter."
+      "Questions about what somebody did or does (\"Did you …\", \"Where do the kids sleep\") are people talking to each other: chatter.",
+      "If the sentence names a certain lamp or device that is in none of the commands, do not switch the whole room instead. Ask what was meant."
     ],
     "hints_title": "About this home:",
     "speaker_area": "Area of the speaker",
@@ -879,6 +1318,7 @@
       "phrase": "✅ Your own sentence \"{name}\"",
       "trigger": "✅ Automation \"{name}\"",
       "trigger_any": "⚠️ Automation \"{name}\" takes any words here and heard \"{heard}\"",
+      "music": "🎵 Music: {what} on {player}",
       "intent": "✅ Home Assistant understands it: {name}",
       "no_device": "❌ Nothing exposed fits: {name}",
       "learned": "✅ Learned: {name}",
@@ -887,7 +1327,33 @@
       "ai": "🤖 Home Assistant does not know this sentence. The AI would try to translate it",
       "agent": "🤖 Home Assistant does not know this sentence. The other agent gets it",
       "nobody": "❌ Nobody understands this sentence",
-      "unknown": "❌ Home Assistant does not know this sentence"
+      "unknown": "❌ Home Assistant does not know this sentence",
+      "climate": "🌡️ Heating and air conditioning: {name} {what}",
+      "style": "🎭 Change the style: {name}",
+      "ask_room": "❓ Asks for the room, as there is such a device in several",
+      "dim": "💡 Brighter or darker: {name}",
+      "cover": "🪟 Shutter {what}: {name}",
+      "dim_says": "💡 Says or asks: {name}",
+      "lights": "💡 Lights: {name}",
+      "choice": "🎛️ List {name}: {what}"
+    },
+    "announce": {
+      "in_order": "One after the other:",
+      "any": "One of them, at random:",
+      "where": "🔊 {where}",
+      "all": "all voice devices",
+      "usage": "In automations and Node-RED:",
+      "tried": "📢 Announcing: \"{text}\""
+    },
+    "checkup": {
+      "satellites": "⚠️ **Voice devices without an area: {count}.** \"Brighter\" and \"shutter down\" need one.",
+      "satellites_fine": "✅ All voice devices have an area.",
+      "devices": "⚠️ **Exposed devices without an area: {count}.** They only respond to their name.",
+      "devices_fine": "✅ All exposed devices have an area.",
+      "nothing_exposed": "⚠️ **No device that can be switched is exposed to Assist yet.**",
+      "doubles": "⚠️ **Same name in the same area: {count}.** It is not clear which one is meant.",
+      "doubles_fine": "✅ No name is used twice in the same area.",
+      "no_area": "no area"
     },
     "exposure": {
       "excluded": "excluded",
@@ -923,6 +1389,600 @@
       "same": "The same as \"{name}\"",
       "new": "Something new: pick what should happen",
       "drop": "Not important, take it off the list"
+    },
+    "music": {
+      "stop": "off",
+      "pause": "pause",
+      "resume": "resume",
+      "next": "next track",
+      "previous": "previous track",
+      "louder": "louder",
+      "softer": "softer",
+      "volume": "volume"
+    },
+    "climate_off": "off",
+    "voices": {
+      "line": "- **{name}**: plays on {play}, turns down {quiet}",
+      "area": "what is in the same area",
+      "none": "Nothing picked yet, so the area decides."
+    },
+    "style_written": "The AI has written texts. Check them below, then save."
+  },
+  "music": {
+    "in_room": [
+      "in the",
+      "in"
+    ],
+    "by": [
+      "by the",
+      "by"
+    ],
+    "title_by": "{title} by {artist}",
+    "station_words": [
+      "radio station",
+      "station",
+      "the radio",
+      "radio",
+      "the"
+    ],
+    "anything": [
+      "radio",
+      "music",
+      "some music",
+      "something",
+      "the radio",
+      "the music",
+      "anything"
+    ],
+    "not_music": [
+      "nothing",
+      "with",
+      "it",
+      "that",
+      "this",
+      "along",
+      "on"
+    ],
+    "sentences": {
+      "any": [
+        "(radio|music) on",
+        "turn on the (radio|music)",
+        "turn the (radio|music) on"
+      ],
+      "stop": [
+        "(radio|music) off",
+        "turn off the (radio|music)",
+        "turn the (radio|music) off",
+        "stop [the] (radio|music)"
+      ],
+      "pause": [
+        "pause",
+        "pause [the] (music|radio)"
+      ],
+      "resume": [
+        "(resume|continue) [the] (music|radio)",
+        "keep playing"
+      ],
+      "next": [
+        "[play] [the] next (song|track|title)",
+        "skip [this] (song|track|title)"
+      ],
+      "previous": [
+        "[play] [the] (previous|last) (song|track|title)"
+      ],
+      "louder": [
+        "(louder|volume up) [please]",
+        "[(make|turn)] [the] [(it|music|radio)] [(a bit|a little|much)] (louder|up) [please]",
+        "[(it is|the music is|that is)] too quiet"
+      ],
+      "softer": [
+        "(quieter|softer|volume down) [please]",
+        "[(make|turn)] [the] [(it|music|radio)] [(a bit|a little|much)] (quieter|softer|down) [please]",
+        "[(it is|the music is|that is)] too loud"
+      ],
+      "volume": [
+        "[(set|turn|put)] [the] [(music|radio)] volume [(to|at)] {number} [(percent|%)]",
+        "(set|turn|put) [the] (music|radio) to {number} [(percent|%)]"
+      ],
+      "play": [
+        "play [me] [please] {text}",
+        "(I|we) (want|would like) to (hear|listen to) {text}",
+        "(can|could) you play {text}",
+        "start [the] {text}",
+        "(put|turn) on [the] {text}"
+      ]
+    },
+    "kinds": {
+      "playlist": [
+        "[(the|my)] playlist"
+      ],
+      "album": [
+        "[the] album"
+      ],
+      "track": [
+        "[the] (song|track)"
+      ],
+      "artist": [
+        "[the] (artist|band)",
+        "(music|songs|something) by"
+      ]
+    },
+    "commands": [
+      "Play {text}",
+      "Music on",
+      "Music off",
+      "Louder",
+      "Quieter"
+    ],
+    "sure": [
+      "play [me] [please] {text}",
+      "(I|we) (want|would like) to (hear|listen to) {text}",
+      "(can|could) you play {text}"
+    ],
+    "mine": [
+      "my",
+      "our"
+    ]
+  },
+  "hush": {
+    "polite": [
+      "please",
+      "now",
+      "just",
+      "alexa",
+      "jarvis"
+    ],
+    "stop": [
+      "stop",
+      "stop it",
+      "quiet",
+      "be quiet",
+      "silence",
+      "shut up",
+      "hush",
+      "enough",
+      "that s enough",
+      "thats enough"
+    ],
+    "off": [
+      "off",
+      "turn off",
+      "turn it off",
+      "switch off"
+    ],
+    "enough": [
+      "cancel",
+      "never mind",
+      "nevermind",
+      "forget it",
+      "thanks",
+      "thank you",
+      "nothing",
+      "that s all",
+      "thats all",
+      "done"
+    ]
+  },
+  "climate": {
+    "decimal": ".",
+    "devices": [
+      "heating",
+      "heater",
+      "thermostat",
+      "air conditioning",
+      "air conditioner",
+      "ac",
+      "temperature"
+    ],
+    "small": [
+      "the",
+      "in",
+      "in the",
+      "on",
+      "of",
+      "here",
+      "to",
+      "please"
+    ],
+    "modes": {
+      "cool": [
+        "cool"
+      ],
+      "heat": [
+        "heat",
+        "warm"
+      ]
+    },
+    "sentences": {
+      "set": [
+        "(set|turn|put|heat|cool) {text} to {number} [(degrees|°)] [(Celsius|Fahrenheit|C|F)]",
+        "{text} to {number} (degrees|°) [(Celsius|Fahrenheit|C|F)]",
+        "{text} {number} (degrees|°) [(Celsius|Fahrenheit|C|F)]"
+      ],
+      "off": [
+        "(turn|switch) off {text}",
+        "(turn|switch) {text} off",
+        "{text} off"
+      ]
+    },
+    "commands": [
+      "Set the air conditioning {area} to {number} degrees",
+      "Turn off the air conditioning {area}"
+    ]
+  },
+  "style": {
+    "names": {
+      "neutral": [
+        "neutral",
+        "factual"
+      ],
+      "casual": [
+        "casual",
+        "relaxed"
+      ],
+      "butler": [
+        "butler",
+        "polite",
+        "formal"
+      ]
+    },
+    "usual": [
+      "normal",
+      "normally",
+      "as usual",
+      "like before"
+    ],
+    "endings": [
+      "s"
+    ],
+    "sound": "Your character: \"{sound}\". Stay in that role, but give all values and names correctly and clearly.",
+    "command": "Switch to style",
+    "normal": "Talk normally again",
+    "sentences": {
+      "list": [
+        "(which|what) styles (do you have|do you know|are there)",
+        "how can you talk"
+      ],
+      "clear": [
+        "(switch|change) [(your|the|to)] [(your|the)] style [to] {text}",
+        "style {text}"
+      ],
+      "loose": [
+        "{text} (style|mode) [(please|on)]",
+        "(switch|change) to [the] {text} (style|mode)",
+        "(answer|speak|sound|talk) [like] [(the|an|a)] {text} [again]",
+        "be [(the|an|a)] {text} [again]"
+      ],
+      "like": [
+        "(answer|speak|sound|talk) like [(the|an|a)] {text}"
+      ]
     }
-  }
+  },
+  "follow": {
+    "fillers": [
+      "it",
+      "it's",
+      "its",
+      "is",
+      "that",
+      "that's",
+      "s",
+      "this",
+      "the",
+      "a",
+      "bit",
+      "little",
+      "much",
+      "way",
+      "far",
+      "here",
+      "for",
+      "me",
+      "us",
+      "now",
+      "but",
+      "please",
+      "just",
+      "light",
+      "lights",
+      "lamp",
+      "lamps",
+      "make",
+      "turn",
+      "switch",
+      "them"
+    ],
+    "wishes": {
+      "too_bright": [
+        "too bright",
+        "so bright",
+        "blinding",
+        "not so bright"
+      ],
+      "too_dark": [
+        "too dark",
+        "so dark",
+        "not so dark"
+      ],
+      "brighter": [
+        "brighter",
+        "more light"
+      ],
+      "darker": [
+        "darker",
+        "dimmer",
+        "less bright"
+      ],
+      "off": [
+        "off again",
+        "back off"
+      ],
+      "on": [
+        "on again",
+        "back on"
+      ],
+      "undo": [
+        "undo"
+      ]
+    },
+    "on": "on",
+    "off": "off",
+    "context": "Just turned {state} by voice: {names}. If the sentence is about that, such as \"that is blinding\", switch only these devices, with a command for each, and not the whole room.",
+    "command": "Turn (on|off) ({names})"
+  },
+  "named": {
+    "on": [
+      "on"
+    ],
+    "off": [
+      "off"
+    ],
+    "skip": [
+      "turn",
+      "switch",
+      "please",
+      "now",
+      "the",
+      "in",
+      "of",
+      "to",
+      "set",
+      "dim",
+      "brightness"
+    ],
+    "generic": [
+      "light",
+      "lights",
+      "lamp",
+      "lamps",
+      "lighting"
+    ],
+    "command": [
+      "Turn on {name}",
+      "Turn off {name}"
+    ],
+    "percent": "set {name} brightness to {percent}%"
+  },
+  "cover": {
+    "one": [
+      "blind",
+      "shutter",
+      "curtain",
+      "shade"
+    ],
+    "many": [
+      "blinds",
+      "shutters",
+      "curtains",
+      "shades"
+    ],
+    "the_one": "the shutter",
+    "the_many": "the shutters",
+    "open": [
+      "open",
+      "up",
+      "raise"
+    ],
+    "close": [
+      "close",
+      "down",
+      "lower",
+      "shut"
+    ],
+    "both": [],
+    "half": [
+      "half",
+      "halfway"
+    ],
+    "all": [
+      "all",
+      "every"
+    ],
+    "here": [
+      "here",
+      "room"
+    ],
+    "skip": [
+      "pull",
+      "put",
+      "move",
+      "completely",
+      "fully",
+      "again",
+      "both",
+      "a",
+      "my"
+    ],
+    "stop": [
+      "stop",
+      "halt",
+      "stops"
+    ],
+    "little": [
+      "bit",
+      "little",
+      "slightly",
+      "a"
+    ]
+  },
+  "dim": {
+    "main": [
+      "ceiling"
+    ],
+    "and": [
+      "and"
+    ],
+    "all_heard": [
+      "hall",
+      "call",
+      "ball"
+    ],
+    "all": [
+      "all",
+      "all of",
+      "both",
+      "both of",
+      "every one",
+      "everything"
+    ],
+    "any": [
+      "any",
+      "any one",
+      "anyone",
+      "whichever",
+      "whatever",
+      "either",
+      "either one",
+      "you choose",
+      "you decide",
+      "i don t care",
+      "doesn t matter",
+      "don t care",
+      "i don't care",
+      "don't care",
+      "doesn't matter"
+    ]
+  },
+  "number": "(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fifteen|eighteen|teen|twenty|thirty|forty|fifty|eighty|ty|and|hundred)+",
+  "status": {
+    "starts": [
+      "is",
+      "are",
+      "which",
+      "how",
+      "where"
+    ],
+    "which": [
+      "which",
+      "where"
+    ],
+    "some": [
+      "a",
+      "an",
+      "any",
+      "anywhere"
+    ],
+    "skip": [
+      "still",
+      "currently",
+      "at",
+      "moment",
+      "both",
+      "there"
+    ],
+    "open": [
+      "open",
+      "up"
+    ],
+    "closed": [
+      "closed",
+      "shut",
+      "down"
+    ],
+    "on": [
+      "on"
+    ],
+    "off": [
+      "off"
+    ],
+    "far": [
+      "far"
+    ],
+    "labels": {
+      "open": "open",
+      "closed": "closed",
+      "on": "on",
+      "off": "off",
+      "missing": "not reachable"
+    },
+    "yes": "Yes",
+    "no": "No",
+    "all": "{answer}, all {state}.",
+    "partly": "{percent} percent open",
+    "none": {
+      "open": "No shutter is open.",
+      "closed": "No shutter is closed.",
+      "on": "No light is on.",
+      "off": "No light is off."
+    },
+    "missing": "Not reachable: {names}.",
+    "more": "and {count} more",
+    "stopped": "Stopped.",
+    "moved": "to {position} %",
+    "halt": "stop"
+  },
+  "rooms": {
+    "skip": [
+      "everywhere"
+    ],
+    "house": [
+      "house",
+      "whole house",
+      "entire house"
+    ],
+    "command": [
+      "Turn on the {name} lights",
+      "Turn off the {name} lights"
+    ],
+    "percent": "set {name} lights brightness to {percent}%"
+  },
+  "choices": {
+    "skip": [
+      "to",
+      "start",
+      "activate",
+      "choose",
+      "select",
+      "pick",
+      "change",
+      "option",
+      "for"
+    ],
+    "ask": [
+      "which",
+      "what",
+      "how"
+    ],
+    "current": [
+      "running",
+      "active",
+      "selected",
+      "is",
+      "on",
+      "currently",
+      "current",
+      "set",
+      "s"
+    ]
+  },
+  "wake": [
+    "hey alexa",
+    "alexa",
+    "hey jarvis",
+    "jarvis",
+    "okay nabu",
+    "ok nabu",
+    "hey nabu",
+    "hey mycroft"
+  ]
 }

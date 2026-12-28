@@ -79,6 +79,7 @@ async def test_everything_at_once(home, setup_butler, light_off):
 async def test_replies(home, setup_butler, light_off, what, text):
     """The usual words, unless there are own ones. Failures are not hidden."""
     async_mock_service(home, "test", "scene")
+    home.states.async_set("light.lamp", "on", {"friendly_name": "Lamp"})
     await setup_butler(style="neutral", phrases=[phrase(BED, **what)])
     said = spoken(await say(home, "going to bed"))
     assert said == text if text is not None else said not in ("", "Hi!")

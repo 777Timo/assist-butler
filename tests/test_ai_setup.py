@@ -12,9 +12,10 @@ END = "=== ASSIST BUTLER SETUP GUIDE, END ==="
 
 
 def test_checksum():
-    """The README has the current one: shasum -a 256 AI_SETUP.md."""
+    """The guides have the current one: shasum -a 256 AI_SETUP.md."""
     checksum = hashlib.sha256((ROOT / "AI_SETUP.md").read_bytes()).hexdigest()
-    assert checksum in (ROOT / "README.md").read_text(encoding="utf-8")
+    for guide in ("de/ki-anleitung.md", "en/ai-setup.md"):
+        assert checksum in (ROOT / "docs" / guide).read_text(encoding="utf-8")
 
 
 def test_nothing_hidden():

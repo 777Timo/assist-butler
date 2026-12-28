@@ -1,5 +1,57 @@
 # Changelog
 
+## 0.9.2
+
+[Auf Deutsch lesen](https://github.com/777Timo/assist-butler/blob/main/docs/de/neu.md)
+
+The biggest version so far: lights, shutters, music and heating work without an AI, and the butler has character.
+
+### After the update
+
+- Restart Home Assistant. Your settings, sentences and responses stay
+- A remark may now follow a reply. Set **Remarks** to 0 % under **Style and behavior** if you do not want any
+- **Test and improve > Check your home** shows voice devices and exposed devices without an area, and names used twice
+
+### Character
+
+- **Eight characters** in German: Harald, Henry, Theo, Robo, Eddi, Mutti, Sam and Trixi
+- **Own styles**, written by an AI or by hand, to be shared as a file. An AI that answers questions plays along
+- Switch with the new select entity **Style** or by voice: "Sprich wie Harald", "Rede wieder normal"
+- **Remarks and questions** after a reply, from 0 to 100 %. All texts are used equally often
+
+### Lights
+
+- "Ceiling light on" is the one in your room. If there is none, the butler asks
+- **Brighter, darker and percent** for one light or the room. It asks which one if there are several. "Lights 50%" no longer turns on lights that are off, unless all of them are
+- "Too bright", "off again" and "undo" are about what you have just switched, for ten minutes
+- **Several rooms:** "Office and kitchen lights off", "Lights in the whole house off"
+- **Questions:** "Is the ceiling light on?", "Are all lights off?"
+
+### Shutters and blinds
+
+- "Office shutter down", "to 30%", "up a bit", "stop", "All shutters down"
+- **Questions:** "Are the shutters closed?", "How far open is the shutter?"
+- "Brighter" by day offers to open a closed shutter first. This can be turned off
+- If it is about another room, the answer names it
+- While a shutter is on its way, a mere "stop" is enough
+
+### Scenes, music, heating and announcements
+
+- **Lists to choose from** without any setup: "Set the office scene to movie" works for dropdown helpers and for the options of a device. "Which scene is on in the office?" tells you what is selected
+- **Music and radio** once you have picked speakers: "Spiele Nena", "Radio an", "leiser", "Musik aus"
+- **Heating and air conditioning:** a temperature turns the device on, too. "Kühle …" cools, "Klima aus" turns it off
+- **Speakers for each voice device:** what it plays on, and what is turned down while it listens. Players that are paused are left alone
+- **Announcements with a number** for automations and Node-RED: `assist_butler.announce`, with chime and quiet hours
+
+### Conversation
+
+- No more pretending: if something was on, off, open or closed already, the butler says so
+- After "pardon?" it listens, and the question before is still open
+- Answers that were not heard well and names that are spelled differently are matched: "hexabon" is "hexagon"
+- If something else comes up right after a question, the butler asks before it does anything
+- Replies of your own sentences and automations that end with a question mark keep it listening
+- A number alone, such as "30", no longer changes the heating
+
 ## 0.9.1
 
 - The casual style is a lot more casual: "Geht klar, Licht ist an" instead of "Bitte sehr, Licht". Your own responses stay as they are

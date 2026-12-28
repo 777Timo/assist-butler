@@ -5,6 +5,15 @@ from typing import Final
 DOMAIN: Final = "assist_butler"
 
 CONF_STYLE: Final = "style"
+# In percent: how often a remark or a question follows a confirmation
+CONF_REMARKS: Final = "remarks_share"
+DEFAULT_REMARKS: Final = 50
+CONF_ASK_MORE: Final = "ask_more_share"
+DEFAULT_ASK_MORE: Final = 0
+# By name: what it builds on, how it sounds, and its texts
+CONF_OWN_STYLES: Final = "own_styles"
+# The last one that comes with the butler, for "talk normally"
+CONF_USUAL_STYLE: Final = "usual_style"
 CONF_ASSISTANTS: Final = "assistants"
 CONF_FALLBACK_AGENT: Final = "fallback_agent"
 CONF_AGENT_NAMES: Final = "agent_names"
@@ -21,8 +30,20 @@ CONF_UNRECOGNIZED: Final = "unrecognized"
 CONF_THINK_ALOUD: Final = "think_aloud"
 CONF_LEARN: Final = "learn"
 CONF_KEEP_MISSED: Final = "keep_missed"
+CONF_MUSIC_PLAYERS: Final = "music_players"
+CONF_STATIONS: Final = "stations"
+CONF_CLIMATE_DEVICES: Final = "climate_devices"
+# By voice satellite: what plays music, and what is turned down meanwhile
+CONF_VOICES: Final = "voices"
+VOICE_PLAY: Final = "play"
+VOICE_QUIET: Final = "quiet"
 CONF_PHRASES: Final = "phrases"
 CONF_QUIETER: Final = "quieter"
+CONF_DAYLIGHT: Final = "offer_daylight"
+CONF_ANNOUNCEMENTS: Final = "announcements"
+# The last number that was given away. They are never used twice
+CONF_LAST_NUMBER: Final = "last_announcement"
+CONF_QUIET_HOURS: Final = "quiet_hours"
 CONF_QUIET_PLAYERS: Final = "quiet_players"
 CONF_QUIET_LEVELS: Final = "quiet_levels"
 CONF_FILTER: Final = "filter"
@@ -74,17 +95,25 @@ OCCASIONS: Final[dict[str, dict[str, tuple[str, ...]]]] = {
         "light_all_off": (),
         "light_brightness": ("area", "name", "brightness"),
         "light_color": ("area", "name"),
+        "light_already_on": ("area", "name"),
+        "light_already_off": ("area", "name"),
     },
     "covers": {
         "cover_open": ("area", "name"),
         "cover_close": ("area", "name"),
         "cover_position": ("area", "name", "position"),
+        "already_open": ("area", "name"),
+        "already_closed": ("area", "name"),
     },
     "devices": {
         "device_on": ("area", "name"),
         "device_off": ("area", "name"),
         "scene_on": ("name",),
         "climate_temperature": ("area", "name", "temperature"),
+        "climate_range": ("min", "max"),
+        "already_on": ("area", "name"),
+        "already_off": ("area", "name"),
+        "already_set": ("area", "name"),
     },
     "media": {
         "media_next": (),
@@ -92,6 +121,29 @@ OCCASIONS: Final[dict[str, dict[str, tuple[str, ...]]]] = {
         "media_pause": (),
         "media_resume": (),
         "volume": (),
+        "volume_up": (),
+        "volume_down": (),
+        "volume_max": (),
+        "volume_min": (),
+        "music_play": ("title",),
+        "music_stop": (),
+        "music_nothing": (),
+        "music_running": (),
+        "music_not_found": ("title",),
+    },
+    # What may follow a confirmation
+    "remarks": {
+        "remark_light_on": (),
+        "remark_light_off": (),
+        "remark_light": (),
+        "remark_cover_open": (),
+        "remark_cover_close": (),
+        "remark_device_on": (),
+        "remark_device_off": (),
+        "remark_climate": (),
+        "remark_music": (),
+        "remark": (),
+        "ask_more": (),
     },
     "other": {
         "timer_cancel": (),
@@ -109,13 +161,58 @@ OCCASIONS: Final[dict[str, dict[str, tuple[str, ...]]]] = {
         "offer_reading_choice": ("name", "other"),
         "offer_switching": ("name",),
         "ask_what": ("name",),
+        "ask_room": (),
+        "ask_which": ("names",),
+        "ask_which_many": (),
+        "ask_turn_on": ("name",),
+        "ask_other": ("name", "other"),
+        "ask_meant": ("sentence",),
+        "ask_open": ("name",),
+        "cannot_dim": ("name",),
+        "nothing_on": (),
         "not_understood": (),
         "ask_again": (),
         "forgotten": (),
         "phrase_done": (),
+        "style_changed": ("name",),
+        "style_list": ("styles",),
+        "style_unknown": ("name", "styles"),
         "thinking_home": (),
         "thinking_agent": (),
     },
+}
+# The remarks for a confirmation. "remark" fits all of them
+REMARKS: Final = {
+    "light_on": "remark_light_on",
+    "light_all_on": "remark_light_on",
+    "light_off": "remark_light_off",
+    "light_all_off": "remark_light_off",
+    "light_brightness": "remark_light",
+    "light_color": "remark_light",
+    "cover_open": "remark_cover_open",
+    "cover_close": "remark_cover_close",
+    "cover_position": "remark",
+    "device_on": "remark_device_on",
+    "device_off": "remark_device_off",
+    "scene_on": "remark",
+    "climate_temperature": "remark_climate",
+    "media_next": "remark",
+    "media_previous": "remark",
+    "media_pause": "remark",
+    "media_resume": "remark",
+    "music_play": "remark_music",
+    "music_stop": "remark",
+    "timer_cancel": "remark",
+    "timer_pause": "remark",
+    "timer_resume": "remark",
+    "list_add": "remark",
+}
+# Nobody wants to be asked something while the music begins to play
+NO_QUESTION: Final = {
+    "media_next",
+    "media_previous",
+    "media_resume",
+    "music_play",
 }
 PLACEHOLDERS: Final = {
     occasion: placeholders

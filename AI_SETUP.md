@@ -75,15 +75,22 @@ Tell the person before step 5: the butler becomes the conversation agent there a
 
 ## Step 3: Only what is wanted
 
-All of this is under **Settings > Devices & services > Assist Butler > Configure**. The four entries there are **Your own sentences**, **Devices**, **Style and AI** and **Test and improve**; the pages below are inside them.
+All of this is under **Settings > Devices & services > Assist Butler > Configure**. The five entries there are **Your own sentences**, **Announcements**, **Devices**, **Style and AI** and **Test and improve**; the pages below are inside them.
 
 | Wish | Page | What to set | Say this first |
 |---|---|---|---|
 | A short reply instead of silence | **Style and behavior** | **When something was not understood**: Reply briefly | Scraps of conversation still get no reply |
+| A ready-made character (German only: Harald, Henry, Theo, Robo, Eddi, Mutti, Sam, Trixi) | **Style and behavior**, in **Style and AI** | **Style** | They come with the integration if Home Assistant is set to German. By voice: "Sprich wie Harald" |
+| Replies in the voice of a pirate, a robot, ... | **Own styles**, in **Style and AI** | **Name**, **How should it sound?**, and an AI to write the texts | Applies to all voice devices. Changes by voice ("Talk like a pirate") or with the select entity **Style** |
 | "It's too dark in here" | **AI**, in **Style and AI** | **AI**: one that can do AI Tasks | The AI gets the sentence, the areas and the hints. An AI on the internet may cost money |
 | Questions about the home | the same page | **AI for questions about the home** | It gets the names and values of what is exposed. A local AI keeps them at home. Small models can be wrong |
 | Repeated sentences without the AI | **Learned sentences** | **Learn sentences** | It stores what was said, at home. Saying "wrong" makes it forget |
 | Offers for missing sensors or devices | **Readable values and suggestions** | **Offer what is not allowed yet** | Anyone in the room can say yes |
+| Automations should say something | **Announcements** | Texts, voice devices and chime. The page shows the call for the automation | Not a replacement for smoke, water or burglar alarms |
+| Music or heating by voice | **Music and radio**, **Heating and air conditioning** | **Speakers** and **Radio stations**, or **Devices** | It plays in the area of the voice device, so both need one |
+| No offers to open the shutters | **Style and behavior** | **Offer to open closed shutters**: off | On by default, for "brighter" by day |
+| Something does not react | **Check your home**, in **Test and improve** | Nothing, it only shows what has no area and names used twice | The voice device itself needs an area, too |
+| "Office scene movie" | nothing to set up | A dropdown helper or the options of a device: expose it to Assist, give it an area and, if needed, an alias | The name and the option have to be said |
 | "We are going to bed" | **Your own sentences** | Sentences, then building blocks. Check the overview and use **Test a sentence** | Anyone within earshot can say it |
 | Some devices are off limits | **Labels** | **Excluded**: a label for entities, devices or areas | Home Assistant can still switch what is exposed to Assist |
 | The television should be quieter | **Quieter television and music** | **Players** | Player and satellite have to be in the same area |

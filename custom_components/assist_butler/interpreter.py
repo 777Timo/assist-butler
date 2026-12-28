@@ -72,7 +72,7 @@ def compile_command(pattern: str, areas: Iterable[str] = ()) -> re.Pattern[str]:
         # Up to two short words in front: "in the", "auf der", "dans la"
         "{area}": rf"(?:\w{{1,4}} ){{0,2}}(?:{names})" if names else r"(?!)",
         "{number}": r"\d{1,3}(?:[.,]\d)?",
-        "{text}": r"[^\n]{1,60}",
+        "{text}": r"(?P<text>[^\n]{1,60}?)",
     }
     pattern = _tidy(pattern)
     if not pattern or pattern.count("{text}") > 1:

@@ -3,6 +3,17 @@
     "number": {
       "quiet_level": {
         "default": "mdi:volume-low"
+      },
+      "ask_more_share": {
+        "default": "mdi:comment-question-outline"
+      },
+      "remarks_share": {
+        "default": "mdi:comment-quote-outline"
+      }
+    },
+    "select": {
+      "style": {
+        "default": "mdi:drama-masks"
       }
     },
     "switch": {

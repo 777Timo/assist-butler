@@ -9,7 +9,7 @@ from typing import Any
 
 import yaml
 
-from .const import DEFAULT_STYLE, PLACEHOLDERS
+from .const import DEFAULT_STYLE, PLACEHOLDERS, STYLES
 from .responses import ResponseError, clean_responses, pick_language
 
 MAX_SIZE = 100_000
@@ -41,6 +41,44 @@ def _scalar(raw: str) -> Any:
     return raw
 
 
+def _unfenced(text: str) -> str:
+    """Only the code blocks, if there are any."""
+    fenced = _FENCE.findall(text.replace("\r\n", "\n"))
+    return "\n".join(fenced) if fenced else text
+
+
+def style_to_text(
+    name: str, base: str, sound: str, texts: Mapping[str, Any], about: str = ""
+) -> str:
+    """Write a whole style: who it is, and what it says."""
+    head = {"name": name, "about": about, "base": base, "sound": sound}
+    lines = [
+        f"{key}: {json.dumps(value, ensure_ascii=False)}"
+        for key, value in head.items()
+        if value or key != "about"
+    ]
+    return "\n".join([*lines, to_text(texts)]).rstrip()
+
+
+def style_from_text(text: str) -> tuple[dict[str, str], dict[str, list[str]]]:
+    """Read a whole style. Responses alone are fine, too. Raises ResponseError."""
+    if len(text) > MAX_SIZE:
+        raise ResponseError("too_long", text[:40])
+    about: dict[str, str] = {}
+    rest: list[str] = []
+    for line in _unfenced(text).splitlines():
+        match = _OCCASION.match(line)
+        if match and match[1] in ("name", "about", "base", "sound"):
+            about[match[1]] = str(_scalar(match[2])).strip()
+        else:
+            rest.append(line)
+    if about.get("base", DEFAULT_STYLE) not in STYLES:
+        raise ResponseError("invalid_format", f"base: {about['base']}"[:80])
+    if about and all(not x.strip() or x.lstrip().startswith("#") for x in rest):
+        return about, {}
+    return about, from_text("\n".join(rest))
+
+
 def from_text(text: str) -> dict[str, list[str]]:
     """Read responses written by a person or an AI. Raises ResponseError.
 
@@ -49,8 +87,7 @@ def from_text(text: str) -> dict[str, list[str]]:
     """
     if len(text) > MAX_SIZE:
         raise ResponseError("too_long", text[:40])
-    if fenced := _FENCE.findall(text.replace("\r\n", "\n")):
-        text = "\n".join(fenced)
+    text = _unfenced(text)
     result: dict[str, list[Any]] = {}
     current: list[Any] | None = None
     for line in text.splitlines():

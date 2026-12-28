@@ -9,8 +9,9 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from . import ButlerConfigEntry
-from .const import CONF_QUIET_PLAYERS, CONF_QUIETER
+from .const import CONF_QUIETER
 from .entity import ButlerSetting
+from .voices import all_quiet
 
 PARALLEL_UPDATES = 0
 
@@ -21,7 +22,7 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Set up the switch, if there is anything to switch."""
-    if entry.options.get(CONF_QUIET_PLAYERS):
+    if all_quiet(entry.options):
         async_add_entities([QuieterSwitch(entry, CONF_QUIETER)])
 
 

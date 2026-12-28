@@ -24,14 +24,14 @@ ON = command("Turn on the lights in the kitchen")
 OFF = command("Turn off the lights in the kitchen")
 
 
-async def say(hass, text, device_id=None):
+async def say(hass, text, device_id=None, *, language="en", conversation_id=None):
     """Say something, wherever the device is."""
     return await conversation.async_converse(
         hass,
         text,
-        None,
+        conversation_id,
         Context(),
-        language="en",
+        language=language,
         agent_id=AGENT,
         device_id=device_id,
     )

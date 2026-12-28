@@ -10,6 +10,7 @@ from . import ButlerConfigEntry
 from .const import (
     CONF_AGENT_NAMES,
     CONF_ASSISTANTS,
+    CONF_CLIMATE_DEVICES,
     CONF_DECLINED,
     CONF_EXTRA_COMMANDS,
     CONF_EXTRA_FILLERS,
@@ -18,15 +19,19 @@ from .const import (
     CONF_HOME_AI,
     CONF_HOME_ENTITIES,
     CONF_INTERPRETER,
+    CONF_MUSIC_PLAYERS,
     CONF_NEVER_LABELS,
     CONF_PHRASES,
     CONF_QUIET_LEVELS,
-    CONF_QUIET_PLAYERS,
     CONF_READ_LABELS,
     CONF_RESPONSES,
+    CONF_STATIONS,
+    CONF_VOICES,
     DATA_ORIGINALS,
 )
 from .labels import never, readable
+from .styles import own_styles
+from .voices import all_quiet
 
 
 async def async_get_config_entry_diagnostics(
@@ -49,7 +54,10 @@ async def async_get_config_entry_diagnostics(
         CONF_AGENT_NAMES,
         CONF_PHRASES,
         CONF_QUIET_LEVELS,
-        CONF_QUIET_PLAYERS,
+        CONF_CLIMATE_DEVICES,
+        CONF_VOICES,
+        CONF_MUSIC_PLAYERS,
+        CONF_STATIONS,
     )
     return {
         "options": {k: v for k, v in entry.options.items() if k not in private},
@@ -63,8 +71,13 @@ async def async_get_config_entry_diagnostics(
         "home_entities": len(readable(hass, entry)),
         "declined": len(never(hass, entry)),
         "learned": len(entry.runtime_data.memory.known),
+        "music_players": len(entry.options.get(CONF_MUSIC_PLAYERS, [])),
+        "climate_devices": len(entry.options.get(CONF_CLIMATE_DEVICES, [])),
+        "own_styles": len(own_styles(entry.options)),
+        "voices": len(entry.options.get(CONF_VOICES, {})),
+        "stations": len(entry.options.get(CONF_STATIONS, [])),
         "missed": len(entry.runtime_data.missed.latest),
-        "quiet_players": len(entry.options.get(CONF_QUIET_PLAYERS, [])),
+        "quiet_players": len(all_quiet(entry.options)),
         "phrases": len(entry.options.get(CONF_PHRASES, [])),
         "extra_commands": len(entry.options.get(CONF_EXTRA_COMMANDS, [])),
         "extra_fillers": len(entry.options.get(CONF_EXTRA_FILLERS, [])),

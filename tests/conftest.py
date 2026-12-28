@@ -15,8 +15,9 @@ from custom_components.assist_butler.const import DOMAIN
 
 
 @pytest.fixture(autouse=True)
-def _custom_integrations(enable_custom_integrations):
-    """Allow loading the integration."""
+def _custom_integrations(enable_custom_integrations, monkeypatch):
+    """Allow loading the integration, without remarks that come by chance."""
+    monkeypatch.setattr("custom_components.assist_butler.responses.DEFAULT_REMARKS", 0)
 
 
 @pytest.fixture

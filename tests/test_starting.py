@@ -211,9 +211,18 @@ async def test_every_page_is_in_a_menu(home, ais, setup_butler):
         todo += [(*path, page) for page in step["menu_options"] if page != "back"]
     # The rest only shows up while something is being edited
     rest = set(steps) - seen
-    assert {name for name in rest if not name.startswith(("phrase", "block_"))} == {
+    assert {
+        name
+        for name in rest
+        if not name.startswith(("phrase", "block_", "announcement", "sequence"))
+    } == {
         "review",
         "meant",
+        "voice",
+        "own_style",
+        "import_style",
+        "export_style",
+        "style_text",
     }
 
 
