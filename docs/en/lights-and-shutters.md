@@ -20,7 +20,7 @@ Answer "Ceiling light, floor lamp or all of them?" with one or two names, "all" 
 
 ## Follow-ups
 
-If you have just turned on the ceiling light, "too bright" is about that light only. "Brighter", "darker", "off again" and "undo" also refer to what you switched last with the same voice device, for ten minutes.
+If you have just turned on the ceiling light, "too bright" is about that light only. "Brighter", "darker" and "off again" also refer to what you switched last with the same voice device, for ten minutes.
 
 ## Several rooms
 

@@ -1789,7 +1789,9 @@
       "hush",
       "enough",
       "that s enough",
-      "thats enough"
+      "thats enough",
+      "cancel",
+      "abort"
     ],
     "off": [
       "off",
@@ -1807,7 +1809,8 @@
       "nothing",
       "that s all",
       "thats all",
-      "done"
+      "done",
+      "abort"
     ]
   },
   "climate": {
@@ -2549,7 +2552,73 @@
         "That sounds like {areas}. Shall I do it nevertheless?"
       ]
     },
-    "or": "or"
+    "or": "or",
+    "ask_undo": {
+      "neutral": [
+        "Shall I undo \"{sentence}\"?"
+      ],
+      "casual": [
+        "Should I undo \"{sentence}\"?"
+      ],
+      "butler": [
+        "Shall I undo \"{sentence}\"?"
+      ]
+    },
+    "ask_again": {
+      "neutral": [
+        "Shall I do \"{sentence}\" again?"
+      ],
+      "casual": [
+        "Should I do \"{sentence}\" again?"
+      ],
+      "butler": [
+        "Shall I do \"{sentence}\" once more?"
+      ]
+    },
+    "nothing_done": {
+      "neutral": [
+        "I have not switched anything here lately."
+      ],
+      "casual": [
+        "I haven't switched anything here lately."
+      ],
+      "butler": [
+        "I have not switched anything here lately."
+      ]
+    },
+    "cannot_undo": {
+      "neutral": [
+        "I cannot undo \"{sentence}\"."
+      ],
+      "casual": [
+        "I can't undo \"{sentence}\"."
+      ],
+      "butler": [
+        "I am afraid I cannot undo \"{sentence}\"."
+      ]
+    },
+    "undone": {
+      "neutral": [
+        "It is undone."
+      ],
+      "casual": [
+        "Back to how it was."
+      ],
+      "butler": [
+        "Everything is as it was."
+      ]
+    },
+    "undone_partly": {
+      "neutral": [
+        "That only worked in part."
+      ],
+      "casual": [
+        "That only half worked."
+      ],
+      "butler": [
+        "I am afraid that was only possible in part."
+      ]
+    }
   },
   "me": {
     "i": [
@@ -2583,5 +2652,26 @@
     "many_updates": "There are {count} updates: {names}.",
     "and_more": " and {count} more",
     "stays": "I have looked again, and it stays like that: {text}"
+  },
+  "deeds": {
+    "polite": [
+      "please",
+      "now",
+      "just",
+      "alexa",
+      "jarvis",
+      "butler"
+    ],
+    "undo": [
+      "[(go|switch|turn|put|change)] [(it|that)] back",
+      "undo [(it|that|this|the last command|the last action)]",
+      "revert [(it|that)]",
+      "(can|could) you undo (it|that)"
+    ],
+    "again": [
+      "[(do|and)] [(it|that|this|the same)] (again|once more|one more time)",
+      "repeat [(it|that|this)]",
+      "(can|could) you do (it|that) (again|once more)"
+    ]
   }
 }

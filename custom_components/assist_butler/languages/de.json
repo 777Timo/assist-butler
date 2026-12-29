@@ -2001,7 +2001,10 @@
       "hör auf",
       "aufhören",
       "psst",
-      "pst"
+      "pst",
+      "abbrechen",
+      "abbruch",
+      "brich ab"
     ],
     "off": [
       "aus",
@@ -2022,7 +2025,8 @@
       "das wars",
       "das war s",
       "das war alles",
-      "fertig"
+      "fertig",
+      "brich ab"
     ]
   },
   "climate": {
@@ -3007,7 +3011,73 @@
         "Das klingt nach {areas}. Soll ich es dennoch tun?"
       ]
     },
-    "or": "oder"
+    "or": "oder",
+    "ask_undo": {
+      "neutral": [
+        "Soll ich „{sentence}“ rückgängig machen?"
+      ],
+      "casual": [
+        "Soll ich „{sentence}“ rückgängig machen?"
+      ],
+      "butler": [
+        "Soll ich „{sentence}“ rückgängig machen?"
+      ]
+    },
+    "ask_again": {
+      "neutral": [
+        "Soll ich „{sentence}“ noch einmal machen?"
+      ],
+      "casual": [
+        "Soll ich „{sentence}“ nochmal machen?"
+      ],
+      "butler": [
+        "Soll ich „{sentence}“ noch einmal ausführen?"
+      ]
+    },
+    "nothing_done": {
+      "neutral": [
+        "Ich habe hier zuletzt nichts geschaltet."
+      ],
+      "casual": [
+        "Ich hab hier zuletzt nichts geschaltet."
+      ],
+      "butler": [
+        "Ich habe hier zuletzt nichts geschaltet."
+      ]
+    },
+    "cannot_undo": {
+      "neutral": [
+        "„{sentence}“ kann ich nicht rückgängig machen."
+      ],
+      "casual": [
+        "„{sentence}“ kann ich nicht rückgängig machen."
+      ],
+      "butler": [
+        "„{sentence}“ kann ich leider nicht rückgängig machen."
+      ]
+    },
+    "undone": {
+      "neutral": [
+        "Ist rückgängig gemacht."
+      ],
+      "casual": [
+        "Ist wieder wie vorher."
+      ],
+      "butler": [
+        "Es ist wieder wie zuvor."
+      ]
+    },
+    "undone_partly": {
+      "neutral": [
+        "Das ging nur zum Teil."
+      ],
+      "casual": [
+        "Ging nur zum Teil."
+      ],
+      "butler": [
+        "Das war leider nur zum Teil möglich."
+      ]
+    }
   },
   "me": {
     "i": [
@@ -3051,5 +3121,32 @@
     "many_updates": "{count} Updates stehen bereit: {names}.",
     "and_more": " und {count} weitere",
     "stays": "Ich habe noch einmal nachgesehen und bleibe dabei: {text}"
+  },
+  "deeds": {
+    "polite": [
+      "bitte",
+      "jetzt",
+      "doch",
+      "alexa",
+      "jarvis",
+      "butler"
+    ],
+    "undo": [
+      "[(wieder|einen schritt|eins)] zurück",
+      "(geh|gehe|schalte|schalt|mach|mache|machs|mach's|stell|stelle) [(das|es)] [(wieder|mal)] [(alles|einen schritt|eins)] zurück",
+      "[(das|es|alles)] [wieder] rückgängig [(machen|mal)]",
+      "(mach|mache|machs|mach's|mach s) [(das|es)] [mal] [(alles|wieder)] rückgängig",
+      "(letzten|letzte) (befehl|aktion) rückgängig [machen]",
+      "(mach|mache) (den letzten befehl|die letzte aktion) rückgängig",
+      "(kannst|könntest) du (das|es) [wieder] rückgängig machen"
+    ],
+    "again": [
+      "[(das|dasselbe|das gleiche|das selbe|und)] (nochmal|nochmals|noch mal|noch einmal|noch ein mal|noch eins mal)",
+      "(mach|mache|machs|mach's|mach s|tu|tu's) [(das|es|dasselbe|das gleiche)] (nochmal|nochmals|noch mal|noch einmal)",
+      "(wiederhole|wiederhol) [(das|es)]",
+      "wiederholen",
+      "(das|dasselbe|das gleiche) (nochmal|noch mal|noch einmal) machen",
+      "(kannst|könntest) du (das|es) (nochmal|noch mal|noch einmal) machen"
+    ]
   }
 }

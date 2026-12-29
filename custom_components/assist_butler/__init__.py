@@ -27,6 +27,7 @@ from .const import (
     DATA_ORIGINALS,
     DOMAIN,
 )
+from .deeds import Deeds
 from .follow import Recent
 from .labels import offer_report_label
 from .learning import Memory, store
@@ -67,6 +68,7 @@ class ButlerData:
     climate: Climate
     volumes: Volumes
     recent: Recent
+    deeds: Deeds
     asked: LastQuestions
     announcer: Announcer
     speakers: Speakers
@@ -120,6 +122,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ButlerConfigEntry) -> bo
         Climate(hass, entry.options),
         volumes,
         Recent(hass),
+        Deeds(hass, quieter, volumes),
         LastQuestions(),
         Announcer(hass, entry, responder, used),
         speakers,
@@ -128,6 +131,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ButlerConfigEntry) -> bo
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     entry.runtime_data.quieter.async_start()
+    for stop in entry.runtime_data.deeds.async_start():
+        entry.async_on_unload(stop)
     if starting := speakers.async_start():
 
         @callback

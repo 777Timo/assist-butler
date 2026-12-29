@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- "Back" or "Undo that" asks whether to undo the last command, and then puts everything back the way it was, also after your own sentences and scripts. Never for locks, alarms and garage doors
+- "Again" or "Do it again" asks whether to repeat the last command
+- "Cancel" works like "Stop"
 - A single "Back." or "Yes." is no longer taken for a question about news
 
 ## 0.11.0

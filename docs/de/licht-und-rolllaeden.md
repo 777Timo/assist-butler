@@ -20,7 +20,7 @@ Auf „Deckenlicht, Stehlampe oder alle?“ antwortest du mit einem oder zwei Na
 
 ## Anschlusssätze
 
-Hast du gerade das Deckenlicht eingeschaltet, meint „zu hell“ nur dieses Licht. Auch „heller“, „dunkler“, „wieder aus“ und „rückgängig“ beziehen sich zehn Minuten lang auf das, was du am selben Sprachgerät zuletzt geschaltet hast.
+Hast du gerade das Deckenlicht eingeschaltet, meint „zu hell“ nur dieses Licht. Auch „heller“, „dunkler“, „wieder aus“ beziehen sich zehn Minuten lang auf das, was du am selben Sprachgerät zuletzt geschaltet hast.
 
 ## Mehrere Räume
 

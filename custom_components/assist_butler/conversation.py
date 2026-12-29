@@ -29,7 +29,17 @@ from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
-from . import ButlerConfigEntry, choices, covers, dim, local, rooms, status, styles
+from . import (
+    ButlerConfigEntry,
+    choices,
+    covers,
+    deeds,
+    dim,
+    local,
+    rooms,
+    status,
+    styles,
+)
 from .asked import WITHIN, Asked
 from .asking import declines, yes_or_no
 from .certain import (
@@ -78,6 +88,7 @@ from .const import (
     UNRECOGNIZED_REPLY,
     UNRECOGNIZED_SILENT,
 )
+from .deeds import Deed
 from .examine import as_input, async_ask_home_assistant
 from .expect import ANSWER_SOON, async_elsewhere
 from .follow import Step
@@ -295,6 +306,8 @@ class ButlerEntity(ConversationEntity):
         self._switching: dict[str, tuple[str, Suggestion]] = {}
         # Devices we asked about: "What should I do with the lamp?"
         self._unfinished: dict[str, str] = {}
+        # What we asked about undoing
+        self._undoing: dict[str, Deed] = {}
         # Conversations in which we asked to hear the sentence again, and when
         self._again: dict[str, float] = {}
         # Devices of the same name in several rooms
@@ -484,6 +497,13 @@ class ButlerEntity(ConversationEntity):
         offer = self._offers.pop(chat_log.conversation_id, None)
         reason = self._reasons.pop(chat_log.conversation_id, None)
         doubt = self._take_doubt(chat_log.conversation_id)
+        undoing = self._undoing.pop(chat_log.conversation_id, None)
+        self._entry.runtime_data.deeds.begin(
+            user_input.context,
+            _place(user_input, chat_log),
+            # The answer to a question belongs to the sentence before
+            (history[0][0] if history else user_input.text).strip(),
+        )
         reading = self._readings.pop(chat_log.conversation_id, None)
         name = self._names.pop(chat_log.conversation_id, None)
         switching = self._switching.pop(chat_log.conversation_id, None)
@@ -513,11 +533,18 @@ class ButlerEntity(ConversationEntity):
         if doubt and (
             (answer := self._yes_or_no(user_input)) is not None
             # Whoever says it once more really wants it
-            or (sentence == normalize(doubt[0]) and self._phrase(sentence))
+            or (
+                not undoing
+                and sentence == normalize(doubt[0])
+                and self._phrase(sentence)
+            )
         ):
             if answer is False:
                 quiet = self._quiet(user_input.language, chat_log)
                 return self._finish(quiet, _NOBODY, chat_log)
+            if undoing:
+                result = await self._async_undo(undoing, user_input, chat_log)
+                return self._finish(result, _HOME_ASSISTANT, chat_log)
             text, idle = doubt
             user_input, sure = replace(user_input, text=text), True
             confirmed = True
@@ -692,6 +719,13 @@ class ButlerEntity(ConversationEntity):
                 self._quiet(user_input.language, chat_log), _NOBODY, chat_log
             )
 
+        if not history:
+            # By now it is known what was meant
+            self._entry.runtime_data.deeds.begin(
+                user_input.context,
+                _place(user_input, chat_log),
+                user_input.text.strip(),
+            )
         area_id = dim.speaker_area(self.hass, user_input.device_id)
         if sentence and not expected and (phrase := self._phrase(sentence, area_id)):
             if not confirmed and not phrase.belongs(area_id):
@@ -702,6 +736,14 @@ class ButlerEntity(ConversationEntity):
                 if allowed:
                     result = await self._async_do_phrase(phrase, user_input, chat_log)
                     return self._finish(result, _PHRASE, chat_log)
+
+        if (
+            sentence
+            and not expected
+            and not history
+            and (result := self._come_back(user_input, chat_log))
+        ):
+            return self._finish(result, _NOBODY, chat_log)
 
         if sentence and not expected:
             with _asking(_HOME_ASSISTANT, sentence) as allowed:
@@ -1374,6 +1416,49 @@ class ButlerEntity(ConversationEntity):
         response = intent.IntentResponse(language=language)
         response.async_set_speech(text)
         return ConversationResult(response, key, continue_conversation=True)
+
+    def _come_back(
+        self, user_input: ConversationInput, chat_log: ChatLog
+    ) -> ConversationResult | None:
+        """ "Back" or "once more": ask whether the last thing is meant."""
+        language, done = user_input.language, self._entry.runtime_data.deeds
+        wish = deeds.understand(user_input.text, self._pack(user_input))
+        if wish is None:
+            return None
+        place = _place(user_input, chat_log)
+        if wish == deeds.AGAIN:
+            deed, way = done.latest(place), None
+        else:
+            deed, way = done.way_back(place) or (None, None)
+        if deed is None:
+            return self._exactly(
+                self._talk("nothing_done", language), language, chat_log
+            )
+        said = deed.sentence.strip().rstrip(".!?")
+        if wish == deeds.UNDO and not way:
+            text = self._talk("cannot_undo", language).format(sentence=said)
+            return self._exactly(text, language, chat_log)
+        key = chat_log.conversation_id
+        self._doubts[key] = (monotonic(), deed.sentence, False)
+        if wish == deeds.UNDO:
+            self._undoing[key] = deed
+        response = intent.IntentResponse(language=language)
+        response.async_set_speech(
+            self._talk(f"ask_{wish}", language).format(sentence=said)
+        )
+        return ConversationResult(response, key, continue_conversation=True)
+
+    async def _async_undo(
+        self, deed: Deed, user_input: ConversationInput, chat_log: ChatLog
+    ) -> ConversationResult:
+        """Put back what somebody did not want after all."""
+        language, data = user_input.language, self._entry.runtime_data
+        data.recent.other(_place(user_input, chat_log))
+        way = data.deeds.way(deed)
+        if not await data.deeds.async_undo(deed, way, user_input.context):
+            return self._done(None, language, chat_log)
+        key = "undone_partly" if way.partly else "undone"
+        return self._exactly(self._talk(key, language), language, chat_log)
 
     async def _async_do_phrase(
         self, phrase: Phrase, user_input: ConversationInput, chat_log: ChatLog
@@ -2362,6 +2447,9 @@ class ButlerEntity(ConversationEntity):
         said = " ".join(
             w for w in normalize(user_input.text).split() if w not in words["polite"]
         )
+        if asked is not None and said in words["enough"]:
+            # "Cancel" is about our question, not about the music
+            return self._quiet(user_input.language, chat_log)
         # "What should I do with the lamp?" - "Off"
         if said not in words["stop"] and (asked or said not in words["off"]):
             # "Thanks" is only the end of a conversation

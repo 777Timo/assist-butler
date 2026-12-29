@@ -76,7 +76,7 @@ async def test_only_what_was_turned_on(home, setup_butler, lights, device):  # n
     # And back
     await chat(home, "turn it on again", place=kitchen)
     assert lights[-1] == (LAMP, "turn_on", None)
-    await chat(home, "undo", place=kitchen)
+    await chat(home, "turn it off again", place=kitchen)
     assert lights[-1] == (LAMP, "turn_off", None)
     await chat(home, "too dark", place=kitchen)
     assert lights[-1] == (LAMP, "turn_on", None)
