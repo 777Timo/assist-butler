@@ -134,6 +134,7 @@ from .readable import (
     may_offer,
     may_read,
     mentioned,
+    names_of_areas,
     not_exposed,
     suggest,
     suggest_mode,
@@ -1443,8 +1444,13 @@ class ButlerEntity(ConversationEntity):
         if wish == deeds.UNDO:
             self._undoing[key] = deed
         response = intent.IntentResponse(language=language)
+        text = None
+        if way:
+            text = deeds.question(
+                deed, way, self._pack(user_input)["deeds"], names_of_areas(self.hass)
+            )
         response.async_set_speech(
-            self._talk(f"ask_{wish}", language).format(sentence=said)
+            text or self._talk(f"ask_{wish}", language).format(sentence=said)
         )
         return ConversationResult(response, key, continue_conversation=True)
 

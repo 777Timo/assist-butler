@@ -12,6 +12,7 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from difflib import SequenceMatcher
 import logging
+import re
 from time import monotonic
 from typing import Any
 
@@ -117,6 +118,8 @@ class Way:
     volumes: dict[str, float] = field(default_factory=dict)
     # Something cannot be put back
     partly: bool = False
+    # Something is on now and was before, only different
+    dimmed: bool = False
 
     def __bool__(self) -> bool:
         """Whether there is anything to do."""
@@ -142,6 +145,113 @@ def understand(text: str, pack: Mapping[str, Any]) -> str | None:
 
 def _sounds_like(word: str, known: Iterable[str]) -> bool:
     return any(SequenceMatcher(None, word, k).ratio() >= _ALIKE for k in known)
+
+
+def question(
+    deed: Deed, way: Way, words: Mapping[str, Any], areas: Iterable[str]
+) -> str | None:
+    """Offer the state before: "Shall I turn the lamp off again?"
+
+    None if it is too much to be said in one sentence.
+    """
+    if bool(way.states) + bool(way.volumes) + bool(way.calls) != 1:
+        return None
+    if way.states:
+        found = _dimmed(way.states) if way.dimmed else _back(way.states)
+        domain, many = way.states[0].domain, len(way.states) > 1
+    else:
+        found = _back_by_call(way, words)
+        domain, many = "climate", False
+    if found is None:
+        return None
+    key, value = found
+    text = words["back"][key]
+    if "{name}" not in text:
+        return text.format(value=value)
+    name = _called_by(deed.sentence, domain, many, words, areas)
+    return text.format(name=name, value=value) if name else None
+
+
+def _back(states: list[State]) -> tuple[str, Any] | None:
+    """What all of them were like. None if they are different kinds of devices."""
+    if len({state.domain for state in states}) > 1:
+        return None
+    domain, was = states[0].domain, {state.state for state in states}
+    if domain == "cover":
+        positions = {
+            state.attributes.get(
+                "current_position", 0 if state.state == "closed" else 100
+            )
+            for state in states
+        }
+        if len(positions) > 1:
+            return "before", None
+        position = positions.pop()
+        return {0: ("close", None), 100: ("open", None)}.get(
+            position, ("position", position)
+        )
+    if was == {STATE_OFF}:
+        return "off", None
+    return ("on", None) if was == {"on"} else ("before", None)
+
+
+def _dimmed(states: list[State]) -> tuple[str, Any] | None:
+    if len({state.domain for state in states}) > 1:
+        return None
+    levels = {state.attributes.get("brightness") for state in states}
+    level = levels.pop() if len(levels) == 1 else None
+    if states[0].domain != "light" or level is None or states[0].state != "on":
+        return "before", None
+    return "percent", max(round(level / 2.55), 1)
+
+
+def _back_by_call(way: Way, words: Mapping[str, Any]) -> tuple[str, Any] | None:
+    if way.volumes:
+        levels = {round(volume * 100) for volume in way.volumes.values()}
+        return ("volume", levels.pop()) if len(levels) == 1 else None
+    if len({(service, str(data)) for service, _, data in way.calls}) > 1:
+        return None
+    service, _, data = way.calls[0]
+    if service == "select_source":
+        return "source", data["source"]
+    if service == "set_hvac_mode":
+        return ("off" if data["hvac_mode"] == STATE_OFF else "on"), None
+    if service == "set_temperature" and (warm := data.get("temperature")) is not None:
+        return "temperature", f"{warm:g}".replace(".", words["decimal"])
+    return {
+        "media_play": ("play", None),
+        "media_pause": ("stop", None),
+        "media_stop": ("stop", None),
+    }.get(service)
+
+
+def _called_by(
+    sentence: str,
+    domain: str,
+    many: bool,
+    words: Mapping[str, Any],
+    areas: Iterable[str],
+) -> str | None:
+    """The way somebody called it: names in Home Assistant are often technical."""
+    found = [
+        f"{article} {word.capitalize() if words['capital'] else word.lower()}"
+        for word in re.findall(r"\w+", sentence)
+        for article, noun in words["nouns"].get(domain, ())
+        if word.lower().endswith(noun)
+    ]
+    usual = words["usual"]
+    name = usual.get(f"{domain}s" if many else domain) or usual.get(domain)
+    if len(found) == 1:
+        name = found[0]
+    if name is None:
+        return None
+    places = "|".join(re.escape(a) for a in sorted(areas, key=len, reverse=True))
+    before = "|".join(re.escape(w) for w in words["where"])
+    if places and (
+        place := re.search(rf"\b(?:{before}) (?:{places})\b", sentence, re.IGNORECASE)
+    ):
+        name = f"{name} {place[0]}"
+    return name
 
 
 class Deeds:
@@ -283,6 +393,7 @@ class Deeds:
             )
             if changed:
                 way.states.append(_at_rest(before))
+                way.dimmed |= before.state == now.state == "on"
         elif before.domain == "climate":
             _climate(before, now, way)
         elif before.domain == "media_player":

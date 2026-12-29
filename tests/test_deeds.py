@@ -3,7 +3,7 @@
 import asyncio
 
 from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
-from homeassistant.core import Context
+from homeassistant.core import Context, State
 from homeassistant.setup import async_setup_component
 import pytest
 
@@ -117,7 +117,7 @@ async def test_undo_light(home, setup_butler, lights, device):  # noqa: F811
     await setup_butler()
     place = device("Kitchen")
     result = await talk(home, place, "turn on Lamp", "back")
-    assert "turn on Lamp" in spoken(result)
+    assert spoken(result) == "Shall I turn the lamp off again?"
     assert result.continue_conversation
     assert home.states.get(LAMP).state == "on"
     await talk(home, place, "back", "yes")
@@ -146,6 +146,8 @@ async def test_channel(home, setup_butler, box, device):  # noqa: F811
     place = device("Kitchen")
     await talk(home, place, "Go to channel two")
     await talk(home, place, "Go to channel three")
+    result = await talk(home, place, "back")
+    assert spoken(result) == "Shall I switch back to Two?"
     await talk(home, place, "back", "yes")
     assert box == ["Two", "Three", "Two"]
     await talk(home, place, "back", "yes")
@@ -189,6 +191,74 @@ async def test_again_elsewhere(home, setup_butler, box, device):  # noqa: F811
     assert box == ["Two", "Two"]
 
 
+def lit(entity_id, state, **attributes):
+    return State(entity_id, state, attributes)
+
+
+@pytest.mark.parametrize(
+    ("sentence", "way", "expected"),
+    [
+        (
+            "Deckenlicht an.",
+            deeds.Way([lit("light.a", "off")]),
+            "Soll ich das Deckenlicht wieder ausschalten?",
+        ),
+        (
+            "Schalte die Stehlampe aus",
+            deeds.Way([lit("light.a", "on")]),
+            "Soll ich die Stehlampe wieder einschalten?",
+        ),
+        (
+            "zu dunkel",
+            deeds.Way([lit("light.a", "on", brightness=77)], dimmed=True),
+            "Soll ich das Licht wieder auf 30 Prozent stellen?",
+        ),
+        (
+            "licht im bad an",
+            deeds.Way([lit("light.a", "off"), lit("light.b", "off")]),
+            "Soll ich das Licht im bad wieder ausschalten?",
+        ),
+        (
+            "Rollladen runter",
+            deeds.Way([lit("cover.a", "open", current_position=100)]),
+            "Soll ich den Rollladen wieder öffnen?",
+        ),
+        (
+            "Alles zu",
+            deeds.Way([lit("cover.a", "open"), lit("cover.b", "closed")]),
+            "Soll ich die Rollläden wieder so einstellen wie vorher?",
+        ),
+        (
+            "Heizung auf 23 Grad",
+            deeds.Way(calls=[("set_temperature", "climate.a", {"temperature": 21.5})]),
+            "Soll ich die Heizung wieder auf 21,5 Grad stellen?",
+        ),
+        (
+            "Schalte auf ZDF",
+            deeds.Way(calls=[("select_source", TV, {"source": "ProSieben HD"})]),
+            "Soll ich wieder auf ProSieben HD schalten?",
+        ),
+        (
+            "lauter",
+            deeds.Way(volumes={TV: 0.2}),
+            "Soll ich die Lautstärke wieder auf 20 Prozent stellen?",
+        ),
+        # Too much for one question
+        (
+            "Filmabend",
+            deeds.Way([lit("light.a", "on"), lit("cover.a", "open")]),
+            None,
+        ),
+        ("Grill an", deeds.Way([lit("switch.a", "off")]), None),
+    ],
+)
+def test_question(sentence, way, expected):
+    """What it was like before, in the words of whoever asks."""
+    deed = deeds.Deed("x", sentence, 0)
+    words = PACKS["de"]["deeds"]
+    assert deeds.question(deed, way, words, ["Bad", "Küche"]) == expected
+
+
 async def test_other_room(home, setup_butler, lights, device):  # noqa: F811
     """Every room has its own past."""
     await setup_butler()
@@ -205,7 +275,7 @@ async def test_already_on(home, setup_butler, lights, device):  # noqa: F811
     place = device("Kitchen")
     await talk(home, place, "turn on Lamp")
     await talk(home, place, "turn on Desk")
-    assert "Lamp" in spoken(await talk(home, place, "back"))
+    assert "the lamp off" in spoken(await talk(home, place, "back"))
 
 
 async def test_lock(home, setup_butler, device):  # noqa: F811

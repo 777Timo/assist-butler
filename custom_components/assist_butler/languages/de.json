@@ -3180,6 +3180,173 @@
       "licht",
       "jetzt",
       "bitte"
-    ]
+    ],
+    "nouns": {
+      "light": [
+        [
+          "das",
+          "licht"
+        ],
+        [
+          "die",
+          "lichter"
+        ],
+        [
+          "die",
+          "lampe"
+        ],
+        [
+          "die",
+          "lampen"
+        ],
+        [
+          "die",
+          "leuchte"
+        ],
+        [
+          "die",
+          "beleuchtung"
+        ],
+        [
+          "die",
+          "lichterkette"
+        ],
+        [
+          "den",
+          "strahler"
+        ],
+        [
+          "die",
+          "spots"
+        ]
+      ],
+      "cover": [
+        [
+          "den",
+          "rollladen"
+        ],
+        [
+          "den",
+          "rolladen"
+        ],
+        [
+          "die",
+          "rollläden"
+        ],
+        [
+          "die",
+          "rolläden"
+        ],
+        [
+          "das",
+          "rollo"
+        ],
+        [
+          "die",
+          "rollos"
+        ],
+        [
+          "die",
+          "jalousie"
+        ],
+        [
+          "die",
+          "jalousien"
+        ],
+        [
+          "die",
+          "markise"
+        ],
+        [
+          "den",
+          "vorhang"
+        ]
+      ],
+      "climate": [
+        [
+          "die",
+          "heizung"
+        ],
+        [
+          "das",
+          "thermostat"
+        ],
+        [
+          "die",
+          "klimaanlage"
+        ]
+      ],
+      "switch": [
+        [
+          "die",
+          "steckdose"
+        ],
+        [
+          "die",
+          "pumpe"
+        ],
+        [
+          "die",
+          "kaffeemaschine"
+        ],
+        [
+          "den",
+          "ventilator"
+        ],
+        [
+          "den",
+          "drucker"
+        ],
+        [
+          "das",
+          "licht"
+        ],
+        [
+          "die",
+          "lampe"
+        ]
+      ],
+      "fan": [
+        [
+          "den",
+          "ventilator"
+        ],
+        [
+          "die",
+          "lüftung"
+        ]
+      ]
+    },
+    "usual": {
+      "light": "das Licht",
+      "cover": "den Rollladen",
+      "covers": "die Rollläden",
+      "climate": "die Heizung"
+    },
+    "where": [
+      "im",
+      "in der",
+      "in dem",
+      "in den",
+      "am",
+      "auf der",
+      "auf dem"
+    ],
+    "back": {
+      "off": "Soll ich {name} wieder ausschalten?",
+      "on": "Soll ich {name} wieder einschalten?",
+      "percent": "Soll ich {name} wieder auf {value} Prozent stellen?",
+      "open": "Soll ich {name} wieder öffnen?",
+      "close": "Soll ich {name} wieder schließen?",
+      "position": "Soll ich {name} wieder auf {value} Prozent fahren?",
+      "temperature": "Soll ich {name} wieder auf {value} Grad stellen?",
+      "before": "Soll ich {name} wieder so einstellen wie vorher?",
+      "source": "Soll ich wieder auf {value} schalten?",
+      "volume": "Soll ich die Lautstärke wieder auf {value} Prozent stellen?",
+      "play": "Soll ich die Wiedergabe wieder starten?",
+      "stop": "Soll ich die Wiedergabe wieder beenden?"
+    },
+    "decimal": ",",
+    "capital": true
   }
 }

@@ -2677,6 +2677,137 @@
       "undo": [],
       "again": []
     },
-    "around": []
+    "around": [],
+    "nouns": {
+      "light": [
+        [
+          "the",
+          "light"
+        ],
+        [
+          "the",
+          "lights"
+        ],
+        [
+          "the",
+          "lamp"
+        ],
+        [
+          "the",
+          "lamps"
+        ],
+        [
+          "the",
+          "spots"
+        ]
+      ],
+      "cover": [
+        [
+          "the",
+          "shutter"
+        ],
+        [
+          "the",
+          "shutters"
+        ],
+        [
+          "the",
+          "blind"
+        ],
+        [
+          "the",
+          "blinds"
+        ],
+        [
+          "the",
+          "curtain"
+        ],
+        [
+          "the",
+          "curtains"
+        ],
+        [
+          "the",
+          "awning"
+        ]
+      ],
+      "climate": [
+        [
+          "the",
+          "heating"
+        ],
+        [
+          "the",
+          "thermostat"
+        ],
+        [
+          "the",
+          "air conditioning"
+        ]
+      ],
+      "switch": [
+        [
+          "the",
+          "socket"
+        ],
+        [
+          "the",
+          "plug"
+        ],
+        [
+          "the",
+          "pump"
+        ],
+        [
+          "the",
+          "fan"
+        ],
+        [
+          "the",
+          "printer"
+        ],
+        [
+          "the",
+          "light"
+        ],
+        [
+          "the",
+          "lamp"
+        ]
+      ],
+      "fan": [
+        [
+          "the",
+          "fan"
+        ]
+      ]
+    },
+    "usual": {
+      "light": "the light",
+      "cover": "the shutter",
+      "covers": "the shutters",
+      "climate": "the heating"
+    },
+    "where": [
+      "in the",
+      "in",
+      "on the"
+    ],
+    "back": {
+      "off": "Shall I turn {name} off again?",
+      "on": "Shall I turn {name} on again?",
+      "percent": "Shall I set {name} back to {value} percent?",
+      "open": "Shall I open {name} again?",
+      "close": "Shall I close {name} again?",
+      "position": "Shall I move {name} back to {value} percent?",
+      "temperature": "Shall I set {name} back to {value} degrees?",
+      "before": "Shall I put {name} back the way it was?",
+      "source": "Shall I switch back to {value}?",
+      "volume": "Shall I set the volume back to {value} percent?",
+      "play": "Shall I start playing again?",
+      "stop": "Shall I stop playing again?"
+    },
+    "decimal": ".",
+    "capital": false
   }
 }

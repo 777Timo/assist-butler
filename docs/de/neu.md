@@ -4,7 +4,7 @@
 
 ## In Arbeit
 
-- „Zurück“ oder „Mach's rückgängig“: Er fragt, ob er den letzten Befehl rückgängig machen soll, und stellt dann den Zustand davor wieder her, auch bei eigenen Sätzen und Skripten. Schlösser, Alarmanlage und Garagentore sind ausgenommen
+- „Zurück“ oder „Mach's rückgängig“: Er bietet den Zustand davor an („Soll ich das Deckenlicht wieder ausschalten?“) und stellt ihn bei „Ja“ wieder her, auch bei eigenen Sätzen und Skripten. Schlösser, Alarmanlage und Garagentore sind ausgenommen
 - „Nochmal“ oder „Mach's nochmal“: Er fragt, ob er den letzten Befehl wiederholen soll
 - „Abbrechen“ wirkt wie „Stopp“
 - Ein einzelnes „Zurück“ oder „Ja“ gilt nicht mehr als Frage nach Neuigkeiten
