@@ -2672,6 +2672,11 @@
       "[(do|and)] [(it|that|this|the same)] (again|once more|one more time)",
       "repeat [(it|that|this)]",
       "(can|could) you do (it|that) (again|once more)"
-    ]
+    ],
+    "near": {
+      "undo": [],
+      "again": []
+    },
+    "around": []
   }
 }

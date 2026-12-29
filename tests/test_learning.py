@@ -141,7 +141,9 @@ async def test_what_refers_back_is_not_learned(
     entry = await setup_butler(interpreter=AI, learn=True)
     ai.answers = [ON] * 3
     for _ in range(3):
-        assert handled_by(await say(home, "do the same over there again")) == "interpreter"
+        assert (
+            handled_by(await say(home, "do the same over there again")) == "interpreter"
+        )
     assert not entry.runtime_data.memory.known
 
 

@@ -10,6 +10,7 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
+from difflib import SequenceMatcher
 import logging
 from time import monotonic
 from typing import Any
@@ -40,6 +41,7 @@ UNDO, AGAIN = "undo", "again"
 WITHIN = 600
 # A script may still be busy after the answer
 _BUSY = 120
+_ALIKE = 0.8
 _MOST = 5
 # Nobody wants to wait for a shutter
 _PATIENCE = 4
@@ -129,7 +131,17 @@ def understand(text: str, pack: Mapping[str, Any]) -> str | None:
     for wish in (UNDO, AGAIN):
         if any(compile_command(s).fullmatch(plain) for s in words[wish]):
             return wish
+    # "Rückängig" is what speech-to-text makes of a long word
+    around = {*words["around"]}
+    for wish in (UNDO, AGAIN):
+        others = [w for w in plain.split() if not _sounds_like(w, words["near"][wish])]
+        if len(others) < len(plain.split()) and around.issuperset(others):
+            return wish
     return None
+
+
+def _sounds_like(word: str, known: Iterable[str]) -> bool:
+    return any(SequenceMatcher(None, word, k).ratio() >= _ALIKE for k in known)
 
 
 class Deeds:

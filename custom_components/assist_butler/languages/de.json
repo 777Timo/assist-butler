@@ -3133,20 +3133,53 @@
     ],
     "undo": [
       "[(wieder|einen schritt|eins)] zurück",
-      "(geh|gehe|schalte|schalt|mach|mache|machs|mach's|stell|stelle) [(das|es)] [(wieder|mal)] [(alles|einen schritt|eins)] zurück",
+      "(geh|gehe|schalte|schalt|mach|mache|macht|machs|mach's|stell|stelle) [(das|es)] [(wieder|mal)] [(alles|einen schritt|eins)] zurück",
       "[(das|es|alles)] [wieder] rückgängig [(machen|mal)]",
-      "(mach|mache|machs|mach's|mach s) [(das|es)] [mal] [(alles|wieder)] rückgängig",
+      "(mach|mache|macht|machs|mach's|mach s) [(das|es)] [mal] [(alles|wieder)] rückgängig",
       "(letzten|letzte) (befehl|aktion) rückgängig [machen]",
       "(mach|mache) (den letzten befehl|die letzte aktion) rückgängig",
       "(kannst|könntest) du (das|es) [wieder] rückgängig machen"
     ],
     "again": [
       "[(das|dasselbe|das gleiche|das selbe|und)] (nochmal|nochmals|noch mal|noch einmal|noch ein mal|noch eins mal)",
-      "(mach|mache|machs|mach's|mach s|tu|tu's) [(das|es|dasselbe|das gleiche)] (nochmal|nochmals|noch mal|noch einmal)",
+      "(mach|mache|macht|machs|mach's|mach s|tu|tu's) [(das|es|dasselbe|das gleiche)] (nochmal|nochmals|noch mal|noch einmal)",
       "(wiederhole|wiederhol) [(das|es)]",
       "wiederholen",
       "(das|dasselbe|das gleiche) (nochmal|noch mal|noch einmal) machen",
       "(kannst|könntest) du (das|es) (nochmal|noch mal|noch einmal) machen"
+    ],
+    "near": {
+      "undo": [
+        "rückgängig"
+      ],
+      "again": [
+        "nochmal"
+      ]
+    },
+    "around": [
+      "mach",
+      "mache",
+      "macht",
+      "machst",
+      "machs",
+      "mach's",
+      "machen",
+      "mal",
+      "das",
+      "es",
+      "dies",
+      "alles",
+      "wieder",
+      "s",
+      "kannst",
+      "könntest",
+      "du",
+      "ihr",
+      "und",
+      "soll",
+      "licht",
+      "jetzt",
+      "bitte"
     ]
   }
 }
