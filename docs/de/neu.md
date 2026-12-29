@@ -2,7 +2,9 @@
 
 # Was ist neu?
 
-## In Arbeit
+## 0.11.1
+
+Behebt eigene Sätze, die nach einem Neustart fehlschlugen, und macht den letzten Befehl auf Wunsch rückgängig. Starte Home Assistant nach dem Update neu.
 
 - **Behoben:** Eigene Sätze mit mehreren Variablen in einem Schritt schlugen nach einem Neustart fehl, wenn eine die andere brauchte. Hast du so einen Satz, bring die Variablen wieder in die richtige Reihenfolge und speichere ihn
 - „Zurück“ oder „Mach's rückgängig“: Er bietet den Zustand davor an („Soll ich das Deckenlicht wieder ausschalten?“) und stellt ihn bei „Ja“ wieder her, auch bei eigenen Sätzen und Skripten. Schlösser, Alarmanlage und Garagentore sind ausgenommen
