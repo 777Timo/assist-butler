@@ -259,6 +259,15 @@ def test_question(sentence, way, expected):
     assert deeds.question(deed, way, words, ["Bad", "Küche"]) == expected
 
 
+def test_misheard():
+    """Named after what it was understood as."""
+    deed = deeds.Deed("x", "Deckenlist an", 0)
+    deed.commands = ("Schalte das Deckenlicht im Bad an",)
+    way = deeds.Way([lit("light.a", "off")])
+    asked = deeds.question(deed, way, PACKS["de"]["deeds"], ["Bad"])
+    assert asked == "Soll ich das Deckenlicht wieder ausschalten?"
+
+
 async def test_other_room(home, setup_butler, lights, device):  # noqa: F811
     """Every room has its own past."""
     await setup_butler()

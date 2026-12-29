@@ -104,6 +104,8 @@ class Deed:
     sentence: str
     when: float
     touched: dict[str, _Touched] = field(default_factory=dict)
+    # What an AI made of it, if that was necessary
+    commands: tuple[str, ...] = ()
     # Something was done, although maybe not to a device
     done: bool = False
 
@@ -168,7 +170,7 @@ def question(
     text = words["back"][key]
     if "{name}" not in text:
         return text.format(value=value)
-    name = _called_by(deed.sentence, domain, many, words, areas)
+    name = _called_by(deed, domain, many, words, areas)
     return text.format(name=name, value=value) if name else None
 
 
@@ -225,20 +227,29 @@ def _back_by_call(way: Way, words: Mapping[str, Any]) -> tuple[str, Any] | None:
     }.get(service)
 
 
+def _nouns(sentence: str, domain: str, words: Mapping[str, Any]) -> list[str]:
+    return [
+        f"{article} {word.capitalize() if words['capital'] else word.lower()}"
+        for word in re.findall(r"\w+", sentence)
+        for article, noun in words["nouns"].get(domain, ())
+        if word.lower().endswith(noun)
+    ]
+
+
 def _called_by(
-    sentence: str,
+    deed: Deed,
     domain: str,
     many: bool,
     words: Mapping[str, Any],
     areas: Iterable[str],
 ) -> str | None:
     """The way somebody called it: names in Home Assistant are often technical."""
-    found = [
-        f"{article} {word.capitalize() if words['capital'] else word.lower()}"
-        for word in re.findall(r"\w+", sentence)
-        for article, noun in words["nouns"].get(domain, ())
-        if word.lower().endswith(noun)
-    ]
+    found = _nouns(deed.sentence, domain, words) or _nouns(
+        # Speech-to-text may have heard something else
+        " ".join(deed.commands),
+        domain,
+        words,
+    )
     usual = words["usual"]
     name = usual.get(f"{domain}s" if many else domain) or usual.get(domain)
     if len(found) == 1:
@@ -248,7 +259,9 @@ def _called_by(
     places = "|".join(re.escape(a) for a in sorted(areas, key=len, reverse=True))
     before = "|".join(re.escape(w) for w in words["where"])
     if places and (
-        place := re.search(rf"\b(?:{before}) (?:{places})\b", sentence, re.IGNORECASE)
+        place := re.search(
+            rf"\b(?:{before}) (?:{places})\b", deed.sentence, re.IGNORECASE
+        )
     ):
         name = f"{name} {place[0]}"
     return name
@@ -284,6 +297,12 @@ class Deeds:
             deed.sentence = sentence
             return
         self._known[context.id] = Deed(place, sentence, now)
+
+    @callback
+    def meant(self, context: Context, commands: tuple[str, ...]) -> None:
+        """Remember what a sentence was understood as."""
+        if deed := self._known.get(context.id):
+            deed.commands = commands
 
     @callback
     def forget(self, context: Context) -> None:

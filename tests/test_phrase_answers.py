@@ -1,6 +1,7 @@
 """Own sentences whose reply depends on how things are."""
 
 import asyncio
+import json
 
 from homeassistant.helpers import area_registry as ar
 import pytest
@@ -8,7 +9,11 @@ from pytest_homeassistant.common import async_mock_service
 
 from custom_components.assist_butler import phrases
 from custom_components.assist_butler.interpreter import CommandError
-from custom_components.assist_butler.phrases import compile_sentence, speaks
+from custom_components.assist_butler.phrases import (
+    compile_sentence,
+    in_order,
+    speaks,
+)
 
 from .test_fallback import spoken
 from .test_learning import device, handled_by, say  # noqa: F401
@@ -102,3 +107,22 @@ async def test_misheard_no(home, setup_butler, device, answer):  # noqa: F811
         home, answer, device_id=bath, conversation_id=first.conversation_id
     )
     assert (spoken(result), result.continue_conversation) == ("", False)
+
+
+async def test_variables_after_a_restart(home, setup_butler):
+    """Home Assistant sorts by name when it saves, but one needs the other."""
+    actions = [
+        {
+            "if": "{{ true }}",
+            "then": [
+                {"variables": {"names": {"a": "Anna"}, "found": "{{ names.a }}"}},
+                {"set_conversation_response": "{{ found }}"},
+            ],
+        }
+    ]
+    saved = json.loads(json.dumps(in_order(actions), sort_keys=True))
+    await setup_butler(phrases=[phrase("who is it", actions=saved)])
+    assert spoken(await say(home, "who is it")) == "Anna"
+    # Variables for a script are no steps
+    call = [{"action": "script.turn_on", "data": {"variables": {"b": 1, "a": 2}}}]
+    assert in_order(call) == call

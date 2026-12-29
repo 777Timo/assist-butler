@@ -157,6 +157,7 @@ from .phrases import (
     async_check_actions,
     async_prepare,
     compile_sentence,
+    in_order,
     speaks,
 )
 from .readable import suggest_mode
@@ -1382,7 +1383,7 @@ class ButlerOptionsFlow(OptionsFlowWithReload):
                 errors[ACTIONS] = "invalid_actions"
                 placeholders["text"] = str(err)
             else:
-                self._entry_draft[ACTIONS] = actions
+                self._entry_draft[ACTIONS] = in_order(actions)
                 return await self.async_step_phrase()
         return self.async_show_form(
             step_id="phrase_actions",

@@ -2178,6 +2178,7 @@ class ButlerEntity(ConversationEntity):
         Also returns whether everything worked.
         """
         language = user_input.language
+        self._entry.runtime_data.deeds.meant(user_input.context, commands)
         responses: list[intent.IntentResponse] = []
         unavailable = problems = partly = 0
         for command in commands:

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Own sentences with several variables in one step kept failing after a restart, if one needed another. If you have one, put its variables in the right order again and save it
 - "Back" or "Undo that" offers what it was like before ("Shall I turn the lamp off again?") and puts it back if you agree, also after your own sentences and scripts. Never for locks, alarms and garage doors
 - "Again" or "Do it again" asks whether to repeat the last command
 - "Cancel" works like "Stop"

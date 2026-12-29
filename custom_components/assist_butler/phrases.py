@@ -70,6 +70,32 @@ def speaks(actions: Any) -> bool:
     return isinstance(actions, list) and any(speaks(value) for value in actions)
 
 
+def in_order(actions: Any) -> Any:
+    """Give every variable a step of its own.
+
+    One may need another, but Home Assistant sorts settings by name when it saves
+    them. So after a restart they would be set in another order.
+    """
+    if isinstance(actions, Mapping):
+        return {key: in_order(value) for key, value in actions.items()}
+    if not isinstance(actions, list):
+        return actions
+    result: list[Any] = []
+    for action in actions:
+        if (
+            isinstance(action, Mapping)
+            and isinstance(variables := action.get("variables"), Mapping)
+            and len(variables) > 1
+        ):
+            result += [
+                {**action, "variables": {name: value}}
+                for name, value in variables.items()
+            ]
+        else:
+            result.append(in_order(action))
+    return result
+
+
 async def async_check_actions(
     hass: HomeAssistant, actions: list[dict[str, Any]]
 ) -> list[dict[str, Any]]:
