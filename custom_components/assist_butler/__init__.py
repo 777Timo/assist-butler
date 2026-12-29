@@ -9,7 +9,7 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_track_time_interval
@@ -129,7 +129,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: ButlerConfigEntry) -> bo
 
     entry.runtime_data.quieter.async_start()
     if starting := speakers.async_start():
-        entry.async_on_unload(starting.cancel)
+
+        @callback
+        def stop_starting() -> None:
+            # What cancel returns would be taken for something to wait for
+            starting.cancel()
+
+        entry.async_on_unload(stop_starting)
 
     originals = entry.data.get(DATA_ORIGINALS, {})
     updated = await async_reconcile(

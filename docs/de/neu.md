@@ -2,6 +2,10 @@
 
 # Was ist neu?
 
+## 0.10.1
+
+- **Behoben:** Bei eingeschalteter Stimmerkennung konnte der Butler stehen bleiben, wenn die Einstellungen zweimal innerhalb weniger Sekunden gespeichert wurden. Dann half nur ein Neustart von Home Assistant
+
 ## 0.10.0
 
 Der Butler versteht Fragen ans Haus viel besser, fragt nach, statt zu raten, und lässt mit sich reden. Das meiste davon braucht eine KI. Am besten klappt es mit einer im Haus, die vor der im Internet gefragt wird.

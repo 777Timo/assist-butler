@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.1
+
+- **Fixed:** With voice recognition turned on, saving the settings twice within a few seconds could stop the butler until Home Assistant was restarted
+
 ## 0.10.0
 
 [Auf Deutsch lesen](https://github.com/777Timo/assist-butler/blob/main/docs/de/neu.md)

@@ -1,10 +1,12 @@
 """Setting up with as few questions as possible, and finding every page."""
 
+import asyncio
 import json
 from pathlib import Path
 from types import SimpleNamespace
 
 from homeassistant.components import assist_pipeline
+from homeassistant.config_entries import ConfigEntryState
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import entity_registry as er
 from homeassistant.setup import async_setup_component
@@ -240,3 +242,23 @@ async def test_harmless_examples(home):
     assert not any("My" in text for text in found)
     add(home, "cover.a", "Bay shutter", exposed=True, device_class="shutter")
     assert "Open Bay shutter" in await starting.async_examples(home, templates)
+
+
+async def test_reload_while_starting(home, setup_butler, monkeypatch):
+    """Saved twice in a row: what is still starting must not be in the way."""
+    from custom_components.assist_butler.speakers import Speakers
+
+    tasks = []
+
+    def slow(self):
+        tasks.append(home.async_create_background_task(asyncio.sleep(60), "slow"))
+        return tasks[-1]
+
+    monkeypatch.setattr(Speakers, "async_start", slow)
+    entry = await setup_butler()
+    for _ in range(3):
+        assert await home.config_entries.async_reload(entry.entry_id)
+    assert entry.state is ConfigEntryState.LOADED
+    await asyncio.sleep(0)
+    assert all(task.cancelled() for task in tasks[:-1])
+    assert await home.config_entries.async_unload(entry.entry_id)
