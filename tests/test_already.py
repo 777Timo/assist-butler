@@ -131,6 +131,7 @@ async def listening(home, answer, **options):
         Context(),
         language="en",
         agent_id=AGENT,
+        satellite_id="assist_satellite.test",
     )
 
 

@@ -120,7 +120,8 @@ async def test_no_certain_answer(home, setup_butler, ai, local):
     """Rather no answer than a wrong one."""
     await setup_butler(**OPTIONS)
     ai.kinds = [HOME]
-    ai.local = local
+    # Whatever is no answer is asked for once more
+    ai.local = [*local, local[1]]
     result = await say(home, "how far will the car get me")
     assert spoken(result) == "I do not know that."
     assert not result.continue_conversation
@@ -259,7 +260,7 @@ def test_small_helpers():
     facts = [Fact("Kitchen", "19"), Fact("Terrace window", "closed"), Fact("Car", "30")]
     assert [f.label for f in by_size(facts)] == ["Car", "Kitchen", "Terrace window"]
     assert similar("is the terrace door closed", facts) == [1]
-    assert picked(["3, 99, 0"], "terrace", facts, TEXTS) == [facts[2], facts[1]]
+    assert picked([facts[2]], "terrace", facts, TEXTS) == [facts[2], facts[1]]
     door = Fact("Terrace door", "closed", "opening")
     blind = Fact("Terrace blind", "open", "cover")
     assert picked([], "is the terrace door shut", [door, blind], TEXTS) == [door]
@@ -310,14 +311,14 @@ async def test_picking_takes_too_long(home, setup_butler, monkeypatch):
         calls.append(call)
         if len(calls) == 1:
             return await home.loop.create_future()
-        return {"data": "It is on."}
+        return {"data": "It is off."}
 
     home.services.async_register(
         "ai_task", "generate_data", answer, supports_response=SupportsResponse.ONLY
     )
     monkeypatch.setattr(questions, "PICK_TIMEOUT", 0.01)
     await setup_butler(**OPTIONS)
-    assert spoken(await say(home, "is the lamp fine")) == "It is on."
+    assert spoken(await say(home, "is the lamp fine")) == "It is off."
 
 
 def test_topics():

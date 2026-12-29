@@ -51,10 +51,20 @@ def agent(home):
     return fake
 
 
-async def say(hass, text, conversation_id=None):
+# Somebody speaks. Without one, it is typed in a chat window
+SATELLITE = "assist_satellite.test"
+
+
+async def say(hass, text, conversation_id=None, satellite_id=SATELLITE):
     """Say something, return the result."""
     return await conversation.async_converse(
-        hass, text, conversation_id, Context(), language="en", agent_id=AGENT
+        hass,
+        text,
+        conversation_id,
+        Context(),
+        language="en",
+        agent_id=AGENT,
+        satellite_id=satellite_id,
     )
 
 

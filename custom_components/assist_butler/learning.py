@@ -19,6 +19,7 @@ from .const import DOMAIN
 ENOUGH = 2
 # Sentences to remember. The ones not heard for longest go first.
 MAX_SENTENCES = 500
+MAX_WORDS = 100
 # How long "wrong!" is about the sentence before
 OBJECT_WITHIN = 60
 _SAVE_DELAY = 10
@@ -65,6 +66,8 @@ class Memory:
         """Start with nothing."""
         self._store = store(hass)
         self._items: dict[tuple[str, str, str], Learned] = {}
+        # What goes by another name here: "Ofen" is the "Kamin"
+        self._words: dict[tuple[str, str, str], Learned] = {}
         # By device: when, and which sentence was carried out
         self._last: dict[str | None, tuple[float, tuple[str, str, str]]] = {}
 
@@ -74,17 +77,46 @@ class Memory:
         for raw in data.get("sentences", []):
             item = Learned(**raw)
             self._items[item.key] = item
+        for raw in data.get("words", []):
+            item = Learned(**raw)
+            self._words[item.key] = item
 
     async def async_save(self) -> None:
         """Write now."""
         await self._store.async_save(self._data())
 
     def _data(self) -> dict[str, Any]:
-        return {"sentences": [asdict(item) for item in self._items.values()]}
+        data = {"sentences": [asdict(item) for item in self._items.values()]}
+        if self._words:
+            data["words"] = [asdict(item) for item in self._words.values()]
+        return data
 
     @callback
     def _changed(self) -> None:
         self._store.async_delay_save(self._data, _SAVE_DELAY)
+
+    @callback
+    def call(self, word: str, name: str, language: str) -> None:
+        """Remember what somebody calls something. They said so themselves."""
+        item = Learned(word.lower(), "", language, [name], ENOUGH)
+        self._words.pop(item.key, None)
+        self._words[item.key] = item
+        while len(self._words) > MAX_WORDS:
+            del self._words[next(iter(self._words))]
+        self._changed()
+
+    def names(self, language: str) -> dict[str, str]:
+        """What is meant by a word."""
+        return {
+            item.sentence: item.commands[0]
+            for item in self._words.values()
+            if item.language == language
+        }
+
+    @property
+    def words(self) -> list[Learned]:
+        """The same for the settings."""
+        return sorted(self._words.values(), key=lambda item: item.key)
 
     @property
     def known(self) -> list[Learned]:
@@ -118,6 +150,27 @@ class Memory:
         item = self._items.get(key)
         return tuple(item.commands) if item and item.known else None
 
+    @property
+    def usable(self) -> list[Learned]:
+        """What new sentences can be compared with: one command nobody objected to."""
+        return [
+            item
+            for item in self._items.values()
+            if item.count and len(item.commands) == 1
+        ]
+
+    @callback
+    def meant(self, key: tuple[str, str, str]) -> bool:
+        """Whether a sentence was a command before, however certain."""
+        item = self._items.get(key)
+        return item is not None and bool(item.count and item.commands)
+
+    @callback
+    def objected(self, key: tuple[str, str, str], commands: Iterable[str]) -> bool:
+        """Whether somebody said that a sentence does not mean this."""
+        item = self._items.get(key)
+        return item is not None and list(commands) in item.wrong
+
     @callback
     def learn(
         self, key: tuple[str, str, str], commands: Iterable[str], device: str | None
@@ -143,6 +196,7 @@ class Memory:
         """Start from scratch with some sentences."""
         for key in keys:
             self._items.pop(key, None)
+            self._words.pop(key, None)
         self._changed()
 
     @callback

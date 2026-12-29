@@ -25,6 +25,10 @@ Unter **Erweitert** kannst du nachhelfen:
 
 „Wie weit komme ich noch mit dem Auto?“ Dafür wählst du auf derselben Seite eine **KI für Fragen ans Haus**. Sie sucht sich aus einer Namensliste die nötigen Werte und antwortet nur daraus. Schalten kann sie nichts. Enthält eine Antwort eine Zahl, die nicht in den Werten steht, wird sie verworfen.
 
+Geht es um früher oder später („Wann ging die Haustür auf?“, „Wie wird das Wetter morgen?“), bekommt sie auch Verlauf, Statistik und Vorhersage. „Und gestern?“ versteht sie zehn Minuten lang als Fortsetzung.
+
+Ist es eine andere KI als die für freie Sätze, ist sie zuerst dran, und die im Internet bekommt weniger zu tun. Nur dann gibt es auch den Tagesrückblick („Gab es heute etwas Besonderes?“) und Smalltalk.
+
 Sie bekommt Namen und Werte von allem, was für Assist freigegeben ist oder als [lesbar](freigaben.md) gilt. Mit einer lokalen KI bleibt das im Haus. Kleine Modelle können sich irren, verlass dich bei Türen und Schlössern nicht darauf.
 
 ## Gelernte Sätze

@@ -15,21 +15,25 @@ from .const import (
     CONF_EXTRA_COMMANDS,
     CONF_EXTRA_FILLERS,
     CONF_FALLBACK_AGENT,
+    CONF_HIGH_VOICES,
     CONF_HINTS,
     CONF_HOME_AI,
     CONF_HOME_ENTITIES,
     CONF_INTERPRETER,
+    CONF_LOW_VOICES,
     CONF_MUSIC_PLAYERS,
     CONF_NEVER_LABELS,
     CONF_PHRASES,
     CONF_QUIET_LEVELS,
     CONF_READ_LABELS,
+    CONF_REPORT_LABELS,
     CONF_RESPONSES,
+    CONF_SPEECH_ENGINE,
     CONF_STATIONS,
     CONF_VOICES,
     DATA_ORIGINALS,
 )
-from .labels import never, readable
+from .labels import never, readable, reported
 from .styles import own_styles
 from .voices import all_quiet
 
@@ -51,6 +55,7 @@ async def async_get_config_entry_diagnostics(
         CONF_DECLINED,
         CONF_READ_LABELS,
         CONF_NEVER_LABELS,
+        CONF_REPORT_LABELS,
         CONF_AGENT_NAMES,
         CONF_PHRASES,
         CONF_QUIET_LEVELS,
@@ -58,6 +63,9 @@ async def async_get_config_entry_diagnostics(
         CONF_VOICES,
         CONF_MUSIC_PLAYERS,
         CONF_STATIONS,
+        CONF_SPEECH_ENGINE,
+        CONF_LOW_VOICES,
+        CONF_HIGH_VOICES,
     )
     return {
         "options": {k: v for k, v in entry.options.items() if k not in private},
@@ -69,6 +77,7 @@ async def async_get_config_entry_diagnostics(
         "interpreter": bool(entry.options.get(CONF_INTERPRETER)),
         "home_ai": bool(entry.options.get(CONF_HOME_AI)),
         "home_entities": len(readable(hass, entry)),
+        "reported": len(reported(hass, entry)),
         "declined": len(never(hass, entry)),
         "learned": len(entry.runtime_data.memory.known),
         "music_players": len(entry.options.get(CONF_MUSIC_PLAYERS, [])),

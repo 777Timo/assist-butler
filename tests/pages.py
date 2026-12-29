@@ -22,6 +22,7 @@ _MENU_OF = {
     "checkup": "improve",
     "missed": "improve",
     "learned": "improve",
+    "speakers": "improve",
     "lights": "responses",
     "remarks": "responses",
     "write": "responses",

@@ -19,7 +19,9 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.util import dt as dt_util
 
+from .background import TIMES
 from .const import MAX_COMMANDS
 from .readable import MEASURES
 
@@ -55,6 +57,8 @@ class Interpretation:
     commands: tuple[str, ...] = ()
     question: str = ""
     measure: str | None = None
+    # Whether a question is about now, earlier or later. None if nobody said so
+    when: str | None = None
 
 
 def _tidy(command: str) -> str:
@@ -174,6 +178,10 @@ def instructions(
     if hints.strip():
         lines += ["", texts["hints_title"], hints.strip()]
     lines += ["", f"{texts['speaker_area']}: {speaker_area or texts['unknown']}"]
+    now = dt_util.now()
+    lines.append(
+        f"{texts['today']}: {pack['questions']['weekdays'][now.weekday()]} {now:%d.%m.%Y}"
+    )
     for said, asked in history:
         lines += [f"{texts['said_before']}: {said}", f"{texts['you_asked']}: {asked}"]
     lines.append(f"{texts['sentence']}: {sentence}")
@@ -195,7 +203,10 @@ def _read(data: Any, allowed: list[re.Pattern[str]]) -> Interpretation:
         text = " ".join(question.split())[:200] if isinstance(question, str) else ""
         measure = data.get("measure")
         return Interpretation(
-            kind, question=text, measure=measure if measure in MEASURES else None
+            kind,
+            question=text,
+            measure=measure if measure in MEASURES else None,
+            when=when if (when := data.get("when")) in TIMES else None,
         )
     if kind != COMMAND:
         return Interpretation(kind)
@@ -297,10 +308,14 @@ async def async_interpret(
                         },
                         **(
                             {
+                                "when": {
+                                    "description": texts["when_field"],
+                                    "selector": {"select": {"options": TIMES}},
+                                },
                                 "measure": {
                                     "description": texts["measure_field"],
                                     "selector": {"select": {"options": MEASURES}},
-                                }
+                                },
                             }
                             if home_questions
                             else {}

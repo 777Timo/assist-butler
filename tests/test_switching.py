@@ -213,4 +213,5 @@ async def test_no_silence_after_a_question(
     assert spoken(result) == "Which room?"
     assert spoken(await say(home, answer, result.conversation_id)) == expected
     ai.answers = [{"kind": "chatter"}]
-    assert spoken(await say(home, "dinner is ready now")) == ""
+    result = await say(home, "dinner is ready now")
+    assert spoken(result) in ("Do you mean me?", "Can I do something?")

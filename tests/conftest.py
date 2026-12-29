@@ -53,7 +53,14 @@ def setup_butler(home):
     """Return a function that sets up the butler with some options."""
 
     async def _setup(**options):
-        entry = MockConfigEntry(domain=DOMAIN, title="Assist Butler", options=options)
+        if "home_ai" in options:
+            # Only where it is tested: the AIs are asked in another order
+            options = {"home_ai_first": False, **options}
+        entry = MockConfigEntry(
+            domain=DOMAIN,
+            title="Assist Butler",
+            options=options,
+        )
         entry.add_to_hass(home)
         assert await home.config_entries.async_setup(entry.entry_id)
         await home.async_block_till_done()

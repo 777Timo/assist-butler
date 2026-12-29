@@ -27,6 +27,7 @@ Dasselbe geht für Geräte zum Schalten, ab Werk aber nicht. Stell dafür **Nich
 Unter **Konfigurieren → Geräte → Labels** legst du fest, welche Labels aus Home Assistant gelten:
 
 - **Darf gelesen werden:** für Entitäten und Geräte
+- **Zählt für „Gab es etwas Besonderes?“:** für Entitäten und Geräte. Gedacht für Melder für Rauch und Wasser, Störungen und Alarme. Sie zählen nur für diese Frage und kommen anderen Fragen nicht in die Quere. Ist einer davon nicht erreichbar, sagt der Butler auch das. Ohne Auswahl gilt das Label „Assist Butler: report“.
 - **Ausgeschlossen:** für Entitäten, Geräte und ganze Bereiche. Es hat immer Vorrang: Der Butler liest sie nicht, bietet sie nicht an und benutzt sie nicht in Bausteinen.
 
 Der Ausschluss im Butler ändert nichts an der Freigabe für Assist. Deshalb gibt es **Freigaben prüfen**.

@@ -24,7 +24,19 @@ ON = command("Turn on the lights in the kitchen")
 OFF = command("Turn off the lights in the kitchen")
 
 
-async def say(hass, text, device_id=None, *, language="en", conversation_id=None):
+# Somebody speaks. Without one, it is typed in a chat window
+SATELLITE = "assist_satellite.test"
+
+
+async def say(
+    hass,
+    text,
+    device_id=None,
+    *,
+    language="en",
+    conversation_id=None,
+    satellite_id=SATELLITE,
+):
     """Say something, wherever the device is."""
     return await conversation.async_converse(
         hass,
@@ -34,6 +46,7 @@ async def say(hass, text, device_id=None, *, language="en", conversation_id=None
         language=language,
         agent_id=AGENT,
         device_id=device_id,
+        satellite_id=satellite_id,
     )
 
 

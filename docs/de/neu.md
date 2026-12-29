@@ -2,6 +2,37 @@
 
 # Was ist neu?
 
+## 0.10.0
+
+Der Butler versteht Fragen ans Haus viel besser, fragt nach, statt zu raten, und lässt mit sich reden. Das meiste davon braucht eine KI. Am besten klappt es mit einer im Haus, die vor der im Internet gefragt wird.
+
+### Nach dem Update
+
+- Starte Home Assistant neu. Deine Einstellungen, eigenen Sätze und eigenen Antworten bleiben.
+- Hast du für Fragen ans Haus eine andere KI gewählt als zum Übersetzen, ist sie jetzt zuerst dran. Abschalten lässt sich das bei der KI unter **Erweitert**.
+- Hast du bei Unverstandenem **Kurz antworten** gewählt, fragt er jetzt „Meinst du mich?“, auch nach Gesprächsfetzen. Ab Werk bleibt er weiterhin still.
+- Es gibt ein neues Label: **Assist Butler: report**.
+
+### Fragen ans Haus
+
+- **Früher und später:** „Wann ist Tom nach Hause gekommen?“, „Wie viel Solarstrom hatten wir gestern?“, „Wie wird das Wetter am Donnerstag?“
+- **„Und gestern?“:** Zehn Minuten lang merkt er sich die letzten fünf Fragen eines Raums. Sagst du, dass eine Antwort falsch war, versucht er es noch einmal
+- **Nachfragen statt raten:** Findet er nur etwas mit anderem Namen, fragt er: „Meinst du das?“ Sag „Nein, den Kamin“, und er merkt sich, wie du es nennst
+- **„Warum ist es so kalt?“:** Er nennt, was gemessen ist, statt einen Grund zu erfinden, und bietet an, die KI zu fragen
+- **„Gab es heute etwas Besonderes?“:** Alarme und Störungen, seit Stunden offene Fenster, ausgefallene Geräte und ungewöhnlich warme oder kalte Räume. Die Antwort erfindet keine KI. Melder für Rauch, Wasser und Störungen nimmst du mit dem Label **Assist Butler: report** dazu. [Mehr](freigaben.md)
+- **An, aus, normal:** Home Assistant nennt einen Kamin, der aus ist, „normal“. Die KI bekommt jetzt „aus, nicht heiß“
+
+### Gespräch
+
+- **„Meinst du mich?“:** Bei **Kurz antworten** fragt er einmal nach. Antworte mit Ja, Nein oder gleich mit einem Befehl. Kommt nichts, ist er still
+- **Smalltalk:** „Wie geht es dir?“ beantwortet die KI, die du für alles Übrige gewählt hast
+- „Nein, brauchst du nicht“ versteht er als Nein
+- Im Chat brauchen Fragen kein Fragezeichen, und er antwortet immer
+
+### Versuch: Wer spricht?
+
+- Zeigt an, wen der Butler an der Stimme erkannt hätte, und ändert sonst nichts. Alles bleibt in deinem Home Assistant, Ton wird nie gespeichert. Ab Werk aus, unter **Testen und verbessern**
+
 ## 0.9.2
 
 Die bisher größte Version: Licht, Rollläden, Musik und Heizung laufen ohne KI, und der Butler hat Charakter.

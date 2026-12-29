@@ -59,6 +59,19 @@ def yes_or_no(text: str, pack: Mapping[str, Any]) -> bool | None:
     return None
 
 
+def declines(text: str, pack: Mapping[str, Any]) -> bool:
+    """Whether it is "no" with a few words more: "No, you need not do that".
+
+    "No, close the shutter" is not: that is something new.
+    """
+    if text.rstrip().endswith("?"):
+        return False
+    first, *rest = normalize(text).split() or [""]
+    if first not in pack["no"] or len(rest) > MAX_ANSWER_WORDS:
+        return False
+    return any(word.startswith(tuple(pack["talk"]["decline"])) for word in rest)
+
+
 def judge(text: str, question: str, pack: Mapping[str, Any]) -> str:
     """Judge an answer to a question of ours.
 

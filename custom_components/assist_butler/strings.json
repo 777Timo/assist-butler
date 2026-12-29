@@ -53,7 +53,7 @@
           "offer_daylight": "Offer to open closed shutters"
         },
         "data_description": {
-          "unrecognized": "Scraps of conversation stay unanswered even with \"Reply briefly\".",
+          "unrecognized": "With \"Reply briefly\" he asks once: \"Do you mean me?\", also after scraps of conversation. If nothing sensible follows, he is quiet.",
           "assistants": "The butler becomes the conversation agent there, and \"Prefer handling commands locally\" is turned off. The previous settings return when you clear the checkbox or delete the integration.",
           "remarks_share": "How often a remark follows \"the light is on\". Never after something went wrong.",
           "ask_more_share": "How often it asks whether you need anything else, and listens. Not while music starts.",
@@ -98,14 +98,16 @@
               "extra_commands": "More allowed commands",
               "agent_names": "Names of the agent",
               "interpreter": "AI for translating sentences",
-              "fallback_agent": "Pass on what was not understood to"
+              "fallback_agent": "Pass on what was not understood to",
+              "home_ai_first": "Try the AI for the home first"
             },
             "data_description": {
               "hints": "For example: \"upstairs\" means the bedroom.",
               "extra_commands": "Sentences Home Assistant already understands, including those of your automations. Round brackets with a vertical bar: one of them. Square brackets: can be left out. Placeholders in curly brackets: area, number, text. Be careful with locks and gates: whatever is listed here can also be triggered by a recognition mistake.\n\nBuilt in: {commands}",
               "agent_names": "For asking the agent directly: \"Ask Jeeves why the sky is blue\". Add spellings that speech recognition comes up with, too.",
               "interpreter": "Empty: off.",
-              "fallback_agent": "Optional. This agent only gets sentences that Home Assistant does not understand itself and that are no scraps of conversation. If it uses an internet service, those sentences leave your home. What the agent may do is set up there."
+              "fallback_agent": "Optional. This agent only gets sentences that Home Assistant does not understand itself and that are no scraps of conversation. If it uses an internet service, those sentences leave your home. What the agent may do is set up there.",
+              "home_ai_first": "Questions about the home, and commands like ones already learned, then do without the AI above. Whatever is not certain still goes to it. Only if both are different."
             }
           }
         }
@@ -628,13 +630,15 @@
       },
       "labels": {
         "title": "Labels",
-        "description": "Labels decide in one place in Home Assistant what the butler may do. Pick existing ones or create new ones in the field. Without a choice he uses \"Assist Butler\" and \"Assist Butler: never\" and creates them once they are needed.",
+        "description": "Labels decide in one place in Home Assistant what the butler may do. Pick existing ones or create new ones in the field. Without a choice he uses \"Assist Butler\", \"Assist Butler: report\" and \"Assist Butler: never\".",
         "data": {
           "read_labels": "May be read",
+          "report_labels": "Counts for \"Did anything happen?\"",
           "never_labels": "Excluded"
         },
         "data_description": {
           "read_labels": "Applies to entities and to all values of a device with this label. A spoken \"yes\" adds the first label of the list. It does not allow switching.",
+          "report_labels": "Applies to entities and devices: detectors for smoke and water, faults, alarms, batteries. If one of them goes off, has a fault or stops answering, the butler says so when you ask whether anything happened. For all other questions they do not count.",
           "never_labels": "Applies to entities, devices and whole areas, and always wins. The butler does not read them, offer them or use them in building blocks. Home Assistant can still switch what is exposed to Assist. Change that under **Settings > Voice assistants > Expose**."
         }
       },
@@ -697,13 +701,15 @@
           "test": "Test a sentence",
           "checkup": "Check your home",
           "learned": "Learned sentences",
+          "speakers": "Who is speaking? (experiment)",
           "back": "← Back"
         },
         "menu_option_descriptions": {
           "missed": "Say what was meant, and it works next time",
           "test": "Switches nothing and asks no AI",
           "checkup": "Finds devices without an area and names used twice",
-          "learned": "Carried out without asking the AI"
+          "learned": "Carried out without asking the AI",
+          "speakers": "Shows whom it recognizes by voice"
         }
       },
       "missed": {
@@ -918,6 +924,22 @@
           "quiet_from": "From",
           "quiet_to": "Until"
         }
+      },
+      "speakers": {
+        "title": "Who is speaking? (experiment)",
+        "description": "The butler compares the voice and shows whom it would have recognized. Nothing it does changes.\n\n1. Fill this in and save. The first time it downloads 55 MB.\n2. In the settings of the voice assistant, pick **{name}** as speech-to-text.\n3. On the device {name}, pick the person under **Teach a voice** and say 20 sentences. Ask first who wants to take part.\n\nSound is not kept. Before you delete the butler, pick the previous speech-to-text again, or the assistant will not understand anything. This does not protect doors and gates.",
+        "data": {
+          "recognize": "Compare voices",
+          "speech_engine": "Previous speech-to-text",
+          "low_voices": "Residents with a low voice",
+          "high_voices": "Residents with a high voice",
+          "forget": "Delete a taught voice"
+        },
+        "data_description": {
+          "speech_engine": "It still understands the words. The butler passes the sound on unchanged.",
+          "low_voices": "Mostly men",
+          "high_voices": "Mostly women. If exactly one person does not teach their voice, the butler finds them by ruling out the others."
+        }
       }
     },
     "error": {
@@ -938,7 +960,8 @@
       "invalid_station": "This line does not fit: \"{text}\". Write it like this: name = https://…",
       "invalid_name": "The name is taken or has characters that do not work. Letters, digits, spaces and hyphens are fine.",
       "no_text": "At least one text is needed.",
-      "no_items": "Pick at least one announcement."
+      "no_items": "Pick at least one announcement.",
+      "both_voices": "A person can only have a low or a high voice."
     }
   },
   "selector": {
@@ -1093,6 +1116,20 @@
           "neutral": "Neutral",
           "casual": "Casual",
           "butler": "Butler"
+        }
+      },
+      "teach": {
+        "name": "Teach a voice",
+        "state": {
+          "nobody": "Nobody"
+        }
+      }
+    },
+    "sensor": {
+      "speaker": {
+        "name": "Who is speaking",
+        "state": {
+          "unsure": "Not sure"
         }
       }
     }

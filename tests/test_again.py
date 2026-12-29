@@ -19,7 +19,7 @@ async def test_only_once(home, setup_butler, ai):
     assert first.response.speech["plain"]["speech"]
     assert first.continue_conversation
     second = await say(home, MUMBLED, first.conversation_id)
-    assert second.response.speech["plain"]["speech"]
+    assert not second.response.speech["plain"]["speech"]
     assert not second.continue_conversation
     # Woken up again, it starts from the beginning
     third = await say(home, MUMBLED, first.conversation_id)
@@ -37,11 +37,10 @@ async def test_second_try_works(home, setup_butler, ai, light_on):
 
 
 @pytest.mark.parametrize(
-    ("options", "answer"),
-    [({}, UNCLEAR), ({"unrecognized": "reply"}, {"kind": "chatter"})],
+    ("options", "answer"), [({}, UNCLEAR), ({}, {"kind": "chatter"})]
 )
 async def test_silence_does_not_listen(home, setup_butler, ai, options, answer):
-    """Neither if it stays silent, nor if nobody was talking to it."""
+    """Whoever wants silence is not asked either."""
     ai.answers = [answer]
     await setup_butler(interpreter=AI, **options)
     result = await say(home, MUMBLED)

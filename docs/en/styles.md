@@ -44,4 +44,4 @@ light_off:
 
 ## Silence
 
-If the wake word was only on TV, nobody wants to hear "Sorry, I couldn't understand that". So the butler filters out scraps of conversation. Under **Style and behavior** you decide whether it stays silent or replies briefly to everything else it did not understand. The section **Advanced** has the strength of the filter, additional filler words and the maximum length.
+If the wake word was only on TV, nobody wants to hear "Sorry, I couldn't understand that". So the butler filters out scraps of conversation. Under **Style and behavior** you decide whether it stays silent (default) or replies briefly to what it did not understand. With **Reply briefly** it asks once "Do you mean me?", also after scraps of conversation. If nothing sensible follows, it is quiet. If the TV is often on, better let it stay silent. The section **Advanced** has the strength of the filter, additional filler words and the maximum length.

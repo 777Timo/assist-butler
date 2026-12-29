@@ -1,5 +1,43 @@
 # Changelog
 
+## 0.10.0
+
+[Auf Deutsch lesen](https://github.com/777Timo/assist-butler/blob/main/docs/de/neu.md)
+
+The butler understands questions about your home much better, asks instead of guessing, and can be talked to. Most of it needs an AI, and works best with one in your home that answers before the one on the internet.
+
+### After the update
+
+- Restart Home Assistant. Your settings, sentences and responses stay
+- If the AI for questions about your home is another one than the AI that translates, it is now asked first. This can be turned off under the advanced AI settings
+- If you chose **Reply briefly** for what was not understood, the butler now asks "Do you mean me?", also after scraps of conversation. By default it still stays silent
+- There is a new label, **Assist Butler: report**
+
+### Questions about your home
+
+- **Earlier and later:** "When did Tom come home?", "How much solar power was there yesterday?", "What will the weather be like on Thursday?" Needs the recorder
+- **"And yesterday?":** For ten minutes the butler remembers the last five questions of a room. If you say that an answer was wrong, it tries again
+- **Asks instead of guessing:** If it only finds something with another name, it asks: "Do you mean that?". Say "No, the fireplace", and it remembers what you call it
+- **"Why is it so cold?":** It says what is measured instead of making up a reason, and offers to ask the AI you set up for everything else. A question for a reason never switches anything
+- **"Did anything special happen?":** Alarms and faults, what has been open for hours, what has stopped answering, and rooms that were warmer or colder than all week. No AI makes up the answer. Smoke detectors, faults and alarms with the label **Assist Butler: report** count, too, and only for this question
+- **On, off, normal:** Home Assistant calls a fireplace that is off "normal". The AI now gets the state together with the device class: "off, not hot"
+- Answers that contradict the values, or name a room that is in none of them, are thrown away
+
+### Conversation
+
+- **"Do you mean me?":** Asked once if you chose **Reply briefly**. Answer with yes, no, or right away with a command or a question. No answer, and it is quiet
+- **Small talk:** "How are you?" gets an answer, from the AI you set up for everything else
+- "No, you need not do that" is a no
+- In a chat window, questions need no question mark, and there is always an answer
+
+### Less for the AI on the internet
+
+- The AI in your home answers questions itself, and finds out whether a command means the same as one already learned. What is switched never comes from that AI, and doors, locks and alarms are left out. Whatever is not certain still goes to the AI that translates
+
+### Experiment: who is speaking?
+
+- Shows whom the butler would have recognized by voice, and changes nothing it does. Everything stays in your Home Assistant, sound is never kept. Off by default, under **Configure → Test and improve → Who is speaking? (experiment)**. Uses the models [WeSpeaker](https://github.com/wenet-e2e/wespeaker) ResNet34-LM (CC BY 4.0) and [3D-Speaker](https://github.com/modelscope/3D-Speaker) CAM++ (Apache 2.0), which are downloaded when you turn it on
+
 ## 0.9.2
 
 [Auf Deutsch lesen](https://github.com/777Timo/assist-butler/blob/main/docs/de/neu.md)

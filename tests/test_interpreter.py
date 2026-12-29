@@ -154,9 +154,10 @@ async def test_kinds(home, setup_butler, ai, agent):
     assert result.response.speech_slots["assist_butler"] == "agent"
     assert spoken(await say(home, "open the safe")) == "That cannot be done by voice."
     result = await say(home, "good thing it is there")
-    assert spoken(result) == ""
+    assert spoken(result) in ("Do you mean me?", "Can I do something?")
     assert result.response.speech_slots["assist_butler"] == "nobody"
-    assert spoken(await say(home, "table blue seven")) == "I did not understand that."
+    result = await say(home, "table blue seven")
+    assert spoken(result) in ("Do you mean me?", "Can I do something?")
     assert agent.heard == ["who was Mozart"]
 
 

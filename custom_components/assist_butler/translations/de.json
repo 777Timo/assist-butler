@@ -53,7 +53,7 @@
           "offer_daylight": "Geschlossene Rollläden anbieten"
         },
         "data_description": {
-          "unrecognized": "Auch bei „Kurz antworten“ bleiben erkannte Gesprächsfetzen still.",
+          "unrecognized": "Bei „Kurz antworten“ fragt er einmal „Meinst du mich?“, auch nach Gesprächsfetzen. Kommt darauf nichts Verständliches, ist er still.",
           "assistants": "Der Butler wird dort als Gesprächsagent eingetragen und „Befehle bevorzugt lokal verarbeiten“ ausgeschaltet. Die bisherigen Einstellungen kommen zurück, wenn du den Haken entfernst oder die Integration löschst.",
           "remarks_share": "Wie oft nach „Licht ist an“ noch ein Spruch kommt. Bei Fehlern kommt nie einer.",
           "ask_more_share": "Wie oft er danach fragt, ob du noch etwas brauchst, und zuhört. Nicht, wenn gerade Musik startet.",
@@ -98,14 +98,16 @@
               "extra_commands": "Weitere erlaubte Befehle",
               "agent_names": "Namen des Agenten",
               "interpreter": "KI zum Übersetzen von Sätzen",
-              "fallback_agent": "Nicht Verstandenes weitergeben an"
+              "fallback_agent": "Nicht Verstandenes weitergeben an",
+              "home_ai_first": "KI für das Zuhause zuerst fragen"
             },
             "data_description": {
               "hints": "Zum Beispiel: Mit „oben“ ist das Schlafzimmer gemeint.",
               "extra_commands": "Sätze, die Home Assistant schon versteht, auch aus deinen Automationen. Runde Klammern mit senkrechtem Strich: eines davon. Eckige Klammern: kann entfallen. Platzhalter in geschweiften Klammern: area, number, text. Vorsicht bei Schlössern und Toren: Was hier steht, kann auch durch einen Hörfehler ausgelöst werden.\n\nEingebaut: {commands}",
               "agent_names": "Damit lässt sich der Agent direkt ansprechen: „Frag Jeeves, warum der Himmel blau ist“. Trage auch Schreibweisen ein, die bei der Spracherkennung herauskommen.",
               "interpreter": "Leer: aus.",
-              "fallback_agent": "Optional. Dieser Agent bekommt nur Sätze, die Home Assistant nicht selbst versteht und die kein Gesprächsfetzen sind. Nutzt er einen Internetdienst, verlassen diese Sätze dein Zuhause. Was der Agent darf, legst du bei ihm fest."
+              "fallback_agent": "Optional. Dieser Agent bekommt nur Sätze, die Home Assistant nicht selbst versteht und die kein Gesprächsfetzen sind. Nutzt er einen Internetdienst, verlassen diese Sätze dein Zuhause. Was der Agent darf, legst du bei ihm fest.",
+              "home_ai_first": "Fragen zum Zuhause und Befehle, die schon gelernten ähneln, kommen dann ohne die KI oben aus. Was nicht sicher ist, geht weiter an sie. Wirkt nur, wenn beide verschieden sind."
             }
           }
         }
@@ -628,13 +630,15 @@
       },
       "labels": {
         "title": "Labels",
-        "description": "Mit Labels bestimmst du an einer Stelle in Home Assistant, was der Butler darf. Du kannst vorhandene wählen oder im Feld neue anlegen. Ohne Auswahl nimmt er „Assist Butler“ und „Assist Butler: never“ und legt sie an, sobald sie gebraucht werden.",
+        "description": "Mit Labels bestimmst du an einer Stelle in Home Assistant, was der Butler darf. Du kannst vorhandene wählen oder im Feld neue anlegen. Ohne Auswahl nimmt er „Assist Butler“, „Assist Butler: report“ und „Assist Butler: never“.",
         "data": {
           "read_labels": "Darf gelesen werden",
+          "report_labels": "Zählt für „Gab es etwas Besonderes?“",
           "never_labels": "Ausgeschlossen"
         },
         "data_description": {
           "read_labels": "Gilt für Einträge und für alle Werte eines Geräts mit diesem Label. Ein „Ja“ per Sprache setzt das erste Label der Liste. Schalten lässt sich damit nichts.",
+          "report_labels": "Gilt für Einträge und Geräte: Melder für Rauch und Wasser, Störungen, Alarme, Batterien. Löst einer aus, hat eine Störung oder ist nicht mehr erreichbar, sagt der Butler es, wenn du fragst, ob es etwas Besonderes gab. Für alle anderen Fragen zählen sie nicht.",
           "never_labels": "Gilt für Einträge, Geräte und ganze Bereiche und hat Vorrang. Der Butler liest sie nicht vor, bietet sie nicht an und verwendet sie nicht in Bausteinen. Was für Assist freigegeben ist, kann Home Assistant trotzdem schalten. Das änderst du unter **Einstellungen > Sprachassistenten > Freigeben**."
         }
       },
@@ -697,13 +701,15 @@
           "test": "Satz testen",
           "checkup": "Zuhause prüfen",
           "learned": "Gelernte Sätze",
+          "speakers": "Wer spricht? (Versuch)",
           "back": "← Zurück"
         },
         "menu_option_descriptions": {
           "missed": "Sag, was gemeint war, dann klappt es beim nächsten Mal",
           "test": "Schaltet nichts und fragt keine KI",
           "checkup": "Findet Geräte ohne Bereich und doppelte Namen",
-          "learned": "Laufen, ohne die KI zu fragen"
+          "learned": "Laufen, ohne die KI zu fragen",
+          "speakers": "Zeigt an, wen er an der Stimme erkennt"
         }
       },
       "missed": {
@@ -918,6 +924,22 @@
           "quiet_from": "Von",
           "quiet_to": "Bis"
         }
+      },
+      "speakers": {
+        "title": "Wer spricht? (Versuch)",
+        "description": "Der Butler vergleicht die Stimme und zeigt an, wen er erkannt hätte. An seinem Verhalten ändert sich nichts.\n\n1. Hier ausfüllen und speichern. Beim ersten Mal lädt er 55 MB.\n2. In den Einstellungen des Sprachassistenten als Spracherkennung **{name}** wählen.\n3. Beim Gerät {name} unter **Stimme einlernen** die Person wählen und 20 Sätze sagen. Frag vorher, wer mitmachen möchte.\n\nTon wird nicht gespeichert. Wähle vor dem Löschen des Butlers wieder die bisherige Spracherkennung, sonst versteht der Assistent nichts mehr. Taugt nicht als Schutz für Türen und Tore.",
+        "data": {
+          "recognize": "Stimmen vergleichen",
+          "speech_engine": "Bisherige Spracherkennung",
+          "low_voices": "Bewohner mit tiefer Stimme",
+          "high_voices": "Bewohner mit hoher Stimme",
+          "forget": "Gelernte Stimme löschen"
+        },
+        "data_description": {
+          "speech_engine": "Sie versteht weiter die Wörter. Der Butler reicht den Ton unverändert weiter.",
+          "low_voices": "Meist Männer",
+          "high_voices": "Meist Frauen. Lernt genau eine Person ihre Stimme nicht ein, schließt der Butler durch Ausschluss auf sie."
+        }
       }
     },
     "error": {
@@ -938,7 +960,8 @@
       "invalid_station": "Diese Zeile passt nicht: „{text}“. Schreib sie so: Name = https://…",
       "invalid_name": "Der Name ist schon vergeben oder enthält Zeichen, die nicht gehen. Erlaubt sind Buchstaben, Ziffern, Leerzeichen und Bindestriche.",
       "no_text": "Mindestens ein Text wird gebraucht.",
-      "no_items": "Wähle mindestens eine Ansage aus."
+      "no_items": "Wähle mindestens eine Ansage aus.",
+      "both_voices": "Eine Person kann nur eine tiefe oder eine hohe Stimme haben."
     }
   },
   "selector": {
@@ -1093,6 +1116,20 @@
           "neutral": "Sachlich",
           "casual": "Locker",
           "butler": "Butler"
+        }
+      },
+      "teach": {
+        "name": "Stimme einlernen",
+        "state": {
+          "nobody": "Niemand"
+        }
+      }
+    },
+    "sensor": {
+      "speaker": {
+        "name": "Wer spricht",
+        "state": {
+          "unsure": "Unsicher"
         }
       }
     }

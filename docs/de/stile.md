@@ -57,4 +57,4 @@ light_off:
 
 ## Schweigen
 
-Hat nur der Fernseher das Aktivierungswort gesagt, soll niemand „Das habe ich nicht verstanden“ hören. Deshalb filtert der Butler Gesprächsfetzen heraus. Unter **Stil und Verhalten** legst du fest, ob er bei allem anderen Unverstandenen still bleibt oder kurz antwortet. Der Abschnitt **Erweitert** enthält die Stärke des Filters, zusätzliche Füllwörter und die Höchstlänge.
+Hat nur der Fernseher das Aktivierungswort gesagt, soll niemand „Das habe ich nicht verstanden“ hören. Deshalb filtert der Butler Gesprächsfetzen heraus. Unter **Stil und Verhalten** legst du fest, ob er bei Unverstandenem still bleibt (ab Werk) oder kurz antwortet. Bei **Kurz antworten** fragt er am Sprachgerät einmal „Meinst du mich?“, auch nach Gesprächsfetzen. Kommt darauf nichts Verständliches, ist er still. Läuft oft der Fernseher, lass ihn besser still bleiben. Der Abschnitt **Erweitert** enthält die Stärke des Filters, zusätzliche Füllwörter und die Höchstlänge.

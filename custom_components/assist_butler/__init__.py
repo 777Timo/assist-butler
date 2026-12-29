@@ -17,6 +17,7 @@ from homeassistant.helpers.typing import ConfigType
 
 from . import announce
 from .announce import Announcer
+from .asked import LastQuestions
 from .asking import async_register
 from .assistants import async_reconcile
 from .climate import Climate
@@ -27,6 +28,7 @@ from .const import (
     DOMAIN,
 )
 from .follow import Recent
+from .labels import offer_report_label
 from .learning import Memory, store
 from .missed import MissedSentences
 from .missed import store as missed_store
@@ -34,11 +36,20 @@ from .music import Music
 from .phrases import Phrase, async_prepare
 from .quieter import Quieter
 from .responses import Responder, load_languages, pick_language
+from .speakers import Speakers
+from .speakers import store as speakers_store
 from .used import Used
 from .used import store as used_store
 from .volume import Volumes
 
-PLATFORMS = [Platform.CONVERSATION, Platform.NUMBER, Platform.SELECT, Platform.SWITCH]
+PLATFORMS = [
+    Platform.CONVERSATION,
+    Platform.NUMBER,
+    Platform.SELECT,
+    Platform.SENSOR,
+    Platform.STT,
+    Platform.SWITCH,
+]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
@@ -56,7 +67,9 @@ class ButlerData:
     climate: Climate
     volumes: Volumes
     recent: Recent
+    asked: LastQuestions
     announcer: Announcer
+    speakers: Speakers
     # Tries out an own sentence before it is saved. Set by the agent
     try_out: Callable[[Phrase, str | None, str | None], Awaitable[str]] | None = None
 
@@ -78,6 +91,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 async def async_setup_entry(hass: HomeAssistant, entry: ButlerConfigEntry) -> bool:
     """Set up Assist Butler."""
     packs = await hass.async_add_executor_job(load_languages)
+    offer_report_label(hass, entry)
     memory = Memory(hass)
     await memory.async_load()
     used = Used(hass)
@@ -89,6 +103,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ButlerConfigEntry) -> bo
             hass, missed.expire, timedelta(hours=6), cancel_on_shutdown=True
         )
     )
+    speakers = Speakers(hass, entry.options)
+    await speakers.async_load()
     volumes = Volumes(hass)
     quieter = Quieter(hass, entry, volumes)
     phrases = await async_prepare(hass, entry, entry.options.get(CONF_PHRASES, []))
@@ -104,12 +120,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: ButlerConfigEntry) -> bo
         Climate(hass, entry.options),
         volumes,
         Recent(hass),
+        LastQuestions(),
         Announcer(hass, entry, responder, used),
+        speakers,
     )
     announce.async_describe(hass, entry.options)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     entry.runtime_data.quieter.async_start()
+    if starting := speakers.async_start():
+        entry.async_on_unload(starting.cancel)
 
     originals = entry.data.get(DATA_ORIGINALS, {})
     updated = await async_reconcile(
@@ -135,6 +155,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ButlerConfigEntry) -> b
         await phrase.async_stop()
     await entry.runtime_data.quieter.async_stop()
     entry.runtime_data.volumes.async_stop()
+    await entry.runtime_data.speakers.async_stop()
     # The settings may have been changed, so the next one reads it again
     await entry.runtime_data.memory.async_save()
     await entry.runtime_data.missed.async_save()
@@ -146,4 +167,5 @@ async def async_remove_entry(hass: HomeAssistant, entry: ButlerConfigEntry) -> N
     await store(hass).async_remove()
     await missed_store(hass).async_remove()
     await used_store(hass).async_remove()
+    await speakers_store(hass).async_remove()
     await async_reconcile(hass, None, [], entry.data.get(DATA_ORIGINALS, {}))

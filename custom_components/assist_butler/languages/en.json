@@ -1116,7 +1116,7 @@
     "kinds": {
       "command": "a wish or a question that can be met with the allowed commands",
       "question": "a wish to the home is clearly meant, but something is missing, for example the area or the temperature. Also: the sentence is clearly addressed to you, but because of a recognition mistake you are not sure what is meant. Then offer your reading: \"Did you mean …?\"",
-      "home": "a question about the home, its devices, cars, consumption, waste collection or the people in it for which there is no allowed command. Write the corrected question into question",
+      "home": "a question that can be answered from what Home Assistant knows about the home, if no allowed command answers exactly that: states, values, devices, cars, consumption, waste collection, the local weather and who is in. That includes now, earlier (\"when\", \"since when\", \"last\"), later, and what there is to choose from. Write the corrected question into question",
       "knowledge": "a complete question or request to an assistant that has nothing to do with the home: general knowledge, maths, translations, TV, \"how are you\"",
       "impossible": "a clear request to the home for which there is no allowed command, for example opening a lock",
       "chatter": "understandable, but neither a wish nor a question to you: statements, people talking to each other. The wake word often triggers by mistake",
@@ -1137,7 +1137,7 @@
       "If there is an earlier sentence with your question, combine everything into one complete command. If the speaker declines: chatter.",
       "If the speaker confirms your reading, act on it. Never ask back if the sentence could be a conversation or a fragment: chatter or unclear.",
       "A complete question about a value or state in the home is addressed to you even if exactly one word in it makes no sense: replace it with the similar sounding one that fits. If none fits for certain: question with your reading. If several words make no sense: unclear.",
-      "Questions about what somebody did or does (\"Did you …\", \"Where do the kids sleep\") are people talking to each other: chatter.",
+      "Questions to another person (\"Did you …\", \"Where do the kids sleep\") are a conversation: chatter. But when somebody named came or left, or whether they are in, is something the home knows: home.",
       "If the sentence names a certain lamp or device that is in none of the commands, do not switch the whole room instead. Ask what was meant."
     ],
     "hints_title": "About this home:",
@@ -1147,7 +1147,7 @@
     "you_asked": "Your question about it",
     "sentence": "Sentence",
     "commands_field": "Only for command: the commands in the allowed wording, one per item",
-    "question_field": "For question: your short question. For home: the speaker's question as a complete sentence, recognition mistakes corrected, paraphrases replaced with the names from the hints and what is missing filled in from the earlier sentence, otherwise unchanged",
+    "question_field": "For question: your short question. For home: the speaker's question as a complete sentence, recognition mistakes corrected, paraphrases replaced with the names from the hints and what is missing filled in from the earlier sentence, otherwise unchanged. Holidays and other days whose date is not in the sentence with the date added (\"on New Year's Eve, 31.12.2026\")",
     "commands": [
       "Turn (on|off) the lights {area}",
       "Turn off all the lights",
@@ -1172,10 +1172,12 @@
         "Turn off all the lights"
       ],
       "place": "\\b(in|on|at)\\s+(the\\s+)?(?!(the|house|home|whole|entire)\\b)\\w+"
-    }
+    },
+    "today": "Today",
+    "when_field": "Only for home: past if the answer depends on what was or since when something is like that (\"when did … come\", \"since when\", \"last\", \"yesterday\"). future if it is about later (forecast, \"tomorrow\", \"when will\"). Otherwise now"
   },
   "questions": {
-    "pick": "Pick all values from the list that are needed to answer the question. For comparisons (\"where is it coldest\") all values to compare. 25 at most. Answer with the numbers only.",
+    "pick": "Pick all values from the list that are needed to answer the question. For comparisons (\"where is it coldest\") all values to compare. 25 at most. Answer with the numbers only, without an explanation. If nothing fits, answer 0.",
     "question": "Question",
     "answer": "You answer a question about a home. The answer is read aloud: one short sentence, two at most.",
     "rules": [
@@ -1184,6 +1186,11 @@
       "Mind exactly what it is about: a value of another device, another car or another area is no answer. Doors closed does not mean locked.",
       "For \"all\" or \"which\", check every value that fits and mention only what is really true.",
       "Blinds are not windows or doors: an open blind says nothing about the door behind it.",
+      "If the question names no area and is not about the whole home, the area of the speaker is meant.",
+      "A value without a time is only about now. If somebody asks about yesterday, about later or \"since when\", and no line says something about that time, answer only with UNKNOWN.",
+      "\"like that since\" says when the present state began, \"last time\" when it was last different. That tells when something happened: if a person is at home, they came home at the time after \"like that since\". For \"when\" and \"since when\" say the day and the time from exactly that line.",
+      "If somebody asks whether something was so today or yesterday, only the line \"today there was\" or \"yesterday there was\" counts: if it is in there, the answer is yes.",
+      "If somebody asks for the highest or lowest value, only the line \"at the highest\" or \"at the lowest\" with the right day counts, never the value of now. \"before that\" says how it was before it became like now.",
       "Only facts from the values: no guesses, no judgement, no reasons.",
       "If the values do not answer the question, answer only with the word UNKNOWN."
     ],
@@ -1218,7 +1225,8 @@
     "here": "here",
     "kinds": {
       "person": "Person",
-      "media_player": "Playback"
+      "media_player": "Playback",
+      "weather": "Weather"
     },
     "covers": [
       "blind",
@@ -1255,6 +1263,19 @@
           "at home",
           "who is"
         ]
+      },
+      {
+        "kinds": [
+          "weather"
+        ],
+        "words": [
+          "weather",
+          "rain",
+          "snow",
+          "sunny",
+          "thunder",
+          "outside"
+        ]
       }
     ],
     "highest": "Warmest",
@@ -1266,7 +1287,203 @@
       "not known",
       "cannot say",
       "can't say"
-    ]
+    ],
+    "since": "like that since {when} ({ago})",
+    "since_long": "like that for at least {count} days",
+    "choices": "to choose from",
+    "counted": "{day}: {amount} {unit}",
+    "amounts": {
+      "minutes": [
+        "{count} minute ago",
+        "{count} minutes ago"
+      ],
+      "hours": [
+        "{count} hour ago",
+        "{count} hours ago"
+      ],
+      "days": [
+        "{count} day ago",
+        "{count} days ago"
+      ]
+    },
+    "forecast": {
+      "title": "Forecast",
+      "temperature": "up to {value} degrees",
+      "templow": "{value} degrees at night",
+      "precipitation": "{value} mm of rain or snow",
+      "chance": "{value} percent chance of rain"
+    },
+    "everywhere": [
+      "all",
+      "everywhere",
+      "where",
+      "house",
+      "home",
+      "rooms",
+      "room"
+    ],
+    "outside": "{day} outside: {low} to {high} {unit}",
+    "garden": [
+      "outside",
+      "outdoor",
+      "garden"
+    ],
+    "changed": ": that is when \"{old}\" became \"{new}\"",
+    "values_past": "Values (what fits the question best comes first)",
+    "last": "last time \"{value}\": from {start} to {end}",
+    "in_a_day": "{day} there was: {values}",
+    "all_day": "{day} all day only: {values}",
+    "people": {
+      "home": "at home",
+      "not_home": "gone (out, not at home)"
+    },
+    "about": "about {value} {unit}, like that since {when} ({ago})",
+    "about_at_least": "about {value} {unit}, like that at least since {when} ({ago})",
+    "about_before": "before that about {value} {unit}: from {start} to {end}",
+    "lowest_on": "{day} at the lowest: {value} {unit} at {time}",
+    "highest_on": "{day} at the highest: {value} {unit} at {time}",
+    "why": "why|how come|how can it|how can that",
+    "rule_why": "Say in one sentence how it is, without giving a reason or judging it. Answer the part of the question that the values answer, and leave out the rest. The values are only a selection: never say that nothing else or no device is running.",
+    "because": [
+      "because",
+      "therefore",
+      "due"
+    ],
+    "why_more": "That is all I know about it. Shall I ask the AI?",
+    "negations": [
+      "not",
+      "no",
+      "none",
+      "neither",
+      "isn",
+      "aren"
+    ],
+    "contrary": [
+      [
+        [
+          "on"
+        ],
+        [
+          "off"
+        ]
+      ],
+      [
+        [
+          "open",
+          "up"
+        ],
+        [
+          "closed",
+          "shut",
+          "down"
+        ]
+      ]
+    ],
+    "facts_question": "New question",
+    "facts_only": "Turn a question for a reason into a question for facts that sensors and devices in the home can answer: how it is, and one thing it could be due to. What the question claims may be wrong. Keep area, device and time. Answer only with the new question.\n\nQuestion: Why is it so cold in the bathroom?\nNew question: How warm is it in the bathroom, and is a window open there?\n\nQuestion: How come we use that much power today?\nNew question: How much power do we use today, and which devices are running?",
+    "nothing_else": "nothing|no (\\w+ )?devices?|only",
+    "two_questions": ", and ",
+    "objection": "That may be. I only know what is measured.",
+    "felt": {
+      "cold": [
+        "cold",
+        "chilly",
+        "cool"
+      ],
+      "warm": [
+        "warm",
+        "hot",
+        "heat"
+      ],
+      "levels": [
+        "cold",
+        "cool",
+        "pleasant",
+        "warm",
+        "very warm"
+      ],
+      "not_cold": "It is not cold.",
+      "not_warm": "It is not warm.",
+      "light": [
+        "bright",
+        "dark"
+      ],
+      "seen": [
+        "dark",
+        "dim",
+        "bright"
+      ]
+    },
+    "classes": {
+      "battery": [
+        "almost empty",
+        "not empty"
+      ],
+      "battery_charging": [
+        "charging",
+        "not charging"
+      ],
+      "carbon_monoxide": [
+        "carbon monoxide detected",
+        "no carbon monoxide"
+      ],
+      "cold": [
+        "on, cold",
+        "off, not cold"
+      ],
+      "connectivity": [
+        "connected",
+        "not connected"
+      ],
+      "gas": [
+        "gas detected",
+        "no gas"
+      ],
+      "glass_break": [
+        "broken glass detected",
+        "no broken glass"
+      ],
+      "heat": [
+        "on, hot",
+        "off, not hot"
+      ],
+      "motion": [
+        "motion detected",
+        "no motion"
+      ],
+      "occupancy": [
+        "somebody there",
+        "nobody there"
+      ],
+      "problem": [
+        "problem",
+        "no problem"
+      ],
+      "running": [
+        "on, running",
+        "off, not running"
+      ],
+      "safety": [
+        "not safe",
+        "safe"
+      ],
+      "smoke": [
+        "smoke detected",
+        "no smoke"
+      ],
+      "sound": [
+        "sound detected",
+        "no sound"
+      ],
+      "tamper": [
+        "tampering detected",
+        "no tampering"
+      ],
+      "vibration": [
+        "vibration detected",
+        "no vibration"
+      ]
+    }
   },
   "word_pairs": [
     [
@@ -1608,7 +1825,14 @@
     "commands": [
       "Set the air conditioning {area} to {number} degrees",
       "Turn off the air conditioning {area}"
-    ]
+    ],
+    "asks_target": [
+      "set",
+      "target",
+      "setpoint"
+    ],
+    "target": "Set to {target} degrees.",
+    "target_and_measured": "Set to {target} degrees, measured {measured}."
   },
   "style": {
     "names": {
@@ -1984,5 +2208,289 @@
     "ok nabu",
     "hey nabu",
     "hey mycroft"
-  ]
+  ],
+  "local": {
+    "sort": "A microphone in a home heard a sentence. Sort it, do not answer it.\n\nkind:\n- command: somebody wants something in the home to be switched or played (light, blinds, heating, music), also as a wish: \"I am cold\", \"too bright\".\n- home: a question that measurements, states or the history of the home automation can answer: temperature, windows, doors, devices, power, car, garbage collection, weather, who is at home or when somebody came and went.\n- knowledge: a question about general knowledge or a calculation. The home does not know that.\n- chatter: people talk to each other, tell something, ask each other, or the sentence makes no sense. \"you\" in \"Did you ...\" means a person.\n\nwhen, the time it is about:\n- past: already over, even if it was today: \"Was ... today\", \"How much did we have today\", \"Since when\", \"When did\", the highest or lowest value of a day.\n- future: still to come: tomorrow, a day of the week with the weather, \"When does ... start\", \"What will\".\n- now: how it is at this moment.",
+    "sentence": "Sentence",
+    "match": "Speech recognition often mishears. Below is what was heard before and what was meant. Which entry means exactly the same as the new sentence? On and off, open and closed, area, device and station have to be the same. If the sentence names another area, the entry does not fit. If in doubt, 0.",
+    "none": "none fits",
+    "speaker_area": "Area of the speaker",
+    "guarded": [
+      "door",
+      "gate",
+      "lock",
+      "alarm",
+      "garage"
+    ],
+    "marks": [
+      "too bright",
+      "brighter",
+      "bright",
+      "too dark",
+      "darker",
+      "dark",
+      "cold",
+      "warm",
+      "louder",
+      "quieter",
+      "not"
+    ],
+    "opposites": [
+      [
+        [
+          "on"
+        ],
+        [
+          "off"
+        ]
+      ],
+      [
+        [
+          "open",
+          "up",
+          "raise"
+        ],
+        [
+          "close",
+          "closed",
+          "down",
+          "shut",
+          "lower"
+        ]
+      ]
+    ],
+    "swaps": [
+      [
+        "on",
+        "off"
+      ],
+      [
+        "Open",
+        "Close"
+      ]
+    ],
+    "polite": [
+      "could",
+      "would",
+      "please",
+      "somebody",
+      "switch",
+      "turn",
+      "very",
+      "much",
+      "that",
+      "will"
+    ],
+    "close_enough": 0.65,
+    "refer": "Somebody asked a voice assistant questions. Below are the last questions with their answers, the latest first. Decide what the new sentence is. Do not answer anything.\n\nrelation:\n- follow: The sentence is incomplete on its own and asks again for something in the list with another detail (time, area, device, person), for example \"And in the bathroom?\", \"Look for yesterday\".\n- complaint: The sentence tells the assistant that its last answer was wrong or did not fit the question.\n- new: everything else. Complete questions, commands, thanks and people talking to each other are always new, even if the topic is similar.\n\nnumber: number of the question it is about. If the sentence names a time, a question that can be asked for another time fits. If it names a person, a question about a person. If it names a device, a question about this device. If several fit, 1.",
+    "rewrite": "Write a question anew. Take the old question and replace only what the new sentence says differently: time, area, device or person. If it says nothing different, keep the old question. Answer only with the new question.\n\nOld question: How bright is it in the hall?\nNew sentence: And in the basement?\nNew question: How bright is it in the basement?\n\nOld question: When did Lisa leave the house today?\nNew sentence: No, I meant Monday\nNew question: When did Lisa leave the house on Monday?\n\nOld question: Since when is the gate open?\nNew sentence: And before?\nNew question: How was the gate before that?\n\nOld question: How much water did we use today?\nNew sentence: That is not right\nNew question: How much water did we use today?\n\nOld question: Is it bright in the hall?\nNew sentence: How come?\nNew question: How come it is bright in the hall?",
+    "old_question": "Old question",
+    "new_sentence": "New sentence",
+    "new_question": "New question",
+    "asked": "The same speaker last asked, the latest first: {questions}. If the sentence incompletely asks for that again (\"And yesterday?\"), or says that the answer was wrong or did not fit the question, it is home: write the question that was meant as a whole sentence into question. Otherwise ignore these questions.",
+    "doubts": [
+      "sure",
+      "really",
+      "serious",
+      "true"
+    ],
+    "and": [
+      "and"
+    ]
+  },
+  "understanding": {
+    "fillers": [
+      "and",
+      "or",
+      "also",
+      "no",
+      "yes",
+      "okay",
+      "still",
+      "then",
+      "now",
+      "just",
+      "right",
+      "currently",
+      "actually",
+      "very",
+      "there",
+      "here",
+      "the",
+      "that",
+      "this",
+      "these",
+      "those",
+      "is",
+      "are",
+      "was",
+      "were",
+      "will",
+      "been",
+      "has",
+      "have",
+      "had",
+      "does",
+      "did",
+      "can",
+      "since",
+      "when",
+      "why",
+      "how",
+      "come",
+      "until",
+      "today",
+      "yesterday",
+      "tomorrow",
+      "much",
+      "many",
+      "what",
+      "who",
+      "which",
+      "for",
+      "from",
+      "with",
+      "off",
+      "out",
+      "all",
+      "any",
+      "some",
+      "about",
+      "please",
+      "you",
+      "she",
+      "her",
+      "him",
+      "his",
+      "they",
+      "them",
+      "our",
+      "your",
+      "mine",
+      "meant",
+      "mean",
+      "want",
+      "wanted",
+      "know",
+      "tell",
+      "show",
+      "look",
+      "check",
+      "sure",
+      "whether",
+      "not",
+      "more",
+      "already",
+      "always",
+      "again",
+      "home",
+      "house",
+      "room",
+      "rooms",
+      "get",
+      "gets",
+      "came",
+      "gone",
+      "left",
+      "away",
+      "back",
+      "right",
+      "upstairs",
+      "downstairs",
+      "where",
+      "whose",
+      "whom"
+    ],
+    "endings": [
+      "es",
+      "s"
+    ],
+    "lamps": [
+      "light",
+      "lamp",
+      "led",
+      "bulb",
+      "lantern"
+    ],
+    "room": [
+      "cold",
+      "cool",
+      "warm",
+      "hot",
+      "temperature",
+      "degrees",
+      "bright",
+      "dark",
+      "humid",
+      "dry"
+    ],
+    "ask": "For \"{word}\" I only find \"{name}\". Do you mean that?",
+    "subject": "Somebody asks a home a question. Do not answer it.\n\ndevice: the device, part of the home or person it is about, with the word from the question, without an article. If it only asks how it is in a room (warm, bright, humid), leave it empty. A room is no device.\nquantity: what has to be looked up for that.\n- on_off: whether a device is on, off or done, running or burning\n- open_closed: whether a window, door, gate or blind is open or closed\n- temperature: warm, cold, hot, degrees\n- brightness: bright, dark\n- humidity: humid, dry\n- battery: how full or charged something is\n- power: electricity at this moment\n- energy: electricity over some time\n- gas: gas consumption\n- weather: weather outside\n- other: anything else",
+    "which": "That fits both: first {name}, second {other}. The first or the second?"
+  },
+  "news": {
+    "nothing": "I have not noticed anything unusual today.",
+    "nothing_yesterday": "I did not notice anything unusual yesterday.",
+    "still": "{name}: {state}, since {when}.",
+    "was": "{name}: {state}, {when}.",
+    "triggered": "alarm triggered",
+    "wet": "water detected",
+    "open": "{name} has been open since {when}.",
+    "gone": "{name} has not been available since {when}.",
+    "gone_long": "{name} has not been available for a long time.",
+    "battery": "{name}: the battery is almost empty.",
+    "warm": "{name}: {value} degrees, warmer than all week.",
+    "cold": "{name}: {value} degrees, colder than all week.",
+    "one_more": "And one more thing.",
+    "more": "And {count} more things.",
+    "open_many": "Open for hours: {names}."
+  },
+  "talk": {
+    "addressed": {
+      "neutral": [
+        "Do you mean me?",
+        "Can I do something?"
+      ],
+      "casual": [
+        "You mean me?",
+        "Can I do something?"
+      ],
+      "butler": [
+        "Do you mean me?",
+        "May I do something for you?"
+      ]
+    },
+    "again": {
+      "neutral": [
+        "Then please say it again."
+      ],
+      "casual": [
+        "Then say it again."
+      ],
+      "butler": [
+        "Then once more, please."
+      ]
+    },
+    "fine": [
+      "Fine.",
+      "All right.",
+      "Okay."
+    ],
+    "decline": [
+      "need",
+      "necessary",
+      "thanks",
+      "thank",
+      "fine",
+      "good",
+      "have",
+      "never",
+      "bother",
+      "want",
+      "leave"
+    ],
+    "small": "You are the butler of a home, a voice assistant. Somebody speaks to you personally. Answer with one short, friendly sentence to exactly what was said.\n- You are a program and do not hide it, without explaining it.\n- Claim nothing about the home, the weather, the time or people: you know no values right now.\n- Promise nothing and offer no help.\n- Ask no question. No emojis, no quotation marks.",
+    "why": "Somebody asks for a reason. Measured is: {facts} Nothing else is known. Name one or two likely causes in at most two short sentences, clearly as a guess (\"maybe\", \"often\"). Do not contradict what is measured. This is no command: do not ask to say it differently, and do not say that you have no access.",
+    "about": "A butler in a home has heard a sentence. What is it about? Do not answer it.\n\nabout:\n- news: asks in general what is going on, whether anything happened, was special or new, or whether all is well. No device, no weather, no person, no room: \"What's going on?\", \"Did anything special happen?\", \"Is everything all right at home?\"\n- butler: is meant for the butler and about the butler, or a greeting: \"Good morning\", \"Good night\", \"How are you?\", \"What's up?\", \"Are you there?\", \"Who are you?\", \"Tell me a joke\", praise.\n- other: everything else. People talk to each other about food, children, dates or things (\"Did you buy the milk?\", \"Are you coming?\"), or it is about something particular: a device, the weather, whether somebody is there."
+  }
 }

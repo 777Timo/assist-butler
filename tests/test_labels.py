@@ -14,6 +14,7 @@ from custom_components.assist_butler.labels import (
     listed,
     never,
     readable,
+    reported,
 )
 from custom_components.assist_butler.questions import collect
 from custom_components.assist_butler.responses import load_languages
@@ -118,6 +119,29 @@ async def test_lists_become_labels(home, setup_butler):
     await save(home_entities=[], declined=[])
     assert registry.async_get("light.lamp").labels == {other}
     assert not never(home, entry)
+
+
+async def test_report(home, setup_butler, car):
+    """Ours is there from the start. Diagnostic values count, too."""
+    entry = await setup_butler()
+    label = lr.async_get(home).async_get_label_by_name("Assist Butler: report")
+    assert reported(home, entry) == set()
+    dr.async_get(home).async_update_device(car.id, labels={label.label_id})
+    found = reported(home, entry)
+    assert found > {"sensor.car_charge", "sensor.car_range"}
+    assert readable(home, entry) == []
+    add(home, entry, NEVER, ["sensor.car_range"])
+    assert reported(home, entry) == found - {"sensor.car_range"}
+
+
+async def test_report_label_is_made_once(home, setup_butler):
+    """Whoever deletes it does not want it."""
+    entry = await setup_butler()
+    labels = lr.async_get(home)
+    labels.async_delete(entry.data["report_label"])
+    await home.config_entries.async_reload(entry.entry_id)
+    await home.async_block_till_done()
+    assert labels.async_get_label_by_name("Assist Butler: report") is None
 
 
 async def test_page(home, setup_butler):

@@ -31,6 +31,21 @@ if TYPE_CHECKING:
 
 # More than two cannot be told apart by ear
 MAX_SUGGESTIONS = 2
+# What says nothing about the home
+SKIPPED = {
+    "assist_satellite",
+    "automation",
+    "button",
+    "conversation",
+    "event",
+    "image",
+    "input_button",
+    "scene",
+    "script",
+    "stt",
+    "tts",
+    "wake_word",
+}
 _SUGGESTED = {"sensor", "binary_sensor"}
 # Whether somebody is in, or a door is open, is not for everyone to unlock
 _SENSITIVE = {
@@ -106,6 +121,8 @@ MEASURES = [
     "wind_speed",
 ]
 _WORD = re.compile(r"[^\W\d_]{4,}")
+# Three letters are enough for "Tor"
+WORD = re.compile(r"[^\W\d_]{3,}")
 
 
 @dataclass(slots=True, frozen=True)
@@ -151,6 +168,47 @@ def areas_in(hass: HomeAssistant, text: str) -> set[str]:
     return found
 
 
+def names_of_areas(hass: HomeAssistant) -> list[str]:
+    """All names of areas in lower case, the longest first."""
+    return sorted(
+        {
+            name.lower()
+            for area in ar.async_get(hass).async_list_areas()
+            for name in (area.name, *area.aliases)
+        },
+        key=lambda name: (-len(name), name),
+    )
+
+
+def content(hass: HomeAssistant, sentence: str, texts: Mapping[str, Any]) -> list[str]:
+    """The words that say what a sentence is about. Not the rooms."""
+    rest = sentence.lower()
+    for name in names_of_areas(hass):
+        rest = re.sub(rf"\b{re.escape(name)}\b", " ", rest)
+    fillers = {*texts["fillers"]}
+    return [w for w in dict.fromkeys(WORD.findall(rest)) if w not in fillers]
+
+
+def may_read(hass: HomeAssistant, state: State, allowed: Collection[str]) -> bool:
+    """Whether a value can be used for an answer."""
+    return state.entity_id in allowed or (
+        state.domain not in SKIPPED
+        and async_should_expose(hass, "conversation", state.entity_id)
+    )
+
+
+def may_suggest(
+    state: State, entity: er.RegistryEntry | None, declined: Collection[str]
+) -> bool:
+    """Whether reading a value may be offered."""
+    return not (
+        state.domain not in _SUGGESTED
+        or state.entity_id in declined
+        or state.attributes.get("device_class") in _SENSITIVE
+        or (entity and (entity.hidden_by or entity.entity_category))
+    )
+
+
 def _measures(state: State, measure: str) -> bool:
     """Whether a value is of this kind. A thermostat has a temperature, too."""
     return state.attributes.get("device_class") == measure or (
@@ -192,12 +250,7 @@ def suggest(
             if unless_known:
                 return []
             continue
-        if (
-            state.domain not in _SUGGESTED
-            or state.entity_id in declined
-            or state.attributes.get("device_class") in _SENSITIVE
-            or (entity and (entity.hidden_by or entity.entity_category))
-        ):
+        if not may_suggest(state, entity, declined):
             continue
         name = " ".join(state.name.replace("_", " ").split())
         score = sum(word in name.lower() for word in words)
@@ -351,6 +404,21 @@ def not_exposed(
     declined = set(declined)
     found = [s for s in found if s.entity_id not in declined] or found
     return found[0] if len(found) == 1 else None
+
+
+def fits_all(
+    hass: HomeAssistant,
+    answer: str,
+    suggestions: list[Suggestion],
+    texts: Mapping[str, Any],
+) -> bool:
+    """Whether an answer names all of them alike: "The fireplace"."""
+    words = content(hass, answer, texts)
+    return (
+        len(suggestions) > 1
+        and bool(words)
+        and all(word in s.name.lower() for s in suggestions for word in words)
+    )
 
 
 def chosen(

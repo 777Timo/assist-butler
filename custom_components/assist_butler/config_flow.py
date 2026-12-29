@@ -55,13 +55,16 @@ from .const import (
     CONF_EXTRA_FILLERS,
     CONF_FALLBACK_AGENT,
     CONF_FILTER,
+    CONF_HIGH_VOICES,
     CONF_HINTS,
     CONF_HOME_AI,
+    CONF_HOME_AI_FIRST,
     CONF_HOME_ENTITIES,
     CONF_INTERPRETER,
     CONF_KEEP_MISSED,
     CONF_LAST_NUMBER,
     CONF_LEARN,
+    CONF_LOW_VOICES,
     CONF_MAX_WORDS,
     CONF_MUSIC_PLAYERS,
     CONF_NEVER_LABELS,
@@ -72,8 +75,11 @@ from .const import (
     CONF_QUIET_PLAYERS,
     CONF_QUIETER,
     CONF_READ_LABELS,
+    CONF_RECOGNIZE,
     CONF_REMARKS,
+    CONF_REPORT_LABELS,
     CONF_RESPONSES,
+    CONF_SPEECH_ENGINE,
     CONF_STATIONS,
     CONF_STYLE,
     CONF_SUGGEST,
@@ -120,7 +126,16 @@ from .exchange import (
 )
 from .exposure import EXCLUDED, doubtful, withdraw
 from .interpreter import CommandError, clean_commands
-from .labels import NEVER, READ, inherited, label_ids, listed, never, replace_all
+from .labels import (
+    NEVER,
+    READ,
+    REPORT,
+    inherited,
+    label_ids,
+    listed,
+    never,
+    replace_all,
+)
 from .learning import Learned
 from .missed import SIMILAR, Missed, similarity
 from .music import StationError, read_stations
@@ -483,6 +498,7 @@ class ButlerOptionsFlow(OptionsFlowWithReload):
                 "test",
                 "checkup",
                 *(["learned"] if self._can_generate else []),
+                "speakers",
                 "back",
             ],
         )
@@ -768,6 +784,7 @@ class ButlerOptionsFlow(OptionsFlowWithReload):
                         CONF_FALLBACK_AGENT: agent,
                         CONF_INTERPRETER: task,
                         CONF_HOME_AI: shown.get(CONF_HOME_AI),
+                        CONF_HOME_AI_FIRST: shown.get(CONF_HOME_AI_FIRST, True),
                         CONF_THINK_ALOUD: shown[CONF_THINK_ALOUD],
                         CONF_AGENT_NAMES: shown.get(CONF_AGENT_NAMES, []),
                         CONF_EXTRA_COMMANDS: clean_commands(
@@ -796,6 +813,9 @@ class ButlerOptionsFlow(OptionsFlowWithReload):
                         ): selector.BooleanSelector(),
                         **_advanced(
                             {
+                                probatio.Required(
+                                    CONF_HOME_AI_FIRST, default=True
+                                ): selector.BooleanSelector(),
                                 probatio.Optional(CONF_HINTS): selector.TextSelector(
                                     selector.TextSelectorConfig(multiline=True)
                                 ),
@@ -827,7 +847,10 @@ class ButlerOptionsFlow(OptionsFlowWithReload):
             memory.confirm(self._pending[i] for i in user_input.get("pending", []))
             return self._save({CONF_LEARN: user_input[CONF_LEARN]})
         # Something may be learned while the form is open
-        self._shown = {str(i): replace(item) for i, item in enumerate(memory.known)}
+        self._shown = {
+            str(i): replace(item)
+            for i, item in enumerate([*memory.known, *memory.words])
+        }
         self._pending = {
             str(i): replace(item) for i, item in enumerate(memory.pending[:MAX_PENDING])
         }
@@ -858,6 +881,54 @@ class ButlerOptionsFlow(OptionsFlowWithReload):
                 probatio.Schema(schema), {"sentences": list(self._shown)}
             ),
             description_placeholders={"status": status},
+        )
+
+    async def async_step_speakers(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Who lives here, and who understands the words."""
+        errors = {}
+        if user_input is not None:
+            low = user_input.get(CONF_LOW_VOICES, [])
+            high = user_input.get(CONF_HIGH_VOICES, [])
+            for person in user_input.pop("forget", []):
+                await self.config_entry.runtime_data.speakers.async_forget(person)
+            if not set(low) & set(high):
+                return self._save(
+                    {**user_input, CONF_LOW_VOICES: low, CONF_HIGH_VOICES: high}
+                )
+            errors["base"] = "both_voices"
+        ours = [
+            entry.entity_id
+            for entry in er.async_entries_for_config_entry(
+                er.async_get(self.hass), self.config_entry.entry_id
+            )
+        ]
+        people = selector.EntitySelector(
+            selector.EntitySelectorConfig(domain="person", multiple=True)
+        )
+        return self.async_show_form(
+            step_id="speakers",
+            data_schema=self.add_suggested_values_to_schema(
+                probatio.Schema(
+                    {
+                        probatio.Required(
+                            CONF_RECOGNIZE, default=False
+                        ): selector.BooleanSelector(),
+                        probatio.Required(CONF_SPEECH_ENGINE): selector.EntitySelector(
+                            selector.EntitySelectorConfig(
+                                domain="stt", exclude_entities=ours
+                            )
+                        ),
+                        probatio.Optional(CONF_LOW_VOICES): people,
+                        probatio.Optional(CONF_HIGH_VOICES): people,
+                        probatio.Optional("forget"): people,
+                    }
+                ),
+                user_input or self.config_entry.options,
+            ),
+            errors=errors,
+            description_placeholders={"name": self.config_entry.title},
         )
 
     async def async_step_quieter(
@@ -1854,13 +1925,17 @@ class ButlerOptionsFlow(OptionsFlowWithReload):
     async def async_step_labels(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Pick the labels that allow reading, and those that exclude."""
+        """Pick the labels for reading, for what happened, and to exclude."""
         entry = self.config_entry
         if user_input is not None:
             return self._save(
                 {
                     key: user_input.get(key, [])
-                    for key in (CONF_READ_LABELS, CONF_NEVER_LABELS)
+                    for key in (
+                        CONF_READ_LABELS,
+                        CONF_REPORT_LABELS,
+                        CONF_NEVER_LABELS,
+                    )
                 }
             )
         labels = selector.LabelSelector(selector.LabelSelectorConfig(multiple=True))
@@ -1870,11 +1945,13 @@ class ButlerOptionsFlow(OptionsFlowWithReload):
                 probatio.Schema(
                     {
                         probatio.Optional(CONF_READ_LABELS): labels,
+                        probatio.Optional(CONF_REPORT_LABELS): labels,
                         probatio.Optional(CONF_NEVER_LABELS): labels,
                     }
                 ),
                 {
                     CONF_READ_LABELS: label_ids(entry, READ),
+                    CONF_REPORT_LABELS: label_ids(entry, REPORT),
                     CONF_NEVER_LABELS: label_ids(entry, NEVER),
                 },
             ),

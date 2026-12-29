@@ -25,6 +25,10 @@ You can help it under **Advanced**:
 
 "How far can I still get with the car?" For these pick an **AI for questions about the home** on the same page. It picks the values it needs from a list of names and answers from those only. It cannot switch anything. An answer with a number that is not among the values is thrown away.
 
+For questions about earlier or later ("When was the front door opened?", "What will the weather be like tomorrow?") it also gets history, statistics and forecast. For ten minutes it understands "And yesterday?" as a follow-up.
+
+If it is another AI than the one for free sentences, it is asked first, and the one on the internet has less to do. Only then are there small talk and "Did anything special happen today?".
+
 It gets the names and values of everything that is exposed to Assist or [readable](access.md). With a local AI that stays in your home. Small models can be wrong, so do not rely on them for doors and locks.
 
 ## Learned sentences

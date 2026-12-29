@@ -1233,7 +1233,7 @@
     "kinds": {
       "command": "ein Wunsch oder eine Auskunft, die sich mit den erlaubten Befehlen erfüllen lässt",
       "question": "ein Wunsch ans Haus ist klar gemeint, aber eine Angabe fehlt, zum Beispiel der Raum oder die Temperatur. Auch: Der Satz ist eindeutig an dich gerichtet, du bist dir wegen eines Hörfehlers aber nicht sicher, was gemeint ist. Dann nenne deine Deutung: „Meintest du …?“",
-      "home": "eine Frage zum Zuhause, zu Geräten, Autos, Verbrauch, Terminen der Müllabfuhr oder Personen im Haus, für die es keinen passenden erlaubten Befehl gibt. Schreibe die berichtigte Frage in question",
+      "home": "eine Frage, die sich aus dem beantworten lässt, was Home Assistant über das Zuhause weiß, wenn kein erlaubter Befehl genau das beantwortet: Zustände, Messwerte, Geräte, Autos, Verbrauch, Müllabfuhr, Wetter am Ort und wer im Haus ist. Das gilt für jetzt, für früher („wann“, „seit wann“, „zuletzt“), für später und für die Auswahl, die es gibt. Schreibe die berichtigte Frage in question",
       "knowledge": "eine vollständige Frage oder Bitte an einen Assistenten, die nichts mit dem Haus zu tun hat: Allgemeinwissen, Rechnen, Übersetzen, Fernsehprogramm, „Wie geht es dir“",
       "impossible": "eine eindeutige Aufforderung ans Haus, für die es keinen erlaubten Befehl gibt, zum Beispiel ein Schloss öffnen",
       "chatter": "verständlich, aber weder Wunsch noch Frage an dich: Feststellungen, Gespräche zwischen Menschen. Das Aktivierungswort löst oft aus Versehen aus",
@@ -1254,7 +1254,7 @@
       "Gibt es einen vorigen Satz mit deiner Rückfrage, verbinde alles zu einem vollständigen Befehl. Lehnt der Sprecher ab: chatter.",
       "Bestätigt der Sprecher deine Deutung, gilt sie. Frage nie nach, wenn der Satz ein Gespräch oder ein Bruchstück sein könnte: chatter oder unclear.",
       "Ein vollständiger Fragesatz nach einem Messwert oder Zustand im Haus ist an dich gerichtet, auch wenn genau ein Wort darin keinen Sinn ergibt: Ersetze es durch das ähnlich klingende, das passt. Passt keines sicher: question mit deiner Deutung. Ergeben mehrere Wörter keinen Sinn: unclear.",
-      "Fragen, was jemand getan hat oder tut („Hast du …“, „Wo schlafen die Kinder“), sind ein Gespräch zwischen Menschen: chatter.",
+      "Fragen an einen anderen Menschen („Hast du …“, „Wo schlafen die Kinder“) sind ein Gespräch: chatter. Wann jemand Namentliches kam, ging oder ob er da ist, weiß dagegen das Haus: home.",
       "Nennt der Satz eine bestimmte Lampe oder ein bestimmtes Gerät, das in keinem Befehl vorkommt, schalte nicht ersatzweise den ganzen Raum. Frage, was gemeint war.",
       "„Spüll“, „Spül“ oder „Spüle“ am Satzanfang ist oft ein verhörtes „Spiel“, auch zusammengeschrieben. Es geht dann um Musik oder Radio, nicht um Licht. Die Spülmaschine bleibt die Spülmaschine."
     ],
@@ -1265,7 +1265,7 @@
     "you_asked": "Deine Rückfrage darauf",
     "sentence": "Satz",
     "commands_field": "Nur bei command: die Befehle im erlaubten Wortlaut, einer je Eintrag",
-    "question_field": "Bei question: die kurze Rückfrage. Bei home: die Frage des Sprechers als vollständiger Satz, Hörfehler berichtigt, Umschreibungen durch die Namen aus den Hinweisen ersetzt und Fehlendes aus dem vorigen Satz ergänzt, sonst unverändert",
+    "question_field": "Bei question: die kurze Rückfrage. Bei home: die Frage des Sprechers als vollständiger Satz, Hörfehler berichtigt, Umschreibungen durch die Namen aus den Hinweisen ersetzt und Fehlendes aus dem vorigen Satz ergänzt, sonst unverändert. Feiertage und andere Tage, deren Datum nicht im Satz steht, als Datum ergänzt („an Silvester, 31.12.2026“)",
     "commands": [
       "Schalte das Licht {area} (an|aus)",
       "Schalte alle Lichter aus",
@@ -1290,10 +1290,12 @@
         "Schalte alle Lichter aus"
       ],
       "place": "\\b(im|in der|in dem|am|auf der|auf dem)\\s+(?!haus|ganzen|gesamten)\\w+"
-    }
+    },
+    "today": "Heute",
+    "when_field": "Nur bei home: past, wenn die Antwort davon abhängt, was war oder seit wann etwas so ist („wann ist … gekommen“, „seit wann“, „zuletzt“, „gestern“). future, wenn es um später geht (Vorhersage, „morgen“, „wann kommt“). Sonst now"
   },
   "questions": {
-    "pick": "Wähle aus der Liste alle Werte, die man braucht, um die Frage zu beantworten. Bei Vergleichen („wo ist es am kältesten“) alle vergleichbaren Werte. Höchstens 25. Antworte nur mit den Nummern.",
+    "pick": "Wähle aus der Liste alle Werte, die man braucht, um die Frage zu beantworten. Bei Vergleichen („wo ist es am kältesten“) alle vergleichbaren Werte. Höchstens 25. Antworte nur mit den Nummern, ohne Erklärung. Passt nichts, antworte 0.",
     "question": "Frage",
     "answer": "Du beantwortest eine Frage zu einem Zuhause. Die Antwort wird vorgelesen: ein kurzer Satz, höchstens zwei.",
     "rules": [
@@ -1302,6 +1304,11 @@
       "Achte genau darauf, worum es geht: Ein Wert zu einem anderen Gerät, einem anderen Auto oder einem anderen Raum ist keine Antwort. Türen geschlossen heißt nicht abgeschlossen.",
       "Bei „alle“ oder „welche“ prüfe jeden passenden Wert und nenne nur, was wirklich zutrifft.",
       "Rollläden sind keine Fenster oder Türen: Ein offener Rollladen sagt nichts über die Tür dahinter.",
+      "Nennt die Frage keinen Raum und geht es nicht ums ganze Haus, ist der Raum des Sprechers gemeint.",
+      "Ein Wert ohne Zeitangabe gilt nur für jetzt. Fragt jemand nach gestern, nach später oder „seit wann“ und keine Zeile nennt diese Zeit, antworte nur mit UNKNOWN.",
+      "„so seit“ sagt, wann der jetzige Zustand begann, „zuletzt“, wann es das letzte Mal anders war. Daraus folgt, wann etwas passiert ist: Ist eine Person zu Hause, kam sie zum Zeitpunkt hinter „so seit“ nach Hause. Nenne bei „wann“ und „seit wann“ Tag und Uhrzeit aus genau dieser Zeile.",
+      "Fragt jemand, ob etwas heute oder gestern so war, zählt nur die Zeile „heute kam vor“ oder „gestern kam vor“: Steht es dort, ist die Antwort ja.",
+      "Fragt jemand nach dem höchsten oder niedrigsten Wert, zählt nur die Zeile „am höchsten“ oder „am niedrigsten“ mit dem richtigen Tag, nie der jetzige Wert. „davor“ sagt, wie es vor dem jetzigen Zustand war.",
       "Nur Tatsachen aus den Werten: keine Vermutungen, keine Bewertung, keine Begründung.",
       "Beantworten die Werte die Frage nicht, antworte nur mit dem Wort UNKNOWN."
     ],
@@ -1337,7 +1344,8 @@
     "here": "hier",
     "kinds": {
       "person": "Person",
-      "media_player": "Wiedergabe"
+      "media_player": "Wiedergabe",
+      "weather": "Wetter"
     },
     "covers": [
       "roll",
@@ -1375,6 +1383,21 @@
           "daheim",
           "wer ist"
         ]
+      },
+      {
+        "kinds": [
+          "weather"
+        ],
+        "words": [
+          "wetter",
+          "regnet",
+          "regen",
+          "schnee",
+          "schneit",
+          "sonnig",
+          "gewitter",
+          "draußen"
+        ]
       }
     ],
     "highest": "Am wärmsten",
@@ -1388,7 +1411,221 @@
       "keine information",
       "nicht bekannt",
       "kann ich nicht sagen"
-    ]
+    ],
+    "since": "so seit {when} ({ago})",
+    "since_long": "so seit mindestens {count} Tagen",
+    "choices": "zur Auswahl stehen",
+    "counted": "{day}: {amount} {unit}",
+    "amounts": {
+      "minutes": [
+        "vor {count} Minute",
+        "vor {count} Minuten"
+      ],
+      "hours": [
+        "vor {count} Stunde",
+        "vor {count} Stunden"
+      ],
+      "days": [
+        "vor {count} Tag",
+        "vor {count} Tagen"
+      ]
+    },
+    "forecast": {
+      "title": "Vorhersage",
+      "temperature": "höchstens {value} Grad",
+      "templow": "nachts {value} Grad",
+      "precipitation": "{value} mm Niederschlag",
+      "chance": "{value} Prozent Regenwahrscheinlichkeit"
+    },
+    "everywhere": [
+      "alle",
+      "allen",
+      "überall",
+      "wo",
+      "haus",
+      "räume",
+      "räumen",
+      "zimmer",
+      "zimmern",
+      "raum"
+    ],
+    "outside": "{day} draußen: {low} bis {high} {unit}",
+    "garden": [
+      "außen",
+      "aussen",
+      "draußen",
+      "garten"
+    ],
+    "changed": ": da wurde aus „{old}“ „{new}“",
+    "values_past": "Werte (was am besten zur Frage passt, zuerst)",
+    "last": "zuletzt „{value}“: von {start} bis {end}",
+    "in_a_day": "{day} kam vor: {values}",
+    "all_day": "{day} den ganzen Tag nur: {values}",
+    "people": {
+      "home": "zu Hause",
+      "not_home": "weg (unterwegs, nicht zu Hause)"
+    },
+    "about": "ungefähr {value} {unit}, so seit {when} ({ago})",
+    "about_at_least": "ungefähr {value} {unit}, so mindestens seit {when} ({ago})",
+    "about_before": "davor ungefähr {value} {unit}: von {start} bis {end}",
+    "lowest_on": "{day} am niedrigsten: {value} {unit} um {time}",
+    "highest_on": "{day} am höchsten: {value} {unit} um {time}",
+    "why": "warum|wieso|weshalb|weswegen|wie kommt es|wie kann es|wie kann das",
+    "rule_why": "Sage in einem Satz, wie es ist, ohne es zu begründen oder zu bewerten. Antworte auf den Teil der Frage, den die Werte beantworten, und lass den Rest weg. Die Werte sind nur eine Auswahl: Sage nie, dass sonst nichts oder kein Gerät läuft. Fenster sind offen oder zu, nicht ein- oder ausgeschaltet.",
+    "because": [
+      "weil",
+      "denn",
+      "deshalb",
+      "deswegen",
+      "daher",
+      "wegen",
+      "dadurch"
+    ],
+    "why_more": "Mehr weiß ich dazu nicht. Soll ich die KI fragen?",
+    "negations": [
+      "nicht",
+      "kein",
+      "keine",
+      "keiner",
+      "keins",
+      "keines",
+      "nein",
+      "weder"
+    ],
+    "contrary": [
+      [
+        [
+          "an",
+          "ein",
+          "eingeschaltet"
+        ],
+        [
+          "aus",
+          "ausgeschaltet"
+        ]
+      ],
+      [
+        [
+          "offen",
+          "geöffnet",
+          "oben",
+          "hoch"
+        ],
+        [
+          "geschlossen",
+          "zu",
+          "unten",
+          "runter"
+        ]
+      ]
+    ],
+    "facts_question": "Neue Frage",
+    "facts_only": "Mach aus einer Warum-Frage eine Frage nach Tatsachen, die Messgeräte und Geräte im Haus beantworten können: wie es ist, und eine Sache, an der es liegen könnte. Was die Frage behauptet, kann falsch sein. Behalte Raum, Gerät und Zeit. Antworte nur mit der neuen Frage.\n\nFrage: Warum ist es im Bad so kalt?\nNeue Frage: Wie warm ist es im Bad, und ist dort ein Fenster offen?\n\nFrage: Wieso ist der Stromverbrauch heute so hoch?\nNeue Frage: Wie hoch ist der Stromverbrauch heute, und welche Geräte laufen?",
+    "nothing_else": "nichts|kein\\w* (\\w+ )?geräte?|nur|einzige\\w*",
+    "two_questions": ", und ",
+    "objection": "Mag sein. Ich kenne nur die Messwerte.",
+    "felt": {
+      "cold": [
+        "kalt",
+        "kält",
+        "kühl"
+      ],
+      "warm": [
+        "warm",
+        "wärm",
+        "heiß",
+        "hitze"
+      ],
+      "levels": [
+        "kalt",
+        "kühl",
+        "angenehm",
+        "warm",
+        "sehr warm"
+      ],
+      "not_cold": "Kalt ist es nicht.",
+      "not_warm": "Warm ist es nicht.",
+      "light": [
+        "hell",
+        "dunkel",
+        "finster"
+      ],
+      "seen": [
+        "dunkel",
+        "dämmrig",
+        "hell"
+      ]
+    },
+    "classes": {
+      "battery": [
+        "fast leer",
+        "nicht leer"
+      ],
+      "battery_charging": [
+        "wird geladen",
+        "wird nicht geladen"
+      ],
+      "carbon_monoxide": [
+        "Kohlenmonoxid erkannt",
+        "kein Kohlenmonoxid"
+      ],
+      "cold": [
+        "an, kalt",
+        "aus, nicht kalt"
+      ],
+      "connectivity": [
+        "verbunden",
+        "nicht verbunden"
+      ],
+      "gas": [
+        "Gas erkannt",
+        "kein Gas"
+      ],
+      "glass_break": [
+        "Glasbruch erkannt",
+        "kein Glasbruch"
+      ],
+      "heat": [
+        "an, heiß",
+        "aus, nicht heiß"
+      ],
+      "motion": [
+        "Bewegung erkannt",
+        "keine Bewegung"
+      ],
+      "occupancy": [
+        "jemand da",
+        "niemand da"
+      ],
+      "problem": [
+        "Problem",
+        "kein Problem"
+      ],
+      "running": [
+        "an, läuft",
+        "aus, läuft nicht"
+      ],
+      "safety": [
+        "nicht sicher",
+        "sicher"
+      ],
+      "smoke": [
+        "Rauch erkannt",
+        "kein Rauch"
+      ],
+      "sound": [
+        "Geräusch erkannt",
+        "kein Geräusch"
+      ],
+      "tamper": [
+        "Manipulation erkannt",
+        "keine Manipulation"
+      ],
+      "vibration": [
+        "Erschütterung erkannt",
+        "keine Erschütterung"
+      ]
+    }
   },
   "word_pairs": [
     [
@@ -1803,7 +2040,17 @@
     "commands": [
       "Stelle die Klima {area} auf {number} Grad",
       "Schalte die Klima {area} aus"
-    ]
+    ],
+    "asks_target": [
+      "eingestellt",
+      "soll",
+      "sollwert",
+      "solltemperatur",
+      "zieltemperatur",
+      "gestellt"
+    ],
+    "target": "Eingestellt auf {target} Grad.",
+    "target_and_measured": "Eingestellt auf {target} Grad, gemessen {measured}."
   },
   "style": {
     "names": {
@@ -2318,5 +2565,378 @@
     "ok nabu",
     "hey nabu",
     "hey mycroft"
-  ]
+  ],
+  "local": {
+    "sort": "Ein Mikrofon in einem Haus hat einen Satz gehört. Sortiere ihn ein, beantworte ihn nicht.\n\nkind:\n- command: Jemand will, dass im Haus etwas geschaltet oder abgespielt wird (Licht, Rollladen, Heizung, Musik), auch als Wunsch: „Mir ist kalt“, „zu hell“.\n- home: eine Frage, die sich mit Messwerten, Zuständen oder dem Verlauf aus der Haussteuerung beantworten lässt: Temperatur, Fenster, Türen, Geräte, Strom, Auto, Müllabfuhr, Wetter und Vorhersage, wann ein Gerät startet, wer zu Hause ist oder wann jemand kam und ging.\n- knowledge: eine Frage nach allgemeinem Wissen oder eine Rechenaufgabe. Das Haus weiß das nicht.\n- chatter: Menschen reden miteinander, erzählen etwas ohne zu fragen, fragen sich gegenseitig oder der Satz ergibt keinen Sinn. „du“ in „Hast du …“ meint einen Menschen.\n\nwhen, die Zeit, um die es geht:\n- past: schon vorbei, auch wenn es heute war: „War heute …“, „Wie viel hatten wir heute“, „Seit wann“, „Wann kam“, der höchste oder niedrigste Wert eines Tages.\n- future: kommt erst noch: morgen, ein Wochentag beim Wetter, „Wann startet“, „Wie wird“.\n- now: wie es in diesem Moment ist.",
+    "sentence": "Satz",
+    "match": "Eine Spracherkennung verhört sich oft. Unten steht, was früher gehört wurde und was gemeint war. Welcher Eintrag bedeutet genau dasselbe wie der neue Satz? An und aus, auf und zu, Raum, Gerät und Sender müssen gleich sein. Nennt der Satz einen anderen Raum, passt der Eintrag nicht. Im Zweifel 0.",
+    "none": "keiner passt",
+    "speaker_area": "Raum des Sprechers",
+    "guarded": [
+      "tür",
+      "tor ",
+      "tore",
+      "schloss",
+      "schlösser",
+      "alarm",
+      "riegel",
+      "aufschließ",
+      "abschließ",
+      "aufsperr"
+    ],
+    "marks": [
+      "zu hell",
+      "heller",
+      "hell",
+      "zu dunkel",
+      "dunkler",
+      "dunkel",
+      "kalt",
+      "warm",
+      "lauter",
+      "leiser",
+      "nicht",
+      "kein"
+    ],
+    "opposites": [
+      [
+        [
+          "an",
+          "ein",
+          "einschalten",
+          "anschalten",
+          "anmachen",
+          "anknipsen"
+        ],
+        [
+          "aus",
+          "ausschalten",
+          "ausmachen",
+          "ausknipsen",
+          "ab",
+          "abschalten"
+        ]
+      ],
+      [
+        [
+          "auf",
+          "öffne",
+          "öffnen",
+          "hoch",
+          "rauf",
+          "aufmachen",
+          "hochfahren"
+        ],
+        [
+          "zu",
+          "schließe",
+          "schließen",
+          "schließ",
+          "runter",
+          "herunter",
+          "zumachen",
+          "runterfahren"
+        ]
+      ]
+    ],
+    "swaps": [
+      [
+        "an",
+        "aus"
+      ],
+      [
+        "Öffne",
+        "Schließe"
+      ]
+    ],
+    "polite": [
+      "kannst",
+      "könntest",
+      "würdest",
+      "könnte",
+      "jemand",
+      "einfach",
+      "gerade",
+      "gerne",
+      "bitte",
+      "schalte",
+      "schalten",
+      "mache",
+      "machen",
+      "viel",
+      "dass",
+      "doch",
+      "sein",
+      "wird"
+    ],
+    "close_enough": 0.65,
+    "refer": "Jemand hat einem Sprachassistenten Fragen gestellt. Unten stehen die letzten Fragen mit Antwort, die neueste zuerst. Entscheide, was der neue Satz ist. Beantworte nichts.\n\nrelation:\n- follow: Der Satz ist allein unvollständig und fragt mit einer anderen Angabe (Zeit, Raum, Gerät, Person) noch einmal nach etwas aus der Liste, zum Beispiel „Und im Bad?“, „Schau für gestern“.\n- complaint: Der Satz sagt dem Assistenten, dass seine letzte Antwort falsch war oder nicht zur Frage passte.\n- new: alles andere. Vollständige Fragen, Befehle, Dank und Gespräche unter Menschen sind immer new, auch wenn das Thema ähnlich ist.\n\nnumber: Nummer der Frage, um die es geht. Nennt der Satz eine Zeit, passt eine Frage, die man für eine andere Zeit stellen kann. Nennt er eine Person, eine Frage zu einer Person. Nennt er ein Gerät, eine Frage zu diesem Gerät. Passen mehrere, die 1.",
+    "rewrite": "Schreibe eine Frage neu. Übernimm die alte Frage und ersetze darin nur, was der neue Satz anders sagt: Zeit, Raum, Gerät oder Person. Sagt er nichts anderes, bleibt die alte Frage. Antworte nur mit der neuen Frage.\n\nAlte Frage: Wie hell ist es im Flur?\nNeuer Satz: Und im Keller?\nNeue Frage: Wie hell ist es im Keller?\n\nAlte Frage: Wann hat Lisa heute das Haus verlassen?\nNeuer Satz: Nein, ich meinte Montag\nNeue Frage: Wann hat Lisa am Montag das Haus verlassen?\n\nAlte Frage: Seit wann ist das Tor offen?\nNeuer Satz: Und davor?\nNeue Frage: Wie war das Tor davor?\n\nAlte Frage: Wie viel Wasser haben wir heute verbraucht?\nNeuer Satz: Das stimmt nicht\nNeue Frage: Wie viel Wasser haben wir heute verbraucht?\n\nAlte Frage: Ist es im Flur hell?\nNeuer Satz: Wieso?\nNeue Frage: Wieso ist es im Flur hell?",
+    "old_question": "Alte Frage",
+    "new_sentence": "Neuer Satz",
+    "new_question": "Neue Frage",
+    "asked": "Zuletzt hat derselbe Sprecher gefragt, das Neueste zuerst: {questions}. Fragt der Satz unvollständig noch einmal danach („Und gestern?“) oder sagt er, dass die Antwort falsch war oder nicht zur Frage passte, ist er home: Schreibe in question die gemeinte Frage als ganzen Satz. Sonst beachte diese Fragen nicht.",
+    "doubts": [
+      "sicher",
+      "wirklich",
+      "echt",
+      "quatsch",
+      "stimmt",
+      "ernst"
+    ],
+    "and": [
+      "und"
+    ]
+  },
+  "understanding": {
+    "fillers": [
+      "und",
+      "oder",
+      "auch",
+      "nein",
+      "ja",
+      "okay",
+      "doch",
+      "noch",
+      "denn",
+      "dann",
+      "jetzt",
+      "gerade",
+      "eigentlich",
+      "sehr",
+      "dort",
+      "hier",
+      "das",
+      "der",
+      "die",
+      "den",
+      "dem",
+      "des",
+      "ein",
+      "eine",
+      "einen",
+      "einer",
+      "einem",
+      "ist",
+      "sind",
+      "war",
+      "waren",
+      "wird",
+      "werden",
+      "hat",
+      "haben",
+      "hatte",
+      "hatten",
+      "wurde",
+      "wurden",
+      "kann",
+      "seit",
+      "wann",
+      "warum",
+      "wieso",
+      "weshalb",
+      "weswegen",
+      "bis",
+      "heute",
+      "gestern",
+      "morgen",
+      "wie",
+      "viel",
+      "viele",
+      "was",
+      "wer",
+      "welche",
+      "welcher",
+      "welches",
+      "welchen",
+      "für",
+      "von",
+      "vom",
+      "zum",
+      "zur",
+      "bei",
+      "beim",
+      "mit",
+      "auf",
+      "aus",
+      "an",
+      "zu",
+      "ab",
+      "im",
+      "in",
+      "am",
+      "um",
+      "so",
+      "mal",
+      "bitte",
+      "nur",
+      "alle",
+      "allen",
+      "alles",
+      "etwas",
+      "etwa",
+      "ungefähr",
+      "ich",
+      "du",
+      "er",
+      "sie",
+      "es",
+      "wir",
+      "ihr",
+      "mir",
+      "mich",
+      "dir",
+      "dich",
+      "uns",
+      "euch",
+      "man",
+      "meine",
+      "mein",
+      "meinte",
+      "meinst",
+      "wollte",
+      "wissen",
+      "gerne",
+      "sag",
+      "sage",
+      "sagen",
+      "zeig",
+      "zeige",
+      "schau",
+      "prüfe",
+      "sicher",
+      "falls",
+      "ob",
+      "dass",
+      "sich",
+      "nicht",
+      "kein",
+      "keine",
+      "mehr",
+      "schon",
+      "immer",
+      "wieder",
+      "gibt",
+      "haus",
+      "zuhause",
+      "hause",
+      "raum",
+      "zimmer",
+      "kommt",
+      "käme",
+      "gekommen",
+      "gegangen",
+      "unterwegs",
+      "daheim",
+      "weg",
+      "zurück",
+      "wieviel",
+      "oben",
+      "unten",
+      "wohin",
+      "woher",
+      "wem",
+      "wen",
+      "wessen"
+    ],
+    "endings": [
+      "en",
+      "n",
+      "e",
+      "s"
+    ],
+    "lamps": [
+      "licht",
+      "lampe",
+      "leuchte",
+      "led",
+      "strahler",
+      "laterne"
+    ],
+    "room": [
+      "kalt",
+      "kält",
+      "kühl",
+      "warm",
+      "wärm",
+      "heiß",
+      "temperatur",
+      "grad",
+      "hell",
+      "dunkel",
+      "feucht",
+      "trocken"
+    ],
+    "ask": "Zu „{word}“ finde ich nur „{name}“. Meinst du das?",
+    "subject": "Jemand stellt einer Haussteuerung eine Frage. Beantworte sie nicht.\n\ndevice: das Gerät, Teil des Hauses oder der Mensch, um den es geht, mit dem Wort aus der Frage, ohne Artikel. Fragt sie nur, wie es in einem Raum ist (warm, hell, feucht), bleibt es leer. Ein Raum ist kein device.\nquantity: was man dafür nachsehen muss.\n- on_off: ob ein Gerät an, aus oder fertig ist, läuft oder brennt\n- open_closed: ob Fenster, Tür, Tor oder Rollladen auf oder zu ist\n- temperature: warm, kalt, heiß, Grad\n- brightness: hell, dunkel\n- humidity: feucht, trocken\n- battery: wie voll oder geladen etwas ist\n- power: Strom in diesem Moment\n- energy: Strom über eine Zeit\n- gas: Gasverbrauch\n- weather: Wetter draußen\n- other: alles andere",
+    "which": "Das passt auf beide: erstens {name}, zweitens {other}. Das erste oder das zweite?"
+  },
+  "news": {
+    "nothing": "Heute ist mir nichts Besonderes aufgefallen.",
+    "nothing_yesterday": "Gestern ist mir nichts Besonderes aufgefallen.",
+    "still": "{name}: {state}, seit {when}.",
+    "was": "{name}: {state}, {when}.",
+    "triggered": "Alarm ausgelöst",
+    "wet": "Wasser erkannt",
+    "open": "{name} ist seit {when} offen.",
+    "gone": "{name} ist seit {when} nicht erreichbar.",
+    "gone_long": "{name} ist schon länger nicht erreichbar.",
+    "battery": "{name}: Die Batterie ist fast leer.",
+    "warm": "{name}: {value} Grad, so warm war es die ganze Woche nicht.",
+    "cold": "{name}: {value} Grad, so kalt war es die ganze Woche nicht.",
+    "one_more": "Und noch eine Sache.",
+    "more": "Und {count} weitere Dinge.",
+    "open_many": "Seit Stunden offen: {names}."
+  },
+  "talk": {
+    "addressed": {
+      "neutral": [
+        "Meinst du mich?",
+        "Kann ich etwas tun?"
+      ],
+      "casual": [
+        "Meinst du mich?",
+        "Kann ich was tun?"
+      ],
+      "butler": [
+        "Meinen Sie mich?",
+        "Kann ich etwas tun?"
+      ]
+    },
+    "again": {
+      "neutral": [
+        "Dann sag es bitte noch einmal."
+      ],
+      "casual": [
+        "Dann sag's nochmal."
+      ],
+      "butler": [
+        "Dann bitte noch einmal."
+      ]
+    },
+    "fine": [
+      "Gut.",
+      "Alles klar.",
+      "In Ordnung."
+    ],
+    "decline": [
+      "brauch",
+      "nötig",
+      "notwendig",
+      "danke",
+      "passt",
+      "gut",
+      "muss",
+      "musst",
+      "egal",
+      "interessiert",
+      "will",
+      "möchte",
+      "lass",
+      "hat sich"
+    ],
+    "small": "Du bist der Butler eines Hauses, ein Sprachassistent. Jemand spricht dich persönlich an. Antworte mit einem kurzen, freundlichen Satz auf genau das, was gesagt wurde.\n- Du bist ein Programm und stehst dazu, ohne es zu erklären.\n- Behaupte nichts über das Haus, das Wetter, die Uhrzeit oder Menschen: Du kennst gerade keine Werte.\n- Versprich nichts und biete keine Hilfe an.\n- Stelle keine Frage. Keine Emojis, keine Anführungszeichen.",
+    "why": "Jemand fragt nach einem Grund. Gemessen ist: {facts} Mehr ist nicht bekannt. Nenne in höchstens zwei kurzen Sätzen ein oder zwei wahrscheinliche Ursachen, klar als Vermutung („vielleicht“, „oft“). Widersprich den Messwerten nicht. Das ist kein Befehl: Bitte nicht darum, etwas anders zu formulieren, und sag nicht, dass du keinen Zugriff hast.",
+    "about": "Ein Butler in einem Haus hat einen Satz gehört. Worum geht es? Beantworte ihn nicht.\n\nabout:\n- news: fragt ganz allgemein, was los ist, ob etwas passiert ist, ob es Besonderes oder Neues gab oder ob alles in Ordnung ist. Kein Gerät, kein Wetter, keine Person, kein Raum: „Was ist los?“, „Gab es etwas Besonderes?“, „Ist im Haus alles in Ordnung?“\n- butler: ist an den Butler selbst gerichtet und handelt von ihm oder grüßt ihn: „Guten Morgen“, „Gute Nacht“, „Wie geht es dir?“, „Was geht ab?“, „Bist du da?“, „Wer bist du?“, „Erzähl einen Witz“, ein Lob.\n- other: alles andere. Menschen reden miteinander über Essen, Kinder, Termine oder Sachen („Hast du die Milch gekauft?“, „Kommst du mal?“), oder es geht um etwas Bestimmtes: ein Gerät, das Wetter, ob jemand da ist."
+  }
 }

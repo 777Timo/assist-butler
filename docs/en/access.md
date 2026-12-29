@@ -27,6 +27,7 @@ The same works for switching devices, but is off by default. Set **Offer what is
 Under **Configure → Devices → Labels** pick which labels of Home Assistant count:
 
 - **May be read:** for entities and devices
+- **Counts for "Did anything happen?":** for entities and devices. Meant for smoke and water detectors, faults and alarms. They only count for this question and do not get in the way of others. If one of them stops answering, the butler says that, too. Without a choice, the label "Assist Butler: report" counts.
 - **Excluded:** for entities, devices and whole areas. It always wins: the butler does not read them, offer them or use them in building blocks.
 
 Excluding something in the butler does not change what is exposed to Assist. That is what **Check what is exposed** is for.

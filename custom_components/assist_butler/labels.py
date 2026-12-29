@@ -19,10 +19,13 @@ from .const import (
     CONF_HOME_ENTITIES,
     CONF_NEVER_LABELS,
     CONF_READ_LABELS,
+    CONF_REPORT_LABELS,
     DATA_LABEL,
     DATA_NEVER_LABEL,
+    DATA_REPORT_LABEL,
     LABEL_NAME,
     LABEL_NEVER_NAME,
+    LABEL_REPORT_NAME,
 )
 
 if TYPE_CHECKING:
@@ -30,6 +33,7 @@ if TYPE_CHECKING:
 
 READ = "read"
 NEVER = "never"
+REPORT = "report"
 # Option with the labels, our own label, its name and icon, option with the rest
 _KINDS = {
     READ: (
@@ -45,6 +49,13 @@ _KINDS = {
         LABEL_NEVER_NAME,
         "mdi:ear-hearing-off",
         CONF_DECLINED,
+    ),
+    REPORT: (
+        CONF_REPORT_LABELS,
+        DATA_REPORT_LABEL,
+        LABEL_REPORT_NAME,
+        "mdi:clipboard-alert-outline",
+        None,
     ),
 }
 
@@ -102,7 +113,9 @@ def inherited(hass: HomeAssistant, entry: ButlerConfigEntry, kind: str) -> set[s
         entity.entity_id
         for device_id in devices
         for entity in er.async_entries_for_device(registry, device_id)
-        if kind == NEVER or not (entity.hidden_by or entity.entity_category)
+        if kind == NEVER
+        # Overheating is a diagnostic value, and just what is wanted there
+        or not (entity.hidden_by or (entity.entity_category and kind != REPORT))
     }
     if kind == NEVER:
         areas = {
@@ -135,6 +148,18 @@ def readable(hass: HomeAssistant, entry: ButlerConfigEntry) -> list[str]:
     known = [*listed(hass, entry, READ), *sorted(inherited(hass, entry, READ))]
     excluded = never(hass, entry)
     return [entity_id for entity_id in known if entity_id not in excluded]
+
+
+def reported(hass: HomeAssistant, entry: ButlerConfigEntry) -> set[str]:
+    """What else counts when somebody asks whether anything happened."""
+    known = direct(hass, entry, REPORT) | inherited(hass, entry, REPORT)
+    return known - never(hass, entry)
+
+
+def offer_report_label(hass: HomeAssistant, entry: ButlerConfigEntry) -> None:
+    """Create the label once. Nobody would guess its name, and nothing else does."""
+    if DATA_REPORT_LABEL not in entry.data and CONF_REPORT_LABELS not in entry.options:
+        _ensure_label(hass, entry, REPORT)
 
 
 def put(
