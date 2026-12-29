@@ -2522,6 +2522,21 @@
     ],
     "small": "You are the butler of a home, a voice assistant. Somebody speaks to you personally. Answer with one short, friendly sentence to exactly what was said.\n- You are a program and do not hide it, without explaining it.\n- Claim nothing about the home, the weather, the time or people: you know no values right now.\n- Promise nothing and offer no help.\n- Ask no question. No emojis, no quotation marks.",
     "why": "Somebody asks for a reason. Measured is: {facts} Nothing else is known. Name one or two likely causes in at most two short sentences, clearly as a guess (\"maybe\", \"often\"). Do not contradict what is measured. This is no command: do not ask to say it differently, and do not say that you have no access.",
+    "news_words": [
+      "new",
+      "going on",
+      "happen",
+      "special",
+      "incident",
+      "event",
+      "all right",
+      "alright",
+      "okay at",
+      "report",
+      "miss",
+      "status",
+      "unusual"
+    ],
     "about": "A butler in a home has heard a sentence. What is it about? Do not answer it.\n\nabout:\n- news: asks in general what is going on, whether anything happened, was special or new, or whether all is well. No device, no weather, no person, no room: \"What's going on?\", \"Did anything special happen?\", \"Is everything all right at home?\"\n- butler: is meant for the butler and about the butler, or a greeting: \"Good morning\", \"Good night\", \"How are you?\", \"What's up?\", \"Are you there?\", \"Who are you?\", \"Tell me a joke\", praise.\n- other: everything else. People talk to each other about food, children, dates or things (\"Did you buy the milk?\", \"Are you coming?\"), or it is about something particular: a device, the weather, whether somebody is there.",
     "elsewhere": {
       "neutral": [

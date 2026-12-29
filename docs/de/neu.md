@@ -2,6 +2,10 @@
 
 # Was ist neu?
 
+## In Arbeit
+
+- Ein einzelnes „Zurück“ oder „Ja“ gilt nicht mehr als Frage nach Neuigkeiten
+
 ## 0.11.0
 
 Der Butler weiß, wer schreibt, rechnet Zeiten selbst aus, statt sie einer kleinen KI zu überlassen, und kann deine Automationen mit Satz-Auslöser übernehmen.

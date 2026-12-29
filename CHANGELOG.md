@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- A single "Back." or "Yes." is no longer taken for a question about news
+
 ## 0.11.0
 
 [Auf Deutsch lesen](https://github.com/777Timo/assist-butler/blob/main/docs/de/neu.md)

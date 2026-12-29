@@ -11,7 +11,7 @@ from homeassistant.util import dt as dt_util
 import pytest
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.assist_butler import news
+from custom_components.assist_butler import local, news
 from custom_components.assist_butler.responses import load_languages
 
 from .test_fallback import spoken
@@ -188,6 +188,37 @@ async def test_asked(home, setup_butler, ais, rows):  # noqa: F811
     assert spoken(result) == PACK["news"]["nothing"]
     assert handled_by(result) == "news"
     assert not ais.asked[AI]
+
+
+@pytest.mark.parametrize(
+    "sentence", ["Back.", "Yes.", "Go on.", "Back to the channel."]
+)
+async def test_not_asked(home, setup_butler, ais, rows, sentence):  # noqa: F811
+    """A small model has to choose something, and takes this for news."""
+    await setup_butler(**OPTIONS)
+    ais.answers[LOCAL] = [{"kind": "chatter", "when": "now"}, {"about": "news"}]
+    ais.answers[AI] = [{"kind": "unclear"}]
+    assert handled_by(await say(home, sentence)) != "news"
+
+
+@pytest.mark.parametrize(
+    ("language", "sentence", "expected"),
+    [
+        ("de", "Zurück.", False),
+        ("de", "Ja.", False),
+        ("de", "Zurück zum Sender.", False),
+        ("de", "Alles klar.", False),
+        ("de", "Neuigkeiten.", True),
+        ("de", "Was ist los", True),
+        ("de", "Gab es etwas Besonderes?", True),
+        ("de", "Ist bei uns alles gut?", True),
+        ("en", "Anything new", True),
+        ("en", "Genuine.", False),
+    ],
+)
+def test_asks_for_news(language, sentence, expected):
+    words = load_languages()[language]["talk"]["news_words"]
+    assert local._asks_for_news(sentence, words) is expected
 
 
 async def test_reported(home, rows):

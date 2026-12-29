@@ -37,6 +37,8 @@ _TIMEOUT = 4
 # So many learned sentences fit into a small model
 _MOST = 40
 _ALIKE = 0.8
+# Nobody asks for news in fewer words without naming them
+_ASKED = 3
 # Shorter words are too often alike by chance
 _LONG = 4
 _NEW, _FOLLOW, _COMPLAINT = "new", "follow", "complaint"
@@ -251,7 +253,21 @@ async def async_about(
             }
         },
     )
-    return str(data.get("about") or _OTHER)
+    about = str(data.get("about") or _OTHER)
+    if about == NEWS and not _asks_for_news(sentence, pack["talk"]["news_words"]):
+        return _OTHER
+    return about
+
+
+def _asks_for_news(sentence: str, words: Collection[str]) -> bool:
+    """Whether this can be about news at all.
+
+    A small model has to choose something, and takes "Back." or "Yes." for it.
+    """
+    text = normalize(sentence)
+    return any(re.search(rf"\b{re.escape(word)}", text) for word in words) or (
+        sentence.rstrip().endswith("?") and len(text.split()) >= _ASKED
+    )
 
 
 async def async_small_talk(

@@ -49,6 +49,9 @@ def day(home, tom, monkeypatch, freezer):  # noqa: F811
     monkeypatch.setattr(news, "async_rows", found)
     monkeypatch.setattr(certain, "async_rows", found)
     freezer.move_to(at(14, 50))
+    # Set before, so with the time of the computer
+    tom_now = home.states.get(TOM)
+    home.states.async_set(TOM, tom_now.state, tom_now.attributes, force_update=True)
     home.states.async_set("binary_sensor.leak", "off", {"device_class": "moisture"})
     async_expose_entity(home, "conversation", "binary_sensor.leak", True)
     return rows, at

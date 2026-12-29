@@ -2975,6 +2975,26 @@
     ],
     "small": "Du bist der Butler eines Hauses, ein Sprachassistent. Jemand spricht dich persönlich an. Antworte mit einem kurzen, freundlichen Satz auf genau das, was gesagt wurde.\n- Du bist ein Programm und stehst dazu, ohne es zu erklären.\n- Behaupte nichts über das Haus, das Wetter, die Uhrzeit oder Menschen: Du kennst gerade keine Werte.\n- Versprich nichts und biete keine Hilfe an.\n- Stelle keine Frage. Keine Emojis, keine Anführungszeichen.",
     "why": "Jemand fragt nach einem Grund. Gemessen ist: {facts} Mehr ist nicht bekannt. Nenne in höchstens zwei kurzen Sätzen ein oder zwei wahrscheinliche Ursachen, klar als Vermutung („vielleicht“, „oft“). Widersprich den Messwerten nicht. Das ist kein Befehl: Bitte nicht darum, etwas anders zu formulieren, und sag nicht, dass du keinen Zugriff hast.",
+    "news_words": [
+      "neu",
+      "los",
+      "passiert",
+      "geschehen",
+      "gewesen",
+      "besonder",
+      "vorkomm",
+      "vorfall",
+      "vorgefallen",
+      "ereign",
+      "ordnung",
+      "auffäll",
+      "aufgefallen",
+      "nachricht",
+      "bericht",
+      "verpasst",
+      "lage",
+      "status"
+    ],
     "about": "Ein Butler in einem Haus hat einen Satz gehört. Worum geht es? Beantworte ihn nicht.\n\nabout:\n- news: fragt ganz allgemein, was los ist, ob etwas passiert ist, ob es Besonderes oder Neues gab oder ob alles in Ordnung ist. Kein Gerät, kein Wetter, keine Person, kein Raum: „Was ist los?“, „Gab es etwas Besonderes?“, „Ist im Haus alles in Ordnung?“\n- butler: ist an den Butler selbst gerichtet und handelt von ihm oder grüßt ihn: „Guten Morgen“, „Gute Nacht“, „Wie geht es dir?“, „Was geht ab?“, „Bist du da?“, „Wer bist du?“, „Erzähl einen Witz“, ein Lob.\n- other: alles andere. Menschen reden miteinander über Essen, Kinder, Termine oder Sachen („Hast du die Milch gekauft?“, „Kommst du mal?“), oder es geht um etwas Bestimmtes: ein Gerät, das Wetter, ob jemand da ist.",
     "elsewhere": {
       "neutral": [
