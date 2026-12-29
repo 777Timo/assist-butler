@@ -12,6 +12,16 @@ Du wählst immer genau einen Stil: **Sachlich**, **Locker**, **Butler**, einen d
 
 Der Stil gilt für alle Sprachgeräte.
 
+## Ein Stil für jede Person
+
+Schreibt jemand im Chat, erkennt der Butler am Benutzerkonto, wer es ist. Dafür muss das Konto in Home Assistant mit einer Person verknüpft sein. Dann
+
+- versteht er „Bin ich zu Hause?“ und „Wie warm ist es in meinem Büro?“
+- antwortet er im Stil dieser Person: **Konfigurieren → Stil und KI → Personen**
+- spricht er sie ab und zu mit Namen an. Wie oft, stellst du dort ein
+
+Rechte hängen daran nicht. Tablets und Konten ohne Person bleiben neutral, und am Lautsprecher weiß er nicht, wer spricht. Den Namen setzt der Butler zu Hause ein; einer KI im Internet sagt er nicht, wer schreibt. Raumnamen wie „Büro Tom“ und Namen, die du selbst tippst, bekommt sie aber zu sehen.
+
 ## Charaktere
 
 Diese acht sind bei deutscher Spracheinstellung schon dabei:

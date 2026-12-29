@@ -17,6 +17,7 @@ from homeassistant.helpers.dispatcher import async_dispatcher_send
 
 from .const import (
     CONF_OWN_STYLES,
+    CONF_PERSON_STYLES,
     CONF_STYLE,
     CONF_USUAL_STYLE,
     DEFAULT_STYLE,
@@ -25,6 +26,7 @@ from .const import (
 )
 from .music import compiled, plain
 from .occasions import Occasion
+from .writer import current
 
 if TYPE_CHECKING:
     from . import ButlerConfigEntry
@@ -137,6 +139,13 @@ def address(
 def switch_style(hass: HomeAssistant, entry: ButlerConfigEntry, style: str) -> None:
     """Talk like that from now on."""
     packs = entry.runtime_data.packs.values()
+    own = entry.options.get(CONF_PERSON_STYLES, {})
+    if (writer := current()) and writer.person in own:
+        # The others keep theirs
+        options = {**entry.options, CONF_PERSON_STYLES: {**own, writer.person: style}}
+        hass.config_entries.async_update_entry(entry, options=options)
+        entry.runtime_data.responder.use(entry.options)
+        return
     changes = {CONF_STYLE: style}
     if style in STYLES:
         changes[CONF_USUAL_STYLE] = style

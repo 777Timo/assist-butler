@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Collection, Iterator, Mapping
+from collections.abc import Collection, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import replace
@@ -22,7 +22,7 @@ from homeassistant.components.conversation import (
     ConversationResult,
     async_get_chat_log,
 )
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import intent
 from homeassistant.helpers.chat_session import async_get_chat_session
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
@@ -32,6 +32,16 @@ from homeassistant.util import dt as dt_util
 from . import ButlerConfigEntry, choices, covers, dim, local, rooms, status, styles
 from .asked import WITHIN, Asked
 from .asking import declines, yes_or_no
+from .certain import (
+    absence,
+    another_time,
+    async_home_or_away,
+    async_times,
+    async_was_home,
+    last_absence,
+    updates,
+    while_away,
+)
 from .chatter import (
     for_agent,
     is_chatter,
@@ -55,9 +65,11 @@ from .const import (
     CONF_KEEP_MISSED,
     CONF_LEARN,
     CONF_MAX_WORDS,
+    CONF_NAME_SHARE,
     CONF_THINK_ALOUD,
     CONF_UNRECOGNIZED,
     DEFAULT_MAX_WORDS,
+    DEFAULT_NAME_SHARE,
     DOMAIN,
     FILTER_NORMAL,
     SILENT_MARK,
@@ -89,7 +101,7 @@ from .music import Request, async_play
 from .named import Named, choose, complete, once_more
 from .news import async_news
 from .occasions import ALREADY, Occasion, already, find_occasion
-from .phrases import Phrase
+from .phrases import QUIET, Phrase, area_names, find_phrase
 from .questions import (
     QuestionError,
     TooSlowError,
@@ -109,6 +121,7 @@ from .readable import (
     expose,
     fits_all,
     may_offer,
+    may_read,
     mentioned,
     not_exposed,
     suggest,
@@ -125,6 +138,19 @@ from .understanding import (
     only_why,
     other_name,
     rename,
+)
+from .writer import (
+    at_home,
+    call_by_name,
+    current,
+    find,
+    hide_names,
+    outside,
+    resolve,
+    says_i,
+    typing,
+    with_style,
+    without_names,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -183,6 +209,10 @@ def _with_prompt(user_input: ConversationInput, more: str) -> ConversationInput:
     )
 
 
+# Being called by name all the time is like a call centre
+_NAME_PAUSE = 600
+
+
 @contextmanager
 def _asking(who: str, sentence: str) -> Iterator[bool]:
     """Yield whether they may be asked, and remember it meanwhile."""
@@ -204,6 +234,32 @@ async def async_setup_entry(
 ) -> None:
     """Set up the agent."""
     async_add_entities([ButlerEntity(entry)])
+
+
+class _Watching:
+    """Notices whether a chat window shows some of the answer already."""
+
+    def __init__(self, chat_log: ChatLog) -> None:
+        self._chat_log = chat_log
+        self._listener = getattr(chat_log, "delta_listener", None)
+        self._role = ""
+        self.shown = False
+
+    def __enter__(self) -> _Watching:
+        if self._listener:
+            self._chat_log.delta_listener = self._listen
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        if self._listener:
+            self._chat_log.delta_listener = self._listener
+
+    @callback
+    def _listen(self, chat_log: ChatLog, delta: dict[str, Any]) -> None:
+        self._role = delta.get("role", self._role)
+        self.shown |= self._role == "assistant" and bool(delta.get("content"))
+        assert self._listener
+        self._listener(chat_log, delta)
 
 
 class ButlerEntity(ConversationEntity):
@@ -253,6 +309,10 @@ class ButlerEntity(ConversationEntity):
         self._more: dict[str, float] = {}
         # Commands that did not fit our question, until somebody confirms them
         self._unsure: dict[str, str] = {}
+        # When somebody was last called by their name
+        self._called: dict[str, float] = {}
+        # What was said to them, without the name
+        self._unnamed: dict[str, str] = {}
         self._attr_unique_id = entry.entry_id
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, entry.entry_id)},
@@ -299,12 +359,18 @@ class ButlerEntity(ConversationEntity):
         conversation_id = chat_log.conversation_id
         self._note_others(user_input, chat_log)
         before = self._questions.get(conversation_id, (0.0, []))[1]
-        result = await self._async_handle(user_input, chat_log)
+        writer = find(self.hass, user_input, never(self.hass, self._entry))
+        with typing(writer), _Watching(chat_log) as watching:
+            result = await self._async_handle(self._resolved(user_input), chat_log)
+            if not watching.shown:
+                self._add_name(result)
         meant = self._meant.pop(conversation_id, None)
         self._disputed.pop(conversation_id, None)
         facts = self._facts.pop(conversation_id, None)
         response = result.response
         speech = response.speech.get("plain", {}).get("speech") or ""
+        # What is remembered may be read by an AI, and does not have the name
+        speech = self._unnamed.pop(conversation_id, speech)
         handled_by = response.speech_slots.get(DOMAIN)
         if (
             not speech
@@ -321,6 +387,7 @@ class ButlerEntity(ConversationEntity):
             and response.response_type is not intent.IntentResponseType.ERROR
             and (
                 handled_by in (_HOME_AI, _AGENT)
+                or (handled_by == _PHRASE and user_input.text.strip().endswith("?"))
                 or response.response_type is intent.IntentResponseType.QUERY_ANSWER
             )
         ):
@@ -330,6 +397,47 @@ class ButlerEntity(ConversationEntity):
                 _place(user_input, chat_log), question, facts or speech
             )
         return result
+
+    def _resolved(self, user_input: ConversationInput) -> ConversationInput:
+        """With the proper name for "my office", if we know whose it is."""
+        writer = current()
+        texts = self._pack(user_input)["me"]
+        if (
+            writer is None
+            or self._phrase(user_input.text)
+            or not says_i(user_input.text, texts)
+        ):
+            return user_input
+        allowed = readable(self.hass, self._entry)
+        excluded = never(self.hass, self._entry)
+        things = {
+            state.name
+            for state in self.hass.states.async_all()
+            if state.entity_id not in excluded and may_read(self.hass, state, allowed)
+        }
+        text = resolve(self.hass, user_input.text, writer, things, texts)
+        return replace(user_input, text=text)
+
+    def _add_name(self, result: ConversationResult) -> None:
+        """Say the name now and then. Added last, so that no AI gets to see it."""
+        writer, response = current(), result.response
+        speech = response.speech.get("plain", {}).get("speech")
+        if (
+            writer is None
+            or not speech
+            or response.speech.get("ssml")
+            or response.response_type is intent.IntentResponseType.ERROR
+        ):
+            return
+        now = monotonic()
+        if now - self._called.get(writer.person, -_NAME_PAUSE) < _NAME_PAUSE:
+            return
+        share = self._entry.options.get(CONF_NAME_SHARE, DEFAULT_NAME_SHARE)
+        text = call_by_name(speech, writer.name, share)
+        if text != speech.rstrip():
+            self._called[writer.person] = now
+            self._unnamed[result.conversation_id or ""] = speech
+            response.async_set_speech(text)
 
     def _note_others(self, user_input: ConversationInput, chat_log: ChatLog) -> None:
         """Remember questions an automation has answered in the meantime.
@@ -386,6 +494,14 @@ class ButlerEntity(ConversationEntity):
         asked_again = self._asked_before(self._again, chat_log.conversation_id)
         # "It's off already. What else can I do?"
         anything_else = self._asked_before(self._more, chat_log.conversation_id)
+        if (
+            (doubt or offer or switching or closed or unsure or anything_else)
+            and not waiting
+            and sentence in self._pack(user_input)["misheard_no"]
+        ):
+            # Speech-to-text likes numbers: "Nein" becomes "Neun"
+            sentence = self._pack(user_input)["no"][0]
+            user_input = replace(user_input, text=sentence)
         asked = waiting or bool(history) or doubt is not None
         # Whoever types, or said that we were meant
         sure, confirmed = user_input.satellite_id is None, False
@@ -394,15 +510,19 @@ class ButlerEntity(ConversationEntity):
         ):
             return self._finish(result, _NOBODY, chat_log)
 
-        if doubt and (answer := self._yes_or_no(user_input)) is not None:
-            if not answer:
+        if doubt and (
+            (answer := self._yes_or_no(user_input)) is not None
+            # Whoever says it once more really wants it
+            or (sentence == normalize(doubt[0]) and self._phrase(sentence))
+        ):
+            if answer is False:
                 quiet = self._quiet(user_input.language, chat_log)
                 return self._finish(quiet, _NOBODY, chat_log)
             text, idle = doubt
             user_input, sure = replace(user_input, text=text), True
             confirmed = True
             sentence = normalize(text)
-            if idle or self._is_chatter(user_input):
+            if not self._phrase(text) and (idle or self._is_chatter(user_input)):
                 result, handled_by = await self._async_small_talk(
                     user_input, chat_log, confirmed=True
                 )
@@ -530,6 +650,9 @@ class ButlerEntity(ConversationEntity):
             user_input = replace(user_input, text=offer)
             if reason:
                 texts = self._entry.runtime_data.pack(user_input.language)["talk"]
+                agent = self._fallback_agent
+                if agent and not at_home(self.hass, agent):
+                    reason = without_names(self.hass, reason)
                 user_input = _with_prompt(user_input, texts["why"].format(facts=reason))
             sentence = normalize(offer)
             waiting = True
@@ -569,7 +692,11 @@ class ButlerEntity(ConversationEntity):
                 self._quiet(user_input.language, chat_log), _NOBODY, chat_log
             )
 
-        if sentence and not expected and (phrase := self._phrase(sentence)):
+        area_id = dim.speaker_area(self.hass, user_input.device_id)
+        if sentence and not expected and (phrase := self._phrase(sentence, area_id)):
+            if not confirmed and not phrase.belongs(area_id):
+                result = self._elsewhere(phrase, user_input, chat_log)
+                return self._finish(result, _NOBODY, chat_log)
             # Its own actions may say the same sentence to us
             with _asking(_PHRASE, phrase.name) as allowed:
                 if allowed:
@@ -596,6 +723,17 @@ class ButlerEntity(ConversationEntity):
             self._entry.runtime_data.memory.object(user_input.device_id)
             result = self._say("forgotten", user_input.language, chat_log)
             return self._finish(result, _LEARNED, chat_log)
+
+        if (
+            result is None
+            and doubt is not None
+            and not sure
+            and " " not in sentence
+            and mentioned(self.hass, sentence, never(self.hass, self._entry)) is None
+        ):
+            # Neither yes nor no, and no AI should make something of a single word
+            quiet = self._quiet(user_input.language, chat_log)
+            return self._finish(quiet, _NOBODY, chat_log)
 
         meant_for_us = bool(sentence) and (
             expected or bool(history) or not self._is_chatter(user_input)
@@ -817,6 +955,12 @@ class ButlerEntity(ConversationEntity):
             return result, _LEARNED
         place = _place(user_input, chat_log)
         asked = [] if history else self._entry.runtime_data.asked.latest(place)
+        if not history and (
+            found := await self._async_certain(user_input.text, asked, user_input)
+        ):
+            text, handled_by = found
+            return self._exactly(text, language, chat_log), handled_by
+        before = asked
         if any(normalize(i.question) == normalize(user_input.text) for i in asked):
             # Asked again: nobody complains by saying the same
             asked = []
@@ -856,9 +1000,23 @@ class ButlerEntity(ConversationEntity):
                 return await self._async_small_talk(user_input, chat_log)
             elif refers.complaint:
                 self._disputed[chat_log.conversation_id] = asked[0].answer
+                question = asked[0].question
+                if found := await self._async_certain(question, asked[1:], user_input):
+                    self._meant[chat_log.conversation_id] = question
+                    same = asked[0].answer.endswith(found[0])
+                    text = packs[pack_language]["certain"][
+                        "stays" if same else "looked_again"
+                    ].format(text=found[0])
+                    return self._exactly(text, language, chat_log), found[1]
             if refers.question or refers.complaint:
                 # Means something else after every other question
                 key = None
+        if (meant := self._meant.get(chat_log.conversation_id)) and (
+            found := await self._async_certain(meant, before, user_input)
+        ):
+            # "And at eleven?"
+            text, handled_by = found
+            return self._exactly(text, language, chat_log), handled_by
         # What the AI in the home already failed to answer
         tried: tuple[str, str | None] | None = None
         if (
@@ -869,6 +1027,8 @@ class ButlerEntity(ConversationEntity):
             done, tried = await self._async_try_at_home(key, user_input, chat_log)
             if done is not None:
                 return done
+        pack_me = packs[pack_language]["me"]
+        hide = not at_home(self.hass, self._interpreter)
         # What was just switched, for sentences we do not know ourselves
         recent = self._entry.runtime_data.recent
         hints, about = options.get(CONF_HINTS) or "", []
@@ -883,7 +1043,10 @@ class ButlerEntity(ConversationEntity):
         if asked:
             # Only the questions: the values stay at home
             hints += "\n" + packs[pack_language]["local"]["asked"].format(
-                questions="; ".join(f"„{item.question}“" for item in asked)
+                questions="; ".join(
+                    f"„{outside(self.hass, self._interpreter, i.question, pack_me)}“"
+                    for i in asked
+                )
             )
         try:
             meaning = await async_interpret(
@@ -894,8 +1057,14 @@ class ButlerEntity(ConversationEntity):
                 language=language,
                 extra_commands=[*self._extra_commands(language), *about],
                 hints=hints,
-                history=history,
-                sentence=user_input.text.strip(),
+                history=[
+                    (
+                        outside(self.hass, self._interpreter, said, pack_me),
+                        without_names(self.hass, question) if hide else question,
+                    )
+                    for said, question in history
+                ],
+                sentence=self._for_others(self._interpreter, user_input),
                 device_id=user_input.device_id,
                 context=user_input.context,
                 home_questions=bool(options.get(CONF_HOME_AI)),
@@ -935,12 +1104,12 @@ class ButlerEntity(ConversationEntity):
             and chat_log.conversation_id in self._disputed
         ):
             # In a chat window, silence looks like a failure
-            response = intent.IntentResponse(language=language)
-            response.async_set_speech(packs[pack_language]["questions"]["objection"])
-            return (
-                ConversationResult(response, chat_log.conversation_id),
-                _INTERPRETER,
-            )
+            if text := await self._async_look_again(asked, user_input, chat_log):
+                # Whoever objects again means the same question
+                self._meant[chat_log.conversation_id] = asked[0].question
+                return self._exactly(text, language, chat_log), _HOME_AI
+            text = packs[pack_language]["questions"]["objection"]
+            return self._exactly(text, language, chat_log), _INTERPRETER
         if meaning.kind == COMMAND:
             result, flawless = await self._async_carry_out(
                 meaning.commands, user_input, chat_log
@@ -1043,6 +1212,12 @@ class ButlerEntity(ConversationEntity):
             kind.kind != COMMAND
             and chat_log.conversation_id not in self._meant
             and not self._names_something(user_input)
+            # "Since when have I been here?" is about a person, too
+            and not (
+                kind.kind == HOME
+                and current()
+                and says_i(sentence, {**pack["me"], "mine": []})
+            )
         ):
             topic = await local.async_about(
                 self.hass, ai, pack=pack, sentence=sentence, context=user_input.context
@@ -1178,10 +1353,27 @@ class ButlerEntity(ConversationEntity):
         )
         return bool(similar(user_input.text, facts))
 
-    def _phrase(self, sentence: str) -> Phrase | None:
+    def _phrase(self, sentence: str, area_id: str | None = None) -> Phrase | None:
         """The own sentence that was said."""
-        phrases = self._entry.runtime_data.phrases
-        return next((p for p in phrases if p.matches(sentence)), None)
+        return find_phrase(self._entry.runtime_data.phrases, sentence, area_id)
+
+    def _elsewhere(
+        self, phrase: Phrase, user_input: ConversationInput, chat_log: ChatLog
+    ) -> ConversationResult:
+        """Said in a room it is not for: probably the television."""
+        language = user_input.language
+        # In a chat window, silence looks like a failure
+        if phrase.elsewhere == QUIET and user_input.satellite_id is not None:
+            return self._quiet(language, chat_log)
+        joint = self._pack(user_input)["talk"]["or"]
+        text = self._talk("elsewhere", language).format(
+            areas=area_names(self.hass, phrase.areas, joint)
+        )
+        key = chat_log.conversation_id
+        self._doubts[key] = (monotonic(), user_input.text, False)
+        response = intent.IntentResponse(language=language)
+        response.async_set_speech(text)
+        return ConversationResult(response, key, continue_conversation=True)
 
     async def _async_do_phrase(
         self, phrase: Phrase, user_input: ConversationInput, chat_log: ChatLog
@@ -1194,8 +1386,18 @@ class ButlerEntity(ConversationEntity):
             result, flawless = await self._async_carry_out(
                 phrase.commands, user_input, chat_log
             )
-        worked = await phrase.async_run(
+        slots = phrase.slots(user_input.text) or {}
+        worked, said = await phrase.async_run(
             {
+                # The way automations know it, so that their actions can be used
+                "trigger": {
+                    "platform": "conversation",
+                    "sentence": user_input.text.strip(),
+                    "slots": slots,
+                    "device_id": user_input.device_id,
+                    "satellite_id": user_input.satellite_id,
+                },
+                "slots": slots,
                 "sentence": user_input.text.strip(),
                 "device_id": user_input.device_id,
                 "satellite_id": user_input.satellite_id,
@@ -1206,7 +1408,7 @@ class ButlerEntity(ConversationEntity):
         if not worked:
             key = "partly_failed" if phrase.commands and flawless else "failed"
             return self._say(key, language, chat_log)
-        if flawless and (reply := phrase.reply()) is not None:
+        if flawless and (reply := said or phrase.reply()) is not None:
             response = result.response
             response.async_set_speech("" if reply == SILENT_MARK else reply)
             response.async_set_speech_slots({**response.speech_slots, _MAY_ASK: True})
@@ -1281,7 +1483,9 @@ class ButlerEntity(ConversationEntity):
             return self._words(Occasion(occasion), user_input.language)
 
         wanted = self._entry.options.get(CONF_THINK_ALOUD, False)
-        return ThinkingAloud(self.hass, chat_log, choose_text if wanted else None)
+        return ThinkingAloud(
+            self.hass, chat_log, choose_text if wanted else None, self._add_name
+        )
 
     async def _async_ask_home_ai(
         self,
@@ -1339,7 +1543,14 @@ class ButlerEntity(ConversationEntity):
                     # Better no answer than one about something else
                     raise QuestionError("what was asked may not be read") from err
                 raise
-        return await async_answer(
+        rule, who = self._address(pack_language), ""
+        me = packs[pack_language]["me"]
+        if (writer := current()) and says_i(question, me):
+            question = self._resolved(replace(user_input, text=question)).text
+            if at_home(self.hass, options[CONF_HOME_AI]):
+                who = me["note"].format(name=writer.name)
+                rule = f"{rule} {me['rule'].format(name=writer.name)}"
+        text = await async_answer(
             self.hass,
             options[CONF_HOME_AI],
             pack=packs[pack_language],
@@ -1349,10 +1560,22 @@ class ButlerEntity(ConversationEntity):
             hints=options.get(CONF_HINTS) or "",
             speaker_area=speaker_area_name(self.hass, user_input.device_id),
             context=user_input.context,
-            address=self._address(pack_language),
+            address=rule,
             when=when,
             wanted=wanted,
+            who=who,
         )
+        if writer and self._may_know(writer.person):
+            pack = packs[pack_language]
+            text = await async_home_or_away(
+                self.hass,
+                writer.person,
+                question,
+                text,
+                pack["certain"],
+                pack["questions"],
+            )
+        return text
 
     async def _async_read_and_answer(
         self,
@@ -1626,7 +1849,8 @@ class ButlerEntity(ConversationEntity):
     def _address(self, pack_language: str) -> str:
         """How the chosen style speaks to people, as a rule for an AI."""
         packs = self._entry.runtime_data.packs
-        return address(self._entry.options, packs[pack_language], packs.values())
+        options = with_style(self._entry.options)
+        return address(options, packs[pack_language], packs.values())
 
     def _for_agent(self, user_input: ConversationInput) -> str | None:
         """Return the request if somebody asked for the agent by name."""
@@ -1662,7 +1886,8 @@ class ButlerEntity(ConversationEntity):
         """One of our own short texts, the way the style speaks to people."""
         packs = self._entry.runtime_data.packs
         texts = packs[pick_language(packs, language)]["talk"][key]
-        return random.choice(texts[base_of(self._entry.options, packs.values())])
+        options = with_style(self._entry.options)
+        return random.choice(texts[base_of(options, packs.values())])
 
     def _ask_addressed(
         self, user_input: ConversationInput, chat_log: ChatLog, chatter: bool
@@ -1733,6 +1958,90 @@ class ButlerEntity(ConversationEntity):
             ),
             _NOBODY,
         )
+
+    def _exactly(
+        self, text: str, language: str, chat_log: ChatLog
+    ) -> ConversationResult:
+        """Say exactly this."""
+        response = intent.IntentResponse(language=language)
+        response.async_set_speech(text)
+        return ConversationResult(response, chat_log.conversation_id)
+
+    def _may_know(self, person: str) -> bool:
+        """Whether the butler may read where somebody is."""
+        state = self.hass.states.get(person)
+        return state is not None and may_read(
+            self.hass, state, readable(self.hass, self._entry)
+        )
+
+    async def _async_certain(
+        self, sentence: str, asked: Sequence[Asked], user_input: ConversationInput
+    ) -> tuple[str, str] | None:
+        """What Home Assistant knows without an AI, and who is responsible for it."""
+        if not self._entry.options.get(CONF_HOME_AI):
+            return None
+        sentence = sentence.strip()
+        pack = self._entry.runtime_data.pack(user_input.language)
+        texts, words = pack["certain"], pack["questions"]
+        excluded = never(self.hass, self._entry)
+        if text := updates(self.hass, sentence, excluded, texts):
+            return text, _HOME_AI
+        writer = current()
+        if writer is None or not self._may_know(writer.person):
+            return None
+        if asked and (question := another_time(sentence, asked[0].question, texts)):
+            sentence = question
+        answers = [item.answer for item in asked]
+        if text := await async_was_home(
+            self.hass, writer.person, sentence, answers, texts, words
+        ):
+            return text, _HOME_AI
+        if not while_away(sentence, texts):
+            return None
+        between = last_absence(await async_times(self.hass, writer.person))
+        if (
+            between is None
+            or await local.async_about(
+                self.hass,
+                self._entry.options[CONF_HOME_AI],
+                pack=pack,
+                sentence=sentence,
+                context=user_input.context,
+            )
+            != local.NEWS
+        ):
+            return None
+        news = await async_news(
+            self.hass,
+            readable(self.hass, self._entry),
+            excluded,
+            pack["news"],
+            words,
+            reported=reported(self.hass, self._entry),
+            between=between,
+        )
+        return f"{absence(*between, texts, words)} {news}", _NEWS
+
+    async def _async_look_again(
+        self, asked: Sequence[Asked], user_input: ConversationInput, chat_log: ChatLog
+    ) -> str | None:
+        """Answer the last question once more. None if nothing else comes out."""
+        if not asked or not self._entry.options.get(CONF_HOME_AI):
+            return None
+        question, before = asked[0].question, asked[0].answer
+        if found := await self._async_certain(question, asked[1:], user_input):
+            text = found[0]
+        else:
+            with self._thinking_aloud("thinking_home", user_input, chat_log):
+                try:
+                    text = await self._async_answer_at_home(question, user_input, None)
+                except (UnsureError, QuestionError) as err:
+                    _LOGGER.debug("Nothing else was found: %s", err)
+                    return None
+        if before.endswith(text):
+            return None
+        pack = self._entry.runtime_data.pack(user_input.language)
+        return pack["certain"]["looked_again"].format(text=text)
 
     async def _async_news(
         self, user_input: ConversationInput, chat_log: ChatLog
@@ -2502,9 +2811,13 @@ class ButlerEntity(ConversationEntity):
         self, user_input: ConversationInput, chat_log: ChatLog, agent_id: str
     ) -> ConversationResult:
         """Hand the sentence to another agent."""
+        text = self._for_others(agent_id, user_input)
+        if agent_id != HOME_ASSISTANT_AGENT and not at_home(self.hass, agent_id):
+            # An agent reads the whole conversation, and what we have answered in it
+            hide_names(self.hass, chat_log)
         return await conversation.async_converse(
             hass=self.hass,
-            text=user_input.text,
+            text=text,
             conversation_id=chat_log.conversation_id,
             context=user_input.context,
             language=user_input.language,
@@ -2513,6 +2826,13 @@ class ButlerEntity(ConversationEntity):
             satellite_id=user_input.satellite_id,
             extra_system_prompt=user_input.extra_system_prompt,
         )
+
+    def _for_others(self, agent_id: str, user_input: ConversationInput) -> str:
+        """The sentence as an AI may read it."""
+        text = user_input.text.strip()
+        if agent_id == HOME_ASSISTANT_AGENT:
+            return text
+        return outside(self.hass, agent_id, text, self._pack(user_input)["me"])
 
     def _occasion(self, response: intent.IntentResponse) -> Occasion | None:
         """What to talk about. Do not claim to have done what was done before."""

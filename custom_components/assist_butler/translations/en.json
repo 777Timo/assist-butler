@@ -76,6 +76,16 @@
           }
         }
       },
+      "people": {
+        "title": "People",
+        "description": "In a chat window, the butler knows by the account who is typing. For that, the person needs a user account under **Settings > People**. Everybody else, and whoever speaks, hears the style for all.\n\nThe butler does not tell an AI on the internet who is typing.",
+        "data": {
+          "name_share": "Say the name"
+        },
+        "data_description": {
+          "name_share": "How often the butler calls whoever types by their name, at most every ten minutes. 0 % for never."
+        }
+      },
       "interpreter": {
         "title": "AI",
         "description": "An AI helps with what Home Assistant does not understand itself: \"It's too dark in here\" becomes \"Turn on the lights in the living room\". It gets the sentence, the names of your areas, the area of the speaker and your hints. On the internet, that leaves your home. Home Assistant does the switching, and only with allowed commands.",
@@ -473,6 +483,7 @@
           "phrase_commands": "Commands as sentences",
           "phrase_actions": "Other actions (advanced)",
           "phrase_replies": "Set the reply",
+          "phrase_rooms": "Set the rooms",
           "phrase_sentences": "Change the sentences",
           "block_change": "Change or remove a building block",
           "phrase_try": "▶ Try it now",
@@ -509,7 +520,7 @@
       },
       "phrase_actions": {
         "title": "Other actions",
-        "description": "Anything an automation can do. Starts after the building blocks.",
+        "description": "Everything an automation can do. Starts after the building blocks. With set_conversation_response you decide here what the butler says, also depending on how things are.",
         "data": {
           "actions": "Actions"
         },
@@ -524,6 +535,17 @@
         },
         "data_description": {
           "replies": "One of them is said. Empty: the usual reply. A single - means: say nothing."
+        }
+      },
+      "phrase_rooms": {
+        "title": "Rooms",
+        "data": {
+          "areas": "Only in these rooms",
+          "elsewhere": "In all other rooms"
+        },
+        "data_description": {
+          "areas": "Where the sentence makes sense, such as \"Time to tinker\" in the garage. Empty: everywhere. What counts is the room of the device that listens.",
+          "elsewhere": "Helps against sentences from the television. In a chat, the butler always asks."
         }
       },
       "block_light": {
@@ -681,6 +703,7 @@
         "menu_options": {
           "general": "Style and behavior",
           "styles": "Own styles",
+          "people": "People",
           "interpreter": "AI",
           "responses": "Your own responses",
           "quieter": "Quieter television and music",
@@ -689,6 +712,7 @@
         "menu_option_descriptions": {
           "general": "Sound, silence and voice assistants",
           "styles": "Pirate, robot, granny: by an AI or by hand",
+          "people": "Another style for each of you, in the chat",
           "interpreter": "For loosely worded sentences and questions",
           "responses": "Write them, have them written, share them",
           "quieter": "While you are talking to a satellite"
@@ -969,7 +993,8 @@
       "options": {
         "neutral": "Neutral: \"The light is on.\"",
         "casual": "Casual: \"Sure thing, light's on.\"",
-        "butler": "Butler: \"Very good, the light is on.\""
+        "butler": "Butler: \"Very good, the light is on.\"",
+        "everyone": "Like for all"
       }
     },
     "unrecognized": {
@@ -1037,6 +1062,12 @@
         "new": "New style",
         "import": "Import from a file",
         "export": "Export"
+      }
+    },
+    "elsewhere": {
+      "options": {
+        "ask": "Ask first",
+        "quiet": "Do nothing and say nothing"
       }
     }
   },

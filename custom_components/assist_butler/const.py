@@ -5,6 +5,11 @@ from typing import Final
 DOMAIN: Final = "assist_butler"
 
 CONF_STYLE: Final = "style"
+# Another one for somebody who types, by person entity
+CONF_PERSON_STYLES: Final = "person_styles"
+# How often they are called by their name, in percent
+CONF_NAME_SHARE: Final = "name_share"
+DEFAULT_NAME_SHARE: Final = 10
 # In percent: how often a remark or a question follows a confirmation
 CONF_REMARKS: Final = "remarks_share"
 DEFAULT_REMARKS: Final = 50

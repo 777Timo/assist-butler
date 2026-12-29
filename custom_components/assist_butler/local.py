@@ -25,6 +25,7 @@ from .chatter import normalize
 from .interpreter import CHATTER, COMMAND, HOME, KNOWLEDGE, known_areas
 from .learning import Learned
 from .readable import content
+from .writer import as_typed
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -91,7 +92,7 @@ async def _async_generate(
                 {
                     "task_name": "Assist Butler sorting",
                     "entity_id": entity_id,
-                    "instructions": request,
+                    "instructions": as_typed(hass, entity_id, request),
                     **({"structure": structure} if structure else {}),
                 },
                 blocking=True,

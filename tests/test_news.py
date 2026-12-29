@@ -33,7 +33,7 @@ def rows(monkeypatch):
             for ago, value in known.get(state.entity_id, [])
         ]
 
-    monkeypatch.setattr(news, "_async_rows", found)
+    monkeypatch.setattr(news, "async_rows", found)
     return known
 
 

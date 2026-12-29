@@ -193,6 +193,7 @@ async def test_ai_page(home, ais, setup_butler):
 
 async def test_every_page_is_in_a_menu(home, ais, setup_butler):
     """Follow all menus. Whatever has a text can be reached, and has one."""
+    home.states.async_set("person.tom", "home", {"user_id": "tom1"})
     entry = await setup_butler()
     flows = home.config_entries.options
     steps, seen, todo = TEXTS["options"]["step"], set(), [()]

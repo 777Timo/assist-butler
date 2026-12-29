@@ -20,7 +20,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
-from .background import class_word, moment, runs
+from .background import async_starts, class_word, moment, runs
 from .readable import area_of, may_read
 
 # What nobody wants to miss
@@ -60,12 +60,18 @@ async def async_news(
     *,
     reported: Collection[str] = (),
     yesterday: bool = False,
+    between: tuple[datetime, datetime | None] | None = None,
 ) -> str:
-    """Return what to say. Never empty: nothing unusual is an answer, too."""
+    """Return what to say. Never empty: nothing unusual is an answer, too.
+
+    Between two times, only what happened then counts. Without an end, until now.
+    """
     now = dt_util.now()
     midnight = dt_util.start_of_local_day()
     start = midnight - timedelta(days=1) if yesterday else midnight
     end = midnight if yesterday else now
+    if between:
+        start, end = between[0], between[1] or now
     allowed, excluded = {*allowed}, {*excluded}
     states = [
         state
@@ -89,6 +95,8 @@ async def async_news(
     if len(opened := [item.name for item in found if item.name]) > 1:
         text = texts["open_many"].format(names=", ".join(opened))
         found = [item for item in found if not item.name] + [_News(1, text)]
+    if not found and between:
+        return texts["nothing_then"]
     if not found:
         return texts["nothing_yesterday" if yesterday else "nothing"]
     found.sort(key=lambda item: item.rank)
@@ -148,7 +156,7 @@ async def _async_look(
     if state.state == STATE_UNAVAILABLE:
         if not current:
             return None
-        rows = await _async_rows(hass, state, start - timedelta(days=1))
+        rows = await async_rows(hass, state, start - timedelta(days=1))
         entity = er.async_get(hass).async_get(state.entity_id)
         device = entity.device_id if entity else None
         if not any(row.state != STATE_UNAVAILABLE for row in rows):
@@ -169,7 +177,8 @@ async def _async_look(
         wanted = _TRIGGERED if state.domain == _PANEL else STATE_ON
         if state.state != wanted and state.last_changed < start:
             return None
-        seen = runs([*await _async_rows(hass, state, start), state])
+        rows = await async_rows(hass, state, start)
+        seen = runs([*rows, state], await async_starts(hass))
         for index, (value, begin) in enumerate(seen):
             until = seen[index - 1][1] if index else now
             if value != wanted or begin >= end or until <= start:
@@ -190,8 +199,8 @@ async def _async_look(
     if kind == _BATTERY:
         return _News(3, texts["battery"].format(name=name))
     if kind in _OPENINGS:
-        rows = await _async_rows(hass, state, start - timedelta(days=1))
-        seen = runs([*rows, state])
+        rows = await async_rows(hass, state, start - timedelta(days=1))
+        seen = runs([*rows, state], await async_starts(hass))
         since = seen[0][1]
         if kind == "door" and _open_before(seen, start) >= _OPEN_FOR:
             # Doors between rooms are always open
@@ -225,9 +234,7 @@ def _gone_since(rows: list[State], last: State) -> datetime:
     return min(after, default=last.last_changed)
 
 
-async def _async_rows(
-    hass: HomeAssistant, state: State, start: datetime
-) -> list[State]:
+async def async_rows(hass: HomeAssistant, state: State, start: datetime) -> list[State]:
     """What the recorder knows, with the state it began with. Maybe nothing."""
     if "recorder" not in hass.config.components:
         return []

@@ -65,11 +65,14 @@ def _tidy(command: str) -> str:
     return " ".join(command.split()).rstrip(" .?!")
 
 
-def compile_command(pattern: str, areas: Iterable[str] = ()) -> re.Pattern[str]:
+def compile_command(
+    pattern: str, areas: Iterable[str] = (), *, named: bool = False
+) -> re.Pattern[str]:
     """Translate an allowed command into a regular expression.
 
     (a|b) is a choice, [a] can be left out, {area}, {number} and {text} stand
-    for the name of an area, a number and any short text.
+    for the name of an area, a number and any short text. With named, whatever
+    is in curly brackets stands for some words, and is known by that name.
     """
     names = "|".join(re.escape(a) for a in sorted(areas, key=len, reverse=True))
     slots = {
@@ -79,6 +82,11 @@ def compile_command(pattern: str, areas: Iterable[str] = ()) -> re.Pattern[str]:
         "{text}": r"(?P<text>[^\n]{1,60}?)",
     }
     pattern = _tidy(pattern)
+    if named:
+        slots = {
+            f"{{{name}}}": rf"\b(?P<{name}>[^\n]{{1,60}}?)\b"
+            for name in re.findall(r"\{([^\W\d]\w*)\}", pattern)
+        }
     if not pattern or pattern.count("{text}") > 1:
         raise CommandError(pattern)
     result = ""
@@ -103,7 +111,10 @@ def compile_command(pattern: str, areas: Iterable[str] = ()) -> re.Pattern[str]:
             result += r"\s*" if token.isspace() else re.escape(token)
     if closing:
         raise CommandError(pattern)
-    return re.compile(result, re.IGNORECASE)
+    try:
+        return re.compile(result, re.IGNORECASE)
+    except re.error as err:  # The same name twice
+        raise CommandError(pattern) from err
 
 
 def clean_commands(commands: Iterable[str]) -> list[str]:

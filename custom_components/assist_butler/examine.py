@@ -31,7 +31,7 @@ from .const import (
 from .interpreter import CommandError, speaker_area_name
 from .labels import never
 from .named import complete, once_more
-from .phrases import SENTENCES, compile_sentence
+from .phrases import AREAS, SENTENCES, area_names, compile_sentence, find_phrase
 from .readable import async_named_device
 from .styles import spoken_name
 
@@ -222,10 +222,15 @@ async def async_examine(
 ) -> Finding:
     """Go through everybody who might take a sentence, in the real order."""
     data, options = entry.runtime_data, entry.options
-    for phrase in data.phrases:
-        if phrase.matches(text):
-            return Finding("phrase", {"name": phrase.name})
     pack = data.pack(hass.config.language)
+    area_id = dim.speaker_area(hass, device_id)
+    if phrase := find_phrase(data.phrases, text, area_id):
+        if device_id is None or phrase.belongs(area_id):
+            return Finding("phrase", {"name": phrase.name})
+        areas = area_names(hass, phrase.areas, pack["talk"]["or"])
+        return Finding(
+            f"phrase_{phrase.elsewhere}", {"name": phrase.name, "areas": areas}
+        )
     text = without_wake_word(text, pack)
     user_input = as_input(hass, text, device_id, satellite_id)
     if (
@@ -346,10 +351,18 @@ def sample(sentence: str) -> str:
 
 
 def clashes(
-    sentences: Iterable[str], others: Iterable[Mapping[str, Any]]
+    sentences: Iterable[str],
+    others: Iterable[Mapping[str, Any]],
+    areas: Iterable[str] = (),
 ) -> list[tuple[str, str]]:
     """Sentences that another entry has as well, and the name of that entry."""
     found = []
+    # The same words may mean something else in another room
+    others = [
+        other
+        for other in others
+        if {*areas} == {*other.get(AREAS, [])} or {*areas} & {*other.get(AREAS, [])}
+    ]
     for sentence in sentences:
         for other in others:
             for theirs in other[SENTENCES]:

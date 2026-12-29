@@ -40,7 +40,7 @@ def test_sentences():
     assert pattern.fullmatch("gute nacht haus")
     assert pattern.fullmatch("okay gute nacht zusammen")
     assert not pattern.fullmatch("gute nacht")
-    for wrong in ("", "(a|b", "good {text}", "a | b"):
+    for wrong in ("", "(a|b", "{text}", "a | b"):
         with pytest.raises(CommandError):
             compile_sentence(wrong)
 

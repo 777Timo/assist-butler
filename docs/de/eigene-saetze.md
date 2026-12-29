@@ -19,6 +19,8 @@ Name und Auswahl müssen vorkommen, „Zocken“ allein reicht nicht. Listen zu 
 
 Zum Beispiel `[wir] gehen (schlafen|ins Bett)`: Wörter in eckigen Klammern sind freiwillig, in runden Klammern reicht eines davon.
 
+Für beliebige Wörter steht ein Name in geschweiften Klammern: `schalte auf {sender}`. In den Aktionen bekommst du sie mit `{{ slots.sender }}`, kleingeschrieben und ohne Satzzeichen. Mindestens ein festes Wort muss im Satz stehen, und ein Satz ohne Platzhalter geht immer vor.
+
 ## Die Bausteine
 
 | Baustein | Was du auswählst |
@@ -35,9 +37,35 @@ Zum Beispiel `[wir] gehen (schlafen|ins Bett)`: Wörter in eckigen Klammern sind
 
 Die Übersicht zeigt, ob Home Assistant deine Befehle versteht. **Jetzt ausprobieren** führt alles einmal wirklich aus, bevor du speicherst.
 
+## Antwort je nach Zustand
+
+Unter **Weitere Aktionen** kannst du Wenn-Dann verwenden und mit „Antwort festlegen“ (`set_conversation_response`) sagen, was der Butler antwortet:
+
+```yaml
+- if: "{{ is_state('input_boolean.film', 'on') }}"
+  then:
+    - set_conversation_response: Läuft doch schon.
+  else:
+    - set_conversation_response: Film ab.
+    - action: input_boolean.turn_on
+      target:
+        entity_id: input_boolean.film
+```
+
+Aktionen aus Automationen mit Satz-Auslöser kannst du so übernehmen: `trigger.sentence`, `trigger.slots`, `trigger.device_id` und `trigger.satellite_id` gibt es auch hier. Auf die Antwort wartet der Butler bis zu zwölf Sekunden. Sagen die Aktionen nichts, gilt die Antwort aus dem Baustein.
+
+## Nur in bestimmten Räumen
+
+„Wir schrauben“ gehört in die Garage, „Das Essen ist fertig“ in die Küche. Unter **Räume festlegen** gibst du an, wo ein Satz gilt. Hört ihn ein Gerät in einem anderen Raum, zum Beispiel vom Fernseher, passiert dort nichts von allein. Du wählst:
+
+- **Erst nachfragen:** „Das klingt nach Garage. Soll ich es trotzdem machen?“ Erst nach einem Ja oder wenn du den Satz wiederholst, geht es los
+- **Nichts tun und nichts sagen**
+
+Im Chat weiß der Butler nicht, wo du bist, und fragt deshalb immer. Derselbe Satz darf in jedem Raum etwas anderes auslösen: Lege dafür mehrere Einträge mit verschiedenen Räumen an.
+
 ## Gut zu wissen
 
 - Eigene Sätze haben Vorrang und brauchen keine KI.
-- Jeder in Hörweite kann sie sagen, auch der Fernseher. Überleg es dir gut, bevor du damit etwas Wichtiges auslöst.
+- Jeder in Hörweite kann sie sagen, auch der Fernseher. Lege Räume fest, und überleg es dir gut, bevor du damit etwas Wichtiges auslöst.
 - Tore, Türen und Schlösser gibt es nicht als Baustein.
 - Endet deine Antwort mit einem Fragezeichen, hört der Butler danach weiter zu. Das gilt auch für Automationen mit Satz-Auslöser.

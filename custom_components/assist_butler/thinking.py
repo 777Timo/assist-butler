@@ -29,8 +29,14 @@ class ThinkingAloud:
         hass: HomeAssistant,
         chat_log: ChatLog,
         choose_text: Callable[[], str | None] | None,
+        finish: Callable[[ConversationResult], None] | None = None,
     ) -> None:
-        """Without choose_text nothing is ever said."""
+        """Without choose_text nothing is ever said.
+
+        What finish changes has to be changed before the answer is passed on. A
+        chat window shows it a second time if it is not the same in the end.
+        """
+        self._finish = finish
         self._hass = hass
         self._chat_log = chat_log
         self._choose_text = choose_text
@@ -84,6 +90,9 @@ class ThinkingAloud:
         """Have the answer spoken after the text, unless the agent did that."""
         response = result.response
         failed = response.response_type is intent.IntentResponseType.ERROR
-        speech = response.speech.get("plain", {}).get("speech")
-        if self._spoken and speech and (failed or not self._answered):
+        if not self._spoken or (self._answered and not failed):
+            return
+        if self._finish:
+            self._finish(result)
+        if speech := response.speech.get("plain", {}).get("speech"):
             self._pass_on(speech)

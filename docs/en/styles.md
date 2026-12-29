@@ -12,6 +12,16 @@ You always pick exactly one style: **Neutral**, **Casual**, **Butler** or one of
 
 The style applies to all voice devices.
 
+## A style for everybody
+
+If somebody types in the chat, the butler knows who it is by the user account. In Home Assistant, that account has to be linked to a person. Then the butler
+
+- understands "Am I at home?" and "How warm is it in my office?"
+- replies in the style of that person: **Configure → Style and AI → People**
+- calls them by their name now and then. How often can be set there
+
+This is not about permissions. Tablets and accounts without a person stay neutral, and at a speaker it does not know who is talking. The name is put in at home; an AI on the internet is not told who is typing. It does get to see names of rooms such as "Tom's office", and names you type yourself.
+
 ## Characters
 
 Eight characters come with the butler, in German so far. They are in the list if Home Assistant is set to German: Harald (polite and eerily calm), Henry (British butler with dry humor), Theo (formal, but curious like a child), Robo (terse and brutally honest), Eddi (jealous home computer), Mutti (overprotective mom), Sam (warm, curious, dreamy) and Trixi (cheeky and sarcastic). The [files](../../custom_components/assist_butler/characters/de) show how they work. They are inspired by movie characters, but not affiliated with the movies, and all texts are our own. Characters in other languages are welcome.

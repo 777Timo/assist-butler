@@ -11,7 +11,7 @@ import asyncio
 from collections import Counter
 from collections.abc import Collection, Iterable, Mapping
 from dataclasses import dataclass, replace
-from datetime import datetime
+from datetime import date, datetime
 import logging
 import re
 from typing import Any
@@ -36,6 +36,7 @@ from .background import (
     moment,
 )
 from .readable import WORD, areas_in, content, may_read
+from .writer import as_typed
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -76,6 +77,9 @@ _ATTRIBUTES = {
 }
 _NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
 _TIME = re.compile(r"(?<![\d:])(\d{1,2}):(\d{2})(?![\d:])")
+_DAY_AND_DATE = re.compile(
+    r"(?:\b([^\W\d_]+),? (?:der |dem |den |the )?)?\b(\d{1,2})\.(\d{1,2})\.(\d{4})?"
+)
 _MARKUP = re.compile(r"[*`#]+|(?<!\S)>|➡\ufe0f?")
 # Not after a number: "28. Dezember"
 _SENTENCE = re.compile(r"(?<=[^\d\s][.!?])\s+(?=[^\W\d_])")
@@ -148,8 +152,48 @@ def tidy_numbers(text: str, texts: Mapping[str, Any]) -> str:
     return _DECIMAL.sub(r"\1,\2", text) if texts["decimal_comma"] else text
 
 
+def holidays(
+    question: str, now: datetime, texts: Mapping[str, Any], *, past: bool = False
+) -> dict[str, date]:
+    """Holidays in a question and when they are. Small models get that wrong."""
+    rest, found = question.lower().replace("’", "'"), {}
+    for name, when in texts["holidays"].items():
+        rest, count = re.subn(rf"\b{re.escape(name)}\b", " ", rest)
+        if not count:
+            continue
+        month, day = map(int, when.split("-"))
+        this = date(now.year, month, day)
+        if past and this > now.date():
+            this = date(now.year - 1, month, day)
+        elif not past and this < now.date():
+            this = date(now.year + 1, month, day)
+        found[name] = this
+    return found
+
+
+def _wrong_day(answer: str, meant: Collection[date], texts: Mapping[str, Any]) -> bool:
+    """Whether a date does not have that weekday, or is not the one asked for."""
+    names = [name.lower() for name in texts["weekdays"]]
+    for match in _DAY_AND_DATE.finditer(answer.lower()):
+        word, day, month, year = match.groups()
+        years = {when.year for when in meant} or {dt_util.now().year}
+        try:
+            when = date(int(year) if year else min(years), int(month), int(day))
+        except ValueError:
+            return True
+        if meant and when not in meant:
+            return True
+        if year and word in names and names.index(word) != when.weekday():
+            return True
+    return False
+
+
 def explain_areas(
-    hass: HomeAssistant, question: str, speaker_area: str | None, here: str
+    hass: HomeAssistant,
+    question: str,
+    speaker_area: str | None,
+    here: str,
+    who: str = "",
 ) -> str:
     """Add the proper name of areas that go by another name in the question."""
     asked = question.lower()
@@ -161,6 +205,8 @@ def explain_areas(
     ]
     if speaker_area and here in _WORD.findall(asked):
         notes.append(f"{here} = {speaker_area}")
+    if who:
+        notes.append(who)
     return f"{question} ({', '.join(notes)})" if notes else question
 
 
@@ -676,7 +722,7 @@ async def _async_ask(
         {
             "task_name": "Assist Butler question",
             "entity_id": entity_id,
-            "instructions": instructions,
+            "instructions": as_typed(hass, entity_id, instructions),
         },
         blocking=True,
         return_response=True,
@@ -870,6 +916,7 @@ async def async_answer(
     address: str = "",
     when: str | None = None,
     wanted: Collection[str] = (),
+    who: str = "",
 ) -> str:
     """Answer a question about the home. Raises QuestionError.
 
@@ -877,7 +924,13 @@ async def async_answer(
     """
     texts = pack["questions"]
     facts = collect(hass, extra, texts, excluded)
-    question = explain_areas(hass, question, speaker_area, texts["here"])
+    asked_for = holidays(question, dt_util.now(), texts, past=when == PAST)
+    notes = [
+        f"{name} = {texts['weekdays'][day.weekday()]} {day:%d.%m.%Y}"
+        for name, day in asked_for.items()
+    ]
+    who = ", ".join(filter(None, (who, *notes)))
+    question = explain_areas(hass, question, speaker_area, texts["here"], who)
     if when == NOW and _days(question, texts) != DAYS:
         # "The lowest today" sounds like now to a small model, but may be over
         when = None
@@ -947,12 +1000,16 @@ async def async_answer(
                     why=why,
                 )
 
-            sources = question, f"{now:%d.%m.%Y %H:%M}"
+            # About the past, the time of now is never the answer
+            past = when == PAST or (when is None and any(f.more for f in chosen))
+            sources = question, f"{now:%d.%m.%Y}" if past else f"{now:%d.%m.%Y %H:%M}"
 
             def checked(answer: str) -> str:
                 """The answer, if it only has rooms that it can know about."""
                 known = " ; ".join([question, speaker_area or "", *map(str, chosen)])
                 answer = check(answer, chosen, texts, *sources, why=why)
+                if _wrong_day(answer, asked_for.values(), texts):
+                    raise QuestionError("the answer was about another day")
                 if areas_in(hass, answer) - areas_in(hass, known):
                     raise QuestionError("the answer had a room that was made up")
                 return f"{wrong} {answer}".strip()

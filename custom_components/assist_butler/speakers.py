@@ -164,6 +164,7 @@ class Speakers:
         self._waiting = 0
         self._teach_until: datetime | None = None
         self.teaching: str | None = None
+        self._stopped = False
         self.ready = False
         self.last: dict[str, Any] | None = None
 
@@ -262,6 +263,8 @@ class Speakers:
             async with self._lock:
                 await self._async_run(folder)
         except (TimeoutError, OSError, ValueError, ImportError) as err:
+            if self._stopped:  # The settings were saved again right away
+                return
             _LOGGER.warning("Recognizing voices is not possible: %s", err)
         self._tell()
 
@@ -328,6 +331,7 @@ class Speakers:
 
     async def async_stop(self) -> None:
         """End the process, and keep what is known."""
+        self._stopped = True
         self._end()
         if self._process:
             await self._process.wait()

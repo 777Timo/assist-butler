@@ -76,6 +76,16 @@
           }
         }
       },
+      "people": {
+        "title": "Personen",
+        "description": "Im Chat weiß der Butler am Benutzerkonto, wer schreibt. Dafür braucht die Person unter **Einstellungen > Personen** ein Konto. Alle anderen, und wer spricht, hören den Stil für alle.\n\nDer Butler verrät keiner KI im Internet, wer schreibt.",
+        "data": {
+          "name_share": "Mit Namen ansprechen"
+        },
+        "data_description": {
+          "name_share": "Wie oft der Butler jemanden beim Schreiben mit Namen anspricht, höchstens alle zehn Minuten. 0 % für nie."
+        }
+      },
       "interpreter": {
         "title": "KI",
         "description": "Eine KI hilft bei allem, was Home Assistant nicht selbst versteht: „Mir ist zu dunkel“ wird zu „Schalte das Licht im Wohnzimmer an“. Sie bekommt den Satz, die Namen deiner Räume, den Raum des Sprechers und deine Hinweise. Im Internet verlässt das dein Zuhause. Geschaltet wird durch Home Assistant, und nur mit erlaubten Befehlen.",
@@ -473,6 +483,7 @@
           "phrase_commands": "Befehle als Satz",
           "phrase_actions": "Weitere Aktionen (für Fortgeschrittene)",
           "phrase_replies": "Antwort festlegen",
+          "phrase_rooms": "Räume festlegen",
           "phrase_sentences": "Sätze ändern",
           "block_change": "Baustein ändern oder entfernen",
           "phrase_try": "▶ Jetzt ausprobieren",
@@ -509,7 +520,7 @@
       },
       "phrase_actions": {
         "title": "Weitere Aktionen",
-        "description": "Alles, was auch eine Automation kann. Startet nach den Bausteinen.",
+        "description": "Alles, was auch eine Automation kann. Startet nach den Bausteinen. Mit „Antwort festlegen“ (set_conversation_response) bestimmst du hier, was der Butler sagt, auch je nach Zustand.",
         "data": {
           "actions": "Aktionen"
         },
@@ -524,6 +535,17 @@
         },
         "data_description": {
           "replies": "Eine davon wird gesagt. Leer: die übliche Antwort. Ein einzelnes - bedeutet: nichts sagen."
+        }
+      },
+      "phrase_rooms": {
+        "title": "Räume",
+        "data": {
+          "areas": "Nur in diesen Räumen",
+          "elsewhere": "In allen anderen Räumen"
+        },
+        "data_description": {
+          "areas": "Hier passt der Satz hin, zum Beispiel „Wir schrauben“ in die Garage. Leer: überall. Es zählt der Raum des Geräts, das zuhört.",
+          "elsewhere": "Gut gegen Sätze aus dem Fernseher. Im Chat fragt der Butler immer nach."
         }
       },
       "block_light": {
@@ -681,6 +703,7 @@
         "menu_options": {
           "general": "Stil und Verhalten",
           "styles": "Eigene Stile",
+          "people": "Personen",
           "interpreter": "KI",
           "responses": "Eigene Antworten",
           "quieter": "Fernseher und Musik leiser",
@@ -689,6 +712,7 @@
         "menu_option_descriptions": {
           "general": "Klang, Stille und Sprachassistenten",
           "styles": "Pirat, Roboter, Oma: mit KI oder von Hand",
+          "people": "Eigener Stil für jeden, im Chat",
           "interpreter": "Für freie Sätze und Fragen",
           "responses": "Schreiben, schreiben lassen, teilen",
           "quieter": "Solange du mit einem Satelliten sprichst"
@@ -969,7 +993,8 @@
       "options": {
         "neutral": "Sachlich: „Licht ist an.“",
         "casual": "Locker: „Geht klar, Licht ist an.“",
-        "butler": "Butler: „Sehr wohl, das Licht brennt.“"
+        "butler": "Butler: „Sehr wohl, das Licht brennt.“",
+        "everyone": "Wie für alle"
       }
     },
     "unrecognized": {
@@ -1037,6 +1062,12 @@
         "new": "Neuer Stil",
         "import": "Aus Datei importieren",
         "export": "Exportieren"
+      }
+    },
+    "elsewhere": {
+      "options": {
+        "ask": "Erst nachfragen",
+        "quiet": "Nichts tun und nichts sagen"
       }
     }
   },

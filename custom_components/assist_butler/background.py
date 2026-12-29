@@ -37,8 +37,13 @@ _ROWS = 400
 # While starting, everything changes
 _STARTING = timedelta(minutes=5)
 _BLINK = timedelta(seconds=5)
+# After a restart, a template says "off" until its sensors are back
+_LOADING = timedelta(minutes=2)
+_BEGINS = timedelta(seconds=30)
 # However short a door was open, it was open
 _REAL = {"binary_sensor", "cover", "lock"}
+# What people ask about: "How often was the door open?"
+_ACTIVE = {"on", "open", "unlocked", "not_home"}
 _BEFORE = 3
 _WORDS = 8
 # Today and yesterday, as days ago
@@ -92,7 +97,53 @@ def ago(value: datetime, now: datetime, texts: Mapping[str, Any]) -> str:
     return texts["amounts"][unit][count != 1].format(count=count)
 
 
-def runs(states: Iterable[State]) -> list[tuple[str, datetime]]:
+async def async_starts(hass: HomeAssistant) -> list[datetime]:
+    """When Home Assistant was started in the last days."""
+    if "recorder" not in hass.config.components:
+        return []
+    from homeassistant.components.recorder import get_instance
+    from homeassistant.components.recorder.db_schema import RecorderRuns
+    from homeassistant.helpers.recorder import session_scope
+
+    since = dt_util.utcnow() - timedelta(days=_DAYS)
+
+    def read() -> list[datetime]:
+        with session_scope(hass=hass, read_only=True) as session:
+            rows = session.query(RecorderRuns.start).filter(RecorderRuns.start >= since)
+            return [
+                start if start.tzinfo else start.replace(tzinfo=dt_util.UTC)
+                for (start,) in rows
+            ]
+
+    try:
+        return await get_instance(hass).async_add_executor_job(read)
+    except Exception:
+        # Not worth going without an answer
+        _LOGGER.debug("The restarts are not known", exc_info=True)
+        return []
+
+
+def _without_restarts(
+    seen: list[tuple[str, datetime]], starts: Collection[datetime]
+) -> list[tuple[str, datetime]]:
+    """Leave out what was only different until everything was loaded again."""
+    result: list[tuple[str, datetime]] = []
+    for value, begin in seen:
+        if (
+            len(result) > 1
+            and result[-2][0] == value
+            and begin - result[-1][1] <= _LOADING
+            and any(-_BEGINS <= result[-1][1] - s <= _LOADING for s in starts)
+        ):
+            result.pop()
+        else:
+            result.append((value, begin))
+    return result
+
+
+def runs(
+    states: Iterable[State], starts: Collection[datetime] = ()
+) -> list[tuple[str, datetime]]:
     """States and when they began, the latest first.
 
     A restart of Home Assistant or a lost connection changes nothing: whoever was
@@ -112,7 +163,7 @@ def runs(states: Iterable[State]) -> list[tuple[str, datetime]]:
             result.pop()
         if not result or result[-1][0] != state.state:
             result.append((state.state, state.last_changed))
-    return result[::-1]
+    return _without_restarts(result, starts)[::-1]
 
 
 def class_word(state: State, value: str, texts: Mapping[str, Any]) -> str | None:
@@ -175,13 +226,16 @@ async def _async_history(
         begin = min(s.last_changed for s in hass.states.async_all())
         if state.last_changed - begin < _STARTING:
             return []
-    seen = runs([*rows, state])
+    seen = runs([*rows, state], await async_starts(hass))
     if not seen or seen[0][0] != state.state:
         return []
     since = seen[0][1]
     by_day = _by_day(hass, state, seen, now, texts)
     if tuple(days) == (1,) and by_day:
         # Whatever is about today would be taken for the answer
+        if 1 in by_day and (times := _with_times(hass, state, seen, texts)):
+            # Without them, a small model takes the time from the clock
+            return [times]
         return [line for back, line in by_day.items() if back]
     by_day = {back: line for back, line in by_day.items() if back in days}
     if len(seen) == 1:
@@ -214,6 +268,50 @@ async def _async_history(
             break
     today = [by_day.pop(0)] if 0 in by_day else []
     return [*today, *lines, *last.values(), *by_day.values()]
+
+
+def _with_times(
+    hass: HomeAssistant,
+    state: State,
+    seen: list[tuple[str, datetime]],
+    texts: Mapping[str, Any],
+) -> str | None:
+    """What changed yesterday, and when. None if nothing did, or too much."""
+    midnight = dt_util.start_of_local_day()
+    start = midnight - timedelta(days=1)
+    words = texts["changes"]
+    moved = words["people"] if state.domain == "person" else {}
+    events = [
+        words["at"].format(
+            time=f"{dt_util.as_local(begin):%H:%M}",
+            what=moved.get(value)
+            or words["became"].format(value=_word(hass, state, value, texts)),
+        )
+        # The first one we know of may have begun long before
+        for value, begin in seen[:-1]
+        if start < begin < midnight
+    ]
+    if not events:
+        return None
+    if len(events) > _WORDS:
+        # Like the front door: how often, and the first and the last time
+        times = [
+            f"{dt_util.as_local(begin):%H:%M}"
+            for value, begin in seen[:-1]
+            if value in _ACTIVE and start < begin < midnight
+        ]
+        if len(times) < 2:
+            return None
+        active = next(value for value, _ in seen if value in _ACTIVE)
+        return words["often"].format(
+            day=texts["days"]["-1"],
+            count=len(times),
+            value=_word(hass, state, active, texts),
+            first=times[-1],
+            last=times[0],
+        )
+    # What happened, in order: a small model mixes up "until" and "from"
+    return f"{texts['days']['-1']}: {'; '.join(reversed(events))}"
 
 
 def _by_day(

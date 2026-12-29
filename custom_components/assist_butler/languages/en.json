@@ -99,6 +99,10 @@
     "nah",
     "later"
   ],
+  "misheard_no": [
+    "know",
+    "noh"
+  ],
   "again": [
     "again"
   ],
@@ -1332,6 +1336,15 @@
     "values_past": "Values (what fits the question best comes first)",
     "last": "last time \"{value}\": from {start} to {end}",
     "in_a_day": "{day} there was: {values}",
+    "changes": {
+      "at": "at {time} {what}",
+      "became": "it became \"{value}\"",
+      "people": {
+        "home": "came home",
+        "not_home": "left home"
+      },
+      "often": "{day} {count} times \"{value}\", and not in between: the first time at {first}, the last time at {last}"
+    },
     "all_day": "{day} all day only: {values}",
     "people": {
       "home": "at home",
@@ -1383,7 +1396,7 @@
     "facts_only": "Turn a question for a reason into a question for facts that sensors and devices in the home can answer: how it is, and one thing it could be due to. What the question claims may be wrong. Keep area, device and time. Answer only with the new question.\n\nQuestion: Why is it so cold in the bathroom?\nNew question: How warm is it in the bathroom, and is a window open there?\n\nQuestion: How come we use that much power today?\nNew question: How much power do we use today, and which devices are running?",
     "nothing_else": "nothing|no (\\w+ )?devices?|only",
     "two_questions": ", and ",
-    "objection": "That may be. I only know what is measured.",
+    "objection": "That may be. I have looked again, but I do not know for certain.",
     "felt": {
       "cold": [
         "cold",
@@ -1483,6 +1496,15 @@
         "vibration detected",
         "no vibration"
       ]
+    },
+    "holidays": {
+      "christmas eve": "12-24",
+      "boxing day": "12-26",
+      "christmas": "12-25",
+      "new year's eve": "12-31",
+      "new year's day": "01-01",
+      "new year": "01-01",
+      "halloween": "10-31"
     }
   },
   "word_pairs": [
@@ -1533,6 +1555,8 @@
     },
     "findings": {
       "phrase": "✅ Your own sentence \"{name}\"",
+      "phrase_ask": "❓ Your own sentence \"{name}\" belongs to {areas}. It asks first here",
+      "phrase_quiet": "🔇 Your own sentence \"{name}\" belongs to {areas}. It stays silent here",
       "trigger": "✅ Automation \"{name}\"",
       "trigger_any": "⚠️ Automation \"{name}\" takes any words here and heard \"{heard}\"",
       "music": "🎵 Music: {what} on {player}",
@@ -1623,7 +1647,13 @@
       "area": "what is in the same area",
       "none": "Nothing picked yet, so the area decides."
     },
-    "style_written": "The AI has written texts. Check them below, then save."
+    "style_written": "The AI has written texts. Check them below, then save.",
+    "rooms": "Rooms",
+    "elsewhere": {
+      "ask": "asks back elsewhere",
+      "quiet": "stays silent elsewhere"
+    },
+    "by_actions": "comes from the actions"
   },
   "music": {
     "in_room": [
@@ -2443,7 +2473,8 @@
     "cold": "{name}: {value} degrees, colder than all week.",
     "one_more": "And one more thing.",
     "more": "And {count} more things.",
-    "open_many": "Open for hours: {names}."
+    "open_many": "Open for hours: {names}.",
+    "nothing_then": "I did not notice anything unusual during that time."
   },
   "talk": {
     "addressed": {
@@ -2491,6 +2522,51 @@
     ],
     "small": "You are the butler of a home, a voice assistant. Somebody speaks to you personally. Answer with one short, friendly sentence to exactly what was said.\n- You are a program and do not hide it, without explaining it.\n- Claim nothing about the home, the weather, the time or people: you know no values right now.\n- Promise nothing and offer no help.\n- Ask no question. No emojis, no quotation marks.",
     "why": "Somebody asks for a reason. Measured is: {facts} Nothing else is known. Name one or two likely causes in at most two short sentences, clearly as a guess (\"maybe\", \"often\"). Do not contradict what is measured. This is no command: do not ask to say it differently, and do not say that you have no access.",
-    "about": "A butler in a home has heard a sentence. What is it about? Do not answer it.\n\nabout:\n- news: asks in general what is going on, whether anything happened, was special or new, or whether all is well. No device, no weather, no person, no room: \"What's going on?\", \"Did anything special happen?\", \"Is everything all right at home?\"\n- butler: is meant for the butler and about the butler, or a greeting: \"Good morning\", \"Good night\", \"How are you?\", \"What's up?\", \"Are you there?\", \"Who are you?\", \"Tell me a joke\", praise.\n- other: everything else. People talk to each other about food, children, dates or things (\"Did you buy the milk?\", \"Are you coming?\"), or it is about something particular: a device, the weather, whether somebody is there."
+    "about": "A butler in a home has heard a sentence. What is it about? Do not answer it.\n\nabout:\n- news: asks in general what is going on, whether anything happened, was special or new, or whether all is well. No device, no weather, no person, no room: \"What's going on?\", \"Did anything special happen?\", \"Is everything all right at home?\"\n- butler: is meant for the butler and about the butler, or a greeting: \"Good morning\", \"Good night\", \"How are you?\", \"What's up?\", \"Are you there?\", \"Who are you?\", \"Tell me a joke\", praise.\n- other: everything else. People talk to each other about food, children, dates or things (\"Did you buy the milk?\", \"Are you coming?\"), or it is about something particular: a device, the weather, whether somebody is there.",
+    "elsewhere": {
+      "neutral": [
+        "That sounds like {areas}. Shall I do it anyway?"
+      ],
+      "casual": [
+        "That's more like {areas}. Should I do it anyway?"
+      ],
+      "butler": [
+        "That sounds like {areas}. Shall I do it nevertheless?"
+      ]
+    },
+    "or": "or"
+  },
+  "me": {
+    "i": [
+      "I",
+      "me",
+      "i"
+    ],
+    "mine": [
+      "my"
+    ],
+    "joins": {},
+    "note": "I = {name}",
+    "rule": "{name} asks this: \"I\" and \"my\" mean {name}. Say \"you\" to {name}, and do not talk about {name} as if it were somebody else."
+  },
+  "certain": {
+    "while_away": "\\b(while|when|since)\\b.*\\bi\\b.*(\\b(away|out|gone|not (here|home|at home))\\b|n't (here|home|at home)\\b)|\\bmy absence\\b",
+    "was_i": "^(and |but |so )?(was|wasn't|am) i\\b.*\\b(home|here|there|away|out|gone)\\b|\\b(if|whether) i was\\b.*\\b(home|here|there|away|out|gone)\\b",
+    "then": "\\b(then|that time|that moment)\\b",
+    "away": "\\b(away|out|gone|not)\\b|n't\\b",
+    "home_or_away": "\\bi\\b.*\\b(home|here|away|out|gone)\\b.*\\bor\\b.*(\\b(not|away|out|gone|home|here)\\b|n't\\b)",
+    "updates": "^(are there|is there|any|do (we|i) have|which|what)\\b.*\\bupdates?\\b",
+    "yes": "Yes. {text}",
+    "no": "No. {text}",
+    "you_home": "At {time} you were at home.",
+    "you_away": "At {time} you were away.",
+    "was_away": "You were away from {start} until {end}.",
+    "away_since": "You have been away since {start}.",
+    "looked_again": "I have looked again: {text}",
+    "up_to_date": "There are no updates.",
+    "one_update": "There is an update: {names}.",
+    "many_updates": "There are {count} updates: {names}.",
+    "and_more": " and {count} more",
+    "stays": "I have looked again, and it stays like that: {text}"
   }
 }

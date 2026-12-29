@@ -130,10 +130,17 @@ async def test_only_sounds_like_a_complaint(home, ais, answered):  # noqa: F811
     )
     assert not spoken(result)
     # Nobody talks to somebody else in a chat window
-    ais.answers[LOCAL] = [COMPLAINT]
+    ais.answers[LOCAL] = [COMPLAINT, "", "", ""]
     ais.answers[AI] = [{"kind": "chatter"}]
     result = await say(home, "Shut at noon is not that bad", here, satellite_id=None)
-    assert spoken(result) == "That may be. I only know what is measured."
+    assert spoken(result) == (
+        "That may be. I have looked again, but I do not know for certain."
+    )
+    # Something else came out, although nobody asked for it
+    ais.answers[LOCAL] = [COMPLAINT, "1", "The blind was shut at one."]
+    ais.answers[AI] = [{"kind": "chatter"}]
+    result = await say(home, "Noon is earlier than that", here, satellite_id=None)
+    assert spoken(result) == "I have looked again: The blind was shut at one."
 
 
 @pytest.mark.parametrize(
@@ -150,7 +157,7 @@ async def test_only_sounds_like_a_complaint(home, ais, answered):  # noqa: F811
 async def test_not_completed(home, ais, answered, answers):  # noqa: F811
     """Then the other AI is asked, with the questions before."""
     _, here = answered
-    ais.answers[LOCAL] = [*answers, {"kind": "chatter", "when": "now"}]
+    ais.answers[LOCAL] = [*answers, {"kind": "chatter", "when": "now"}, "", ""]
     ais.answers[AI] = [{"kind": "unclear"}]
     await say(home, "And yesterday", here, satellite_id=None)
     assert len(ais.asked[AI]) == 1

@@ -2,6 +2,39 @@
 
 # Was ist neu?
 
+## 0.11.0
+
+Der Butler weiß, wer schreibt, rechnet Zeiten selbst aus, statt sie einer kleinen KI zu überlassen, und kann deine Automationen mit Satz-Auslöser übernehmen.
+
+### Nach dem Update
+
+- Starte Home Assistant neu. Deine Einstellungen, eigenen Sätze und eigenen Antworten bleiben.
+- Im Chat nennt er ab und zu deinen Namen. Abschalten lässt sich das unter **Personen**.
+
+### Datenschutz
+
+- **Namen bleiben zu Hause:** Namen von Personen aus früheren Antworten sind für eine KI außerhalb deines Zuhauses jetzt verdeckt. Bisher konnte sie die im Gesprächsverlauf mitlesen. Was du selbst schreibst, geht wie bisher weiter
+
+### Im Chat
+
+- **Weiß, wer schreibt:** Er versteht „ich“ und „mein“ und hat auf Wunsch einen eigenen Stil für jede Person. Dafür braucht es ein Benutzerkonto, das mit einer Person verknüpft ist
+- **Während du weg warst:** „Gab es Vorkommnisse, während ich weg war?“ gilt genau für diese Zeit
+- **„War ich um 11 Uhr zu Hause?“:** Wird aus den Zeiten berechnet, auch bei „Und um 12?“ und „Prüfe, ob ich da zu Hause war“
+- **Sieht noch einmal nach:** Widersprichst du, beantwortet er die letzte Frage neu. Kommt nichts anderes heraus, sagt er das
+
+### Eigene Sätze
+
+- **Räume:** „Zeit zum Basteln“ gilt nur in der Garage. Woanders fragt er erst nach oder bleibt still, das hilft auch gegen den Fernseher. Derselbe Satz kann in jedem Raum etwas anderes tun. [Mehr](eigene-saetze.md)
+- **Antworten je nach Zustand:** `set_conversation_response` geht jetzt in den Aktionen, auch in Wenn-Dann, und `{platzhalter}` stehen für beliebige Wörter. So ziehen Automationen mit Satz-Auslöser in den Butler um
+
+### Fragen ans Haus
+
+- **„Stehen Updates aus?“** beantwortet er ohne KI. Freigeben musst du dafür nichts; mit dem Label **Assist Butler: never** nimmst du Updates aus
+- **Feiertage:** Er weiß, welcher Tag Silvester ist, und verwirft Antworten mit falschem Datum oder Wochentag
+- **Behoben:** Nach einem Neustart von Home Assistant sah es so aus, als wäre manches kurz aus- und wieder angegangen
+- **Behoben:** Bei Fragen nach gestern kannte er die Uhrzeiten nicht und erfand manchmal welche
+- **Behoben:** Ein als „Neun“ verstandenes „Nein“ führte zu einer Antwort auf etwas ganz anderes
+
 ## 0.10.1
 
 - **Behoben:** Bei eingeschalteter Stimmerkennung konnte der Butler stehen bleiben, wenn die Einstellungen zweimal innerhalb weniger Sekunden gespeichert wurden. Dann half nur ein Neustart von Home Assistant

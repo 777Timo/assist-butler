@@ -67,8 +67,10 @@ from .const import (
     CONF_LOW_VOICES,
     CONF_MAX_WORDS,
     CONF_MUSIC_PLAYERS,
+    CONF_NAME_SHARE,
     CONF_NEVER_LABELS,
     CONF_OWN_STYLES,
+    CONF_PERSON_STYLES,
     CONF_PHRASES,
     CONF_QUIET_HOURS,
     CONF_QUIET_LEVELS,
@@ -89,6 +91,7 @@ from .const import (
     CONF_VOICES,
     DEFAULT_ASK_MORE,
     DEFAULT_MAX_WORDS,
+    DEFAULT_NAME_SHARE,
     DEFAULT_REMARKS,
     DEFAULT_STYLE,
     DOMAIN,
@@ -141,14 +144,20 @@ from .missed import SIMILAR, Missed, similarity
 from .music import StationError, read_stations
 from .phrases import (
     ACTIONS,
+    AREAS,
+    ASK,
     BLOCKS,
     COMMANDS,
+    ELSEWHERE,
+    QUIET,
     REPLIES,
     SENTENCES,
     ActionsError,
+    area_names,
     async_check_actions,
     async_prepare,
     compile_sentence,
+    speaks,
 )
 from .readable import suggest_mode
 from .responses import (
@@ -181,6 +190,7 @@ from .styles import (
     usable_name,
 )
 from .voices import all_quiet
+from .writer import people
 
 _LOGGER = logging.getLogger(__name__)
 # Local models may have to be loaded first
@@ -310,6 +320,8 @@ def _read_upload(hass: HomeAssistant, file_id: str) -> str:
 
 _TEXTS = selector.TextSelector(selector.TextSelectorConfig(multiple=True))
 _MODE = _choice(["add", "replace"], "mode")
+# The style that was chosen for all
+_EVERYONE = "everyone"
 _PERCENT = selector.NumberSelector(
     selector.NumberSelectorConfig(
         min=0,
@@ -480,6 +492,7 @@ class ButlerOptionsFlow(OptionsFlowWithReload):
             menu_options=[
                 "general",
                 "styles",
+                *(["people"] if people(self.hass) else []),
                 *(["interpreter"] if ai else []),
                 "responses",
                 "quieter",
@@ -745,6 +758,58 @@ class ButlerOptionsFlow(OptionsFlowWithReload):
             step_id="general",
             data_schema=self.add_suggested_values_to_schema(
                 schema, {**shown, _ADVANCED: shown}
+            ),
+        )
+
+    async def async_step_people(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Another style for somebody who types, and how often to say their name."""
+        options = self.config_entry.options
+        known = people(self.hass)
+        own = options.get(CONF_PERSON_STYLES, {})
+        names = [state.name for state in known.values()]
+        # Shown as they are: a name has no translation
+        fields = {
+            state.name if names.count(state.name) == 1 else person: person
+            for person, state in known.items()
+        }
+        if user_input is not None:
+            chosen = {
+                person: user_input[field]
+                for field, person in fields.items()
+                if user_input.get(field, _EVERYONE) != _EVERYONE
+            }
+            return self._save(
+                {
+                    CONF_PERSON_STYLES: chosen,
+                    CONF_NAME_SHARE: int(user_input[CONF_NAME_SHARE]),
+                }
+            )
+        offered = {_EVERYONE: _EVERYONE, **labels(options, self._pack)}
+        styles = selector.SelectSelector(
+            selector.SelectSelectorConfig(
+                options=[
+                    selector.SelectOptionDict(value=style, label=label)
+                    for style, label in offered.items()
+                ],
+                translation_key=CONF_STYLE,
+                mode=selector.SelectSelectorMode.DROPDOWN,
+            )
+        )
+        schema: dict[Any, Any] = {
+            probatio.Required(field, default=_EVERYONE): styles for field in fields
+        }
+        schema[probatio.Required(CONF_NAME_SHARE, default=DEFAULT_NAME_SHARE)] = (
+            _PERCENT
+        )
+        # A style that is gone would make the form impossible to submit
+        shown = {f: own[p] for f, p in fields.items() if own.get(p) in offered}
+        shown[CONF_NAME_SHARE] = options.get(CONF_NAME_SHARE, DEFAULT_NAME_SHARE)
+        return self.async_show_form(
+            step_id="people",
+            data_schema=self.add_suggested_values_to_schema(
+                probatio.Schema(schema), shown
             ),
         )
 
@@ -1172,7 +1237,7 @@ class ButlerOptionsFlow(OptionsFlowWithReload):
         others = [p for i, p in enumerate(self._phrases) if i != self._phrase]
         lines += [
             "- ⚠️ " + texts["clash"].format(text=text, name=name)
-            for text, name in clashes(draft[SENTENCES], others)
+            for text, name in clashes(draft[SENTENCES], others, draft.get(AREAS, []))
         ]
         lines += ["", f"**{texts['steps']}**"]
         steps = []
@@ -1189,7 +1254,13 @@ class ButlerOptionsFlow(OptionsFlowWithReload):
             lines.append(texts["nothing"])
         replies = draft[REPLIES]
         said = texts["silent"] if replies == [SILENT_MARK] else " / ".join(replies)
+        if speaks(draft[ACTIONS]):
+            said = texts["by_actions"]
         lines += ["", f"**{texts['replies']}:** {said or texts['usual']}"]
+        if areas := draft.get(AREAS):
+            where = area_names(self.hass, areas, self._pack["talk"]["or"])
+            otherwise = texts["elsewhere"][draft[ELSEWHERE]]
+            lines += ["", f"**{texts['rooms']}:** {where} ({otherwise})"]
         if self._note:
             lines += ["", f"**{self._note}**"]
             self._note = ""
@@ -1204,6 +1275,7 @@ class ButlerOptionsFlow(OptionsFlowWithReload):
             "phrase_commands",
             "phrase_actions",
             "phrase_replies",
+            "phrase_rooms",
             "phrase_sentences",
         ]
         if self._entry_draft[BLOCKS]:
@@ -1336,6 +1408,40 @@ class ButlerOptionsFlow(OptionsFlowWithReload):
             step_id="phrase_replies",
             data_schema=self.add_suggested_values_to_schema(
                 probatio.Schema({probatio.Optional(REPLIES): _TEXTS}),
+                self._entry_draft,
+            ),
+            last_step=False,
+        )
+
+    async def async_step_phrase_rooms(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Where it makes sense to say this, and what happens elsewhere."""
+        if user_input is not None:
+            for key in (AREAS, ELSEWHERE):
+                self._entry_draft.pop(key, None)
+            if user_input.get(AREAS):
+                self._entry_draft |= user_input
+            return await self.async_step_phrase()
+        return self.async_show_form(
+            step_id="phrase_rooms",
+            data_schema=self.add_suggested_values_to_schema(
+                probatio.Schema(
+                    {
+                        probatio.Optional(AREAS): selector.AreaSelector(
+                            selector.AreaSelectorConfig(multiple=True)
+                        ),
+                        probatio.Required(
+                            ELSEWHERE, default=ASK
+                        ): selector.SelectSelector(
+                            selector.SelectSelectorConfig(
+                                options=[ASK, QUIET],
+                                translation_key="elsewhere",
+                                mode=selector.SelectSelectorMode.LIST,
+                            )
+                        ),
+                    }
+                ),
                 self._entry_draft,
             ),
             last_step=False,

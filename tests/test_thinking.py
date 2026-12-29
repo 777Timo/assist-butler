@@ -28,7 +28,7 @@ def _no_delay(monkeypatch):
     monkeypatch.setattr(thinking, "DELAY", 0.01)
 
 
-async def listen(hass, text):
+async def listen(hass, text, user=None):
     """Say something to a satellite. Returns the result and what it would play."""
     heard = []
 
@@ -38,7 +38,7 @@ async def listen(hass, text):
 
     user_input = conversation.ConversationInput(
         text=text,
-        context=Context(),
+        context=Context(user_id=user),
         conversation_id=None,
         device_id=None,
         satellite_id=None,
@@ -204,3 +204,22 @@ def test_texts(language):
         for occasion in ("thinking_home", "thinking_agent"):
             assert len(texts[occasion]) >= (12 if style == "casual" else 3)
             assert all(len(text) <= 60 for text in texts[occasion])
+
+
+@pytest.mark.parametrize("streams", [False, True])
+async def test_not_shown_twice(home, setup_butler, ai, agent, streams):
+    """A chat window adds the final answer if it is not what was shown last."""
+    home.states.async_set(
+        "person.tom", "home", {"friendly_name": "Tom", "user_id": "tom1"}
+    )
+    ai.kind = {"kind": "knowledge"}
+    agent.streams = streams
+    entry = await setup_butler(**OPTIONS, name_share=100)
+    result, heard = await listen(home, "why is the sky blue", user="tom1")
+    if streams:
+        assert "".join(heard).endswith(spoken(result))
+        assert spoken(result) == "Because of physics."
+    else:
+        assert heard[-1] == spoken(result) == "Because of physics, Tom."
+    # What an AI may read later does not have the name
+    assert "Tom" not in str(entry.runtime_data.asked.__dict__)

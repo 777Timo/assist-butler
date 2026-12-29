@@ -2,7 +2,7 @@
 
 from datetime import timedelta
 
-from homeassistant.core import State, SupportsResponse
+from homeassistant.core import Context, State, SupportsResponse
 from homeassistant.helpers import intent
 from homeassistant.util import dt as dt_util
 import pytest
@@ -16,7 +16,13 @@ from custom_components.assist_butler.background import (
     async_background,
     runs,
 )
-from custom_components.assist_butler.questions import Fact, similar, timely
+from custom_components.assist_butler.questions import (
+    Fact,
+    QuestionError,
+    async_answer,
+    similar,
+    timely,
+)
 from custom_components.assist_butler.responses import load_languages
 
 from .test_fallback import say, spoken
@@ -81,6 +87,51 @@ async def test_yesterday_only(hass, past):
     found = await async_background(hass, ["person.tom"], TEXTS, PAST, days=(1,))
     assert len(found["person.tom"]) == 1
     assert TEXTS["people"]["not_home"] not in found["person.tom"][0]
+
+
+async def test_yesterday_has_times(hass, past):
+    """Otherwise a small model answers with the time it is now."""
+    past("person.tom", ("home", 60), ("not_home", 31), ("home", 28))
+    found = await async_background(hass, ["person.tom"], TEXTS, PAST, days=(1,))
+    line = found["person.tom"][0]
+    for hours in (31, 28):
+        when = dt_util.as_local(dt_util.utcnow() - timedelta(hours=hours))
+        assert f"{when:%H:%M}" in line
+    assert line.index("left home") < line.index("came home")
+
+
+async def test_often_yesterday(hass, past):
+    """Nobody wants to hear them all."""
+    changes = [("on" if n % 2 else "off", 34 - n) for n in range(12)]
+    past("binary_sensor.door", ("off", 90), *changes, ("off", 2))
+    found = await async_background(hass, ["binary_sensor.door"], TEXTS, PAST, days=(1,))
+    line = found["binary_sensor.door"][0]
+    first, last = (
+        f"{dt_util.as_local(dt_util.utcnow() - timedelta(hours=hours)):%H:%M}"
+        for hours in (33, 23)
+    )
+    assert "6 times" in line
+    assert line.index(first) < line.index(last)
+
+
+async def test_not_the_time_of_now(home, past, setup_butler, ai):  # noqa: F811
+    """It is always there, but never the answer about yesterday."""
+    past("light.lamp", ("on", 60), ("off", 31), ("on", 28))
+    home.states.async_set("light.lamp", "on", {"friendly_name": "Lamp"})
+    now = f"{dt_util.now():%H:%M}"
+    ai.local = ["1", *[f"The lamp came on at {now}."] * 9]
+    with pytest.raises(QuestionError, match="made up"):
+        await async_answer(
+            home,
+            LOCAL,
+            pack=load_languages()["en"],
+            question="When did the lamp come on yesterday?",
+            extra=[],
+            hints="",
+            speaker_area=None,
+            context=Context(),
+            when=PAST,
+        )
 
 
 async def test_only_the_last_time(hass, past):
@@ -253,3 +304,40 @@ async def test_set_or_measured(home, setup_butler, sentence, attributes, expecte
     entity._tell_target(response, asked)
     assert expected in response.speech["plain"]["speech"]
     assert entry.runtime_data
+
+
+def test_restart(freezer):
+    """The fireplace was on all the time, and Tom was at home."""
+    freezer.move_to(TODAY)
+    minute = 1 / 60
+
+    def fire(*states):
+        return [at("binary_sensor.fireplace", *state) for state in states]
+
+    start = dt_util.utcnow() - timedelta(hours=1)
+    blip = fire(("off", 9), ("on", 3), ("off", 1), ("on", 1 - minute))
+    assert [value for value, _ in runs(blip)] == ["on", "off", "on", "off"]
+    seen = runs(blip, [start])
+    assert [value for value, _ in seen] == ["on", "off"]
+    assert seen[0][1] == blip[1].last_changed
+    # It went out, or it was at some other time
+    out = fire(("on", 3), ("off", 1), ("on", 1 - 5 * minute))
+    assert len(runs(out, [start])) == 3
+    assert len(runs(blip, [start - timedelta(hours=1)])) == 4
+    # The latest state is never left out
+    assert runs(blip[:3], [start])[0][0] == "off"
+
+
+async def test_starts(hass, monkeypatch):
+    """Without a recorder, or if it is of no help, there is still an answer."""
+    assert await background.async_starts(hass) == []
+    hass.config.components.add("recorder")
+
+    class Instance:
+        async def async_add_executor_job(self, job, *args):
+            raise ValueError
+
+    monkeypatch.setattr(
+        "homeassistant.components.recorder.get_instance", lambda _: Instance()
+    )
+    assert await background.async_starts(hass) == []

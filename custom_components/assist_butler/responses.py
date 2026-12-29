@@ -27,6 +27,7 @@ from .const import (
 )
 from .styles import CHARACTERS, TEXTS, base_of, character
 from .used import Used
+from .writer import with_style
 
 _SENTENCES = re.compile(r"[.!?]\s+\w")
 LANGUAGE_DIR = Path(__file__).parent / "languages"
@@ -134,12 +135,16 @@ class Responder:
         """Where the texts for an occasion come from."""
         pack = self._packs[pick_language(self._packs, language)]
         # Those that come with the butler only speak their own language
-        style = character(self._options.get(CONF_STYLE, ""), self._options, [pack])
+        options = with_style(self._options)
+        base = self._base
+        if options is not self._options:
+            base = base_of(options, self._packs.values())
+        style = character(options.get(CONF_STYLE, ""), options, [pack])
         # A character knows best how it sounds. Then own responses for all styles
         sources = (
             (style or {}).get(TEXTS, {}),
             self._options.get(CONF_RESPONSES, {}),
-            pack["styles"].get(self._base, {}),
+            pack["styles"].get(base, {}),
         )
         return next((source for source in sources if source.get(occasion)), {})
 

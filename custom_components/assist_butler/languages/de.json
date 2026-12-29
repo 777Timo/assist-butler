@@ -122,6 +122,13 @@
     "keine",
     "keinen"
   ],
+  "misheard_no": [
+    "neun",
+    "noin",
+    "nain",
+    "nöin",
+    "nei"
+  ],
   "again": [
     "wieder"
   ],
@@ -1460,6 +1467,15 @@
     "values_past": "Werte (was am besten zur Frage passt, zuerst)",
     "last": "zuletzt „{value}“: von {start} bis {end}",
     "in_a_day": "{day} kam vor: {values}",
+    "changes": {
+      "at": "um {time} {what}",
+      "became": "wurde es „{value}“",
+      "people": {
+        "home": "nach Hause gekommen",
+        "not_home": "von zu Hause weggegangen"
+      },
+      "often": "{day} {count}-mal „{value}“ und dazwischen immer wieder nicht: das erste Mal um {first}, das letzte Mal um {last}"
+    },
     "all_day": "{day} den ganzen Tag nur: {values}",
     "people": {
       "home": "zu Hause",
@@ -1523,7 +1539,7 @@
     "facts_only": "Mach aus einer Warum-Frage eine Frage nach Tatsachen, die Messgeräte und Geräte im Haus beantworten können: wie es ist, und eine Sache, an der es liegen könnte. Was die Frage behauptet, kann falsch sein. Behalte Raum, Gerät und Zeit. Antworte nur mit der neuen Frage.\n\nFrage: Warum ist es im Bad so kalt?\nNeue Frage: Wie warm ist es im Bad, und ist dort ein Fenster offen?\n\nFrage: Wieso ist der Stromverbrauch heute so hoch?\nNeue Frage: Wie hoch ist der Stromverbrauch heute, und welche Geräte laufen?",
     "nothing_else": "nichts|kein\\w* (\\w+ )?geräte?|nur|einzige\\w*",
     "two_questions": ", und ",
-    "objection": "Mag sein. Ich kenne nur die Messwerte.",
+    "objection": "Mag sein. Ich habe noch einmal nachgesehen, aber sicher weiß ich es nicht.",
     "felt": {
       "cold": [
         "kalt",
@@ -1625,6 +1641,19 @@
         "Erschütterung erkannt",
         "keine Erschütterung"
       ]
+    },
+    "holidays": {
+      "heiligabend": "12-24",
+      "erster weihnachtstag": "12-25",
+      "ersten weihnachtstag": "12-25",
+      "zweiter weihnachtstag": "12-26",
+      "zweiten weihnachtstag": "12-26",
+      "weihnachten": "12-25",
+      "silvester": "12-31",
+      "sylvester": "12-31",
+      "neujahr": "01-01",
+      "neujahrstag": "01-01",
+      "nikolaus": "12-06"
     }
   },
   "word_pairs": [
@@ -1703,6 +1732,8 @@
     },
     "findings": {
       "phrase": "✅ Dein eigener Satz „{name}“",
+      "phrase_ask": "❓ Dein eigener Satz „{name}“ gehört zu {areas}. Hier fragt er erst nach",
+      "phrase_quiet": "🔇 Dein eigener Satz „{name}“ gehört zu {areas}. Hier bleibt er still",
       "trigger": "✅ Automation „{name}“",
       "trigger_any": "⚠️ Automation „{name}“ nimmt hier beliebige Wörter und hat „{heard}“ verstanden",
       "music": "🎵 Musik: {what} auf {player}",
@@ -1793,7 +1824,13 @@
       "area": "was im selben Raum steht",
       "none": "Noch nichts festgelegt, es gilt überall der Raum."
     },
-    "style_written": "Die KI hat Texte geschrieben. Sieh sie dir unten an und speichere dann."
+    "style_written": "Die KI hat Texte geschrieben. Sieh sie dir unten an und speichere dann.",
+    "rooms": "Räume",
+    "elsewhere": {
+      "ask": "woanders fragt er nach",
+      "quiet": "woanders bleibt er still"
+    },
+    "by_actions": "kommt aus den Aktionen"
   },
   "music": {
     "in_room": [
@@ -2886,7 +2923,8 @@
     "cold": "{name}: {value} Grad, so kalt war es die ganze Woche nicht.",
     "one_more": "Und noch eine Sache.",
     "more": "Und {count} weitere Dinge.",
-    "open_many": "Seit Stunden offen: {names}."
+    "open_many": "Seit Stunden offen: {names}.",
+    "nothing_then": "In der Zeit ist mir nichts Besonderes aufgefallen."
   },
   "talk": {
     "addressed": {
@@ -2937,6 +2975,61 @@
     ],
     "small": "Du bist der Butler eines Hauses, ein Sprachassistent. Jemand spricht dich persönlich an. Antworte mit einem kurzen, freundlichen Satz auf genau das, was gesagt wurde.\n- Du bist ein Programm und stehst dazu, ohne es zu erklären.\n- Behaupte nichts über das Haus, das Wetter, die Uhrzeit oder Menschen: Du kennst gerade keine Werte.\n- Versprich nichts und biete keine Hilfe an.\n- Stelle keine Frage. Keine Emojis, keine Anführungszeichen.",
     "why": "Jemand fragt nach einem Grund. Gemessen ist: {facts} Mehr ist nicht bekannt. Nenne in höchstens zwei kurzen Sätzen ein oder zwei wahrscheinliche Ursachen, klar als Vermutung („vielleicht“, „oft“). Widersprich den Messwerten nicht. Das ist kein Befehl: Bitte nicht darum, etwas anders zu formulieren, und sag nicht, dass du keinen Zugriff hast.",
-    "about": "Ein Butler in einem Haus hat einen Satz gehört. Worum geht es? Beantworte ihn nicht.\n\nabout:\n- news: fragt ganz allgemein, was los ist, ob etwas passiert ist, ob es Besonderes oder Neues gab oder ob alles in Ordnung ist. Kein Gerät, kein Wetter, keine Person, kein Raum: „Was ist los?“, „Gab es etwas Besonderes?“, „Ist im Haus alles in Ordnung?“\n- butler: ist an den Butler selbst gerichtet und handelt von ihm oder grüßt ihn: „Guten Morgen“, „Gute Nacht“, „Wie geht es dir?“, „Was geht ab?“, „Bist du da?“, „Wer bist du?“, „Erzähl einen Witz“, ein Lob.\n- other: alles andere. Menschen reden miteinander über Essen, Kinder, Termine oder Sachen („Hast du die Milch gekauft?“, „Kommst du mal?“), oder es geht um etwas Bestimmtes: ein Gerät, das Wetter, ob jemand da ist."
+    "about": "Ein Butler in einem Haus hat einen Satz gehört. Worum geht es? Beantworte ihn nicht.\n\nabout:\n- news: fragt ganz allgemein, was los ist, ob etwas passiert ist, ob es Besonderes oder Neues gab oder ob alles in Ordnung ist. Kein Gerät, kein Wetter, keine Person, kein Raum: „Was ist los?“, „Gab es etwas Besonderes?“, „Ist im Haus alles in Ordnung?“\n- butler: ist an den Butler selbst gerichtet und handelt von ihm oder grüßt ihn: „Guten Morgen“, „Gute Nacht“, „Wie geht es dir?“, „Was geht ab?“, „Bist du da?“, „Wer bist du?“, „Erzähl einen Witz“, ein Lob.\n- other: alles andere. Menschen reden miteinander über Essen, Kinder, Termine oder Sachen („Hast du die Milch gekauft?“, „Kommst du mal?“), oder es geht um etwas Bestimmtes: ein Gerät, das Wetter, ob jemand da ist.",
+    "elsewhere": {
+      "neutral": [
+        "Das klingt nach {areas}. Soll ich es trotzdem machen?"
+      ],
+      "casual": [
+        "Das klingt eher nach {areas}. Soll ich trotzdem?"
+      ],
+      "butler": [
+        "Das klingt nach {areas}. Soll ich es dennoch tun?"
+      ]
+    },
+    "or": "oder"
+  },
+  "me": {
+    "i": [
+      "ich",
+      "mir",
+      "mich"
+    ],
+    "mine": [
+      "mein",
+      "meine",
+      "meinen",
+      "meinem",
+      "meiner",
+      "meines"
+    ],
+    "joins": {
+      "in meinem": "im",
+      "in meiner": "in der",
+      "in mein": "ins",
+      "in meine": "in die"
+    },
+    "note": "ich = {name}",
+    "rule": "Die Frage stellt {name} selbst: „ich“ und „mein“ meinen {name}. Sprich {name} direkt an und rede nicht über {name} wie über jemand anderen."
+  },
+  "certain": {
+    "while_away": "\\b(während|als|solange|seit|seitdem|wo)\\b.*\\bich\\b.*\\b(weg|unterwegs|fort|abwesend|nicht (hier|da|daheim|zu ?hause)|außer haus|aus dem haus)\\b|\\bmeiner abwesenheit\\b",
+    "was_i": "^(und |aber |also )?(war|bin) ich\\b.*\\b(zu ?hause|daheim|da|hier|weg|unterwegs)\\b|\\bob ich\\b.*\\b(zu ?hause|daheim|da|hier|weg|unterwegs)\\b.*\\b(war|bin)\\b",
+    "then": "\\b(dem|diesem) (zeitpunkt|moment|augenblick)\\b|\\b(der|dieser) zeit\\b|\\b(damals|dabei)\\b|^(und |aber |also )?war ich da\\b.*\\b(zu ?hause|daheim|da|hier|weg|unterwegs)\\b",
+    "away": "\\b(weg|unterwegs|nicht)\\b",
+    "home_or_away": "\\bich\\b.*\\b(zu ?hause|da|daheim|weg|unterwegs)\\b.*\\boder\\b.*\\b(nicht|weg|unterwegs|da|daheim|zu ?hause)\\b",
+    "updates": "^(stehen|gibt es|gibt's|gibts|sind|liegen|haben wir|habe ich|welche)\\b.*\\b(updates?|aktualisierung(en)?)\\b",
+    "yes": "Ja. {text}",
+    "no": "Nein. {text}",
+    "you_home": "Um {time} warst du zu Hause.",
+    "you_away": "Um {time} warst du weg.",
+    "was_away": "Du warst von {start} bis {end} weg.",
+    "away_since": "Du bist seit {start} weg.",
+    "looked_again": "Ich habe noch einmal nachgesehen: {text}",
+    "up_to_date": "Es stehen keine Updates aus.",
+    "one_update": "Ein Update steht bereit: {names}.",
+    "many_updates": "{count} Updates stehen bereit: {names}.",
+    "and_more": " und {count} weitere",
+    "stays": "Ich habe noch einmal nachgesehen und bleibe dabei: {text}"
   }
 }

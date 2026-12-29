@@ -1,5 +1,40 @@
 # Changelog
 
+## 0.11.0
+
+[Auf Deutsch lesen](https://github.com/777Timo/assist-butler/blob/main/docs/de/neu.md)
+
+The butler knows who is typing, works out times itself instead of leaving that to a small AI, and can take over your automations with a sentence trigger.
+
+### After the update
+
+- Restart Home Assistant. Your settings, sentences and responses stay
+- In the chat, the butler now says your name now and then. This can be turned off under **People**
+
+### Privacy
+
+- **Names stay at home:** Names of people in earlier answers are hidden from an agent that is not in your home. Until now it could read them along with the conversation. What you type yourself is passed on as before
+
+### In the chat
+
+- **Knows who is typing:** Understands "I" and "my", and has a style for every person if you like. Needs a user account that is linked to a person
+- **While you were away:** "Did anything happen while I was away?" is answered for exactly that time
+- **"Was I at home at 11?":** Worked out from the times, also for "And at 12?" and "Check whether I was at home then"
+- **Looks again:** If you object, the last question is answered once more. If nothing else comes out, the butler says so
+
+### Your own sentences
+
+- **Rooms:** "Time to tinker" only counts in the garage. Elsewhere the butler asks first, or stays silent, which helps against the television. The same sentence can do something else in every room
+- **Replies that depend on how things are:** `set_conversation_response` works in the actions, also within if-then, and `{words}` can be anything. That way, automations with a sentence trigger can be moved into the butler
+
+### Questions about your home
+
+- **"Are there any updates?"** is answered without an AI. Update entities need not be exposed for that; the label **Assist Butler: never** excludes them
+- **Holidays:** Knows which day "New Year's Eve" is, and throws away an answer with a wrong date or weekday
+- **Fixed:** A restart of Home Assistant looked like something had been turned off and on again
+- **Fixed:** Asked about yesterday, the butler did not know the times and sometimes made them up
+- **Fixed:** A misheard "no" after a question of the butler led to an answer about something else
+
 ## 0.10.1
 
 - **Fixed:** With voice recognition turned on, saving the settings twice within a few seconds could stop the butler until Home Assistant was restarted
