@@ -29,6 +29,8 @@ from .const import (
 )
 from .deeds import Deeds
 from .follow import Recent
+from .fresh import Fresh
+from .fresh import store as fresh_store
 from .labels import offer_report_label
 from .learning import Memory, store
 from .missed import MissedSentences
@@ -69,6 +71,7 @@ class ButlerData:
     volumes: Volumes
     recent: Recent
     deeds: Deeds
+    fresh: Fresh
     asked: LastQuestions
     announcer: Announcer
     speakers: Speakers
@@ -110,7 +113,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ButlerConfigEntry) -> bo
     volumes = Volumes(hass)
     quieter = Quieter(hass, entry, volumes)
     phrases = await async_prepare(hass, entry, entry.options.get(CONF_PHRASES, []))
-    responder = Responder(packs, entry.options, used)
+    fresh = Fresh(hass, packs, entry.options, used)
+    await fresh.async_load()
+    responder = Responder(packs, entry.options, used, fresh)
     entry.runtime_data = ButlerData(
         packs,
         responder,
@@ -123,6 +128,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ButlerConfigEntry) -> bo
         volumes,
         Recent(hass),
         Deeds(hass, quieter, volumes),
+        fresh,
         LastQuestions(),
         Announcer(hass, entry, responder, used),
         speakers,
@@ -131,6 +137,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ButlerConfigEntry) -> bo
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     entry.runtime_data.quieter.async_start()
+    if stop_writing := fresh.async_start():
+        entry.async_on_unload(stop_writing)
     for stop in entry.runtime_data.deeds.async_start():
         entry.async_on_unload(stop)
     if starting := speakers.async_start():
@@ -170,6 +178,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ButlerConfigEntry) -> b
     # The settings may have been changed, so the next one reads it again
     await entry.runtime_data.memory.async_save()
     await entry.runtime_data.missed.async_save()
+    await entry.runtime_data.fresh.async_save()
     return True
 
 
@@ -178,5 +187,6 @@ async def async_remove_entry(hass: HomeAssistant, entry: ButlerConfigEntry) -> N
     await store(hass).async_remove()
     await missed_store(hass).async_remove()
     await used_store(hass).async_remove()
+    await fresh_store(hass).async_remove()
     await speakers_store(hass).async_remove()
     await async_reconcile(hass, None, [], entry.data.get(DATA_ORIGINALS, {}))

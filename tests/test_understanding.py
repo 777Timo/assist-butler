@@ -12,7 +12,9 @@ from custom_components.assist_butler import local, understanding
 from custom_components.assist_butler.asked import Asked
 from custom_components.assist_butler.learning import Memory
 from custom_components.assist_butler.questions import Fact, contradicts, felt
+from custom_components.assist_butler.readable import by_id
 from custom_components.assist_butler.responses import load_languages
+from custom_components.assist_butler.understanding import heard_of
 
 from .test_fallback import AGENT, spoken
 from .test_learning import device, handled_by, say  # noqa: F401
@@ -66,8 +68,10 @@ async def test_nothing_to_suggest(home, setup_butler, ais, lamp, fireplace):  # 
     """If suggestions are not wanted, there is no answer about something else."""
     await setup_butler(**OPTIONS, suggest="off")
     ais.answers[LOCAL] = [HOME, SUBJECT]
-    ais.answers[AI] = [{"kind": "home", "question": QUESTION, "when": "now"}]
-    assert spoken(await say(home, QUESTION)) == "I do not know that."
+    result = await say(home, QUESTION)
+    assert "not allowed to read it" in spoken(result)
+    assert not result.continue_conversation
+    assert not ais.asked[AI]
 
 
 async def test_do_you_mean_that(home, setup_butler, ais, lamp):  # noqa: F811
@@ -270,8 +274,8 @@ async def test_not_even_offered(home, setup_butler, ais):  # noqa: F811
     async_expose_entity(home, "conversation", "switch.p", False)
     await setup_butler(**OPTIONS)
     ais.answers[LOCAL] = [HOME, {"device": "pump", "quantity": "on_off"}]
-    ais.answers[AI] = [{"kind": "home", "question": "Is the pump on?", "when": "now"}]
-    assert spoken(await say(home, "Is the pump on?")) == "I do not know that."
+    expected = PACKS["en"]["advice"]["closed"].format(name="pump")
+    assert spoken(await say(home, "Is the pump on?")) == expected
 
 
 async def test_people_and_rooms(home, setup_butler, ais):  # noqa: F811
@@ -334,3 +338,48 @@ async def test_made_up_room(home, setup_butler, ais):  # noqa: F811
     await setup_butler(**OPTIONS)
     ais.answers[LOCAL] = [HOME, "Tom is in the kitchen.", "Tom is at home."]
     assert spoken(await say(home, "Where is Tom right now?")) == "Tom is at home."
+
+
+@pytest.fixture
+def tank(home):
+    """Its level, and a pump with shorter names. Nothing of it may be read."""
+    for entity_id, name in (
+        ("pump_energy", "Pump tank energy"),
+        ("pump_frequency", "Pump tank frequency"),
+        ("tank_centimetres", "Level tank Water tank cm"),
+        ("tank_percent", "Level tank Tank percent"),
+        ("tank_litres", "Level tank Tank litres"),
+        ("tank_used", "Level tank Tank used today"),
+    ):
+        home.states.async_set(f"sensor.{entity_id}", "92.8", {"friendly_name": name})
+
+
+@pytest.mark.parametrize("said", [None, "percent", "sensor.tank_percent"])
+async def test_what_fits_best(home, setup_butler, ais, tank, said):  # noqa: F811
+    """The level, not the pump. Whoever knows the id may as well name that."""
+    entry = await setup_butler(**OPTIONS)
+    ais.answers[LOCAL] = [HOME, {"device": "tank", "quantity": "other"}]
+    result = await say(home, "What is the level of the tank?")
+    assert "Level tank litres" in spoken(result)
+    assert "Level tank percent" in spoken(result)
+    assert "Pump" not in spoken(result)
+    if said is None:
+        return
+    ais.answers[LOCAL] = ["0", "The tank is 92.8 percent full."]
+    result = await answer(home, result, said)
+    assert spoken(result) == "The tank is 92.8 percent full."
+    assert entry.options["home_entities"] == ["sensor.tank_percent"]
+
+
+async def test_other_ids(home, setup_butler, ais, tank):  # noqa: F811
+    """Not everything is for reading, whoever names it."""
+    entry = await setup_butler(**OPTIONS)
+    home.states.async_set("binary_sensor.d", "on", {"device_class": "door"})
+    text = "binary_sensor.d sensor.nothing lock.front_door"
+    assert by_id(home, entry, text) == []
+
+
+def test_offered_without_an_ai(home, setup_butler, tank):
+    """Several values with the same words, if there are not too many."""
+    assert heard_of(home, "The level of the tank", PACKS["en"])
+    assert not heard_of(home, "Who won the match?", PACKS["en"])

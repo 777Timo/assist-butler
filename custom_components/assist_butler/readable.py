@@ -31,6 +31,9 @@ if TYPE_CHECKING:
 
 # More than two cannot be told apart by ear
 MAX_SUGGESTIONS = 2
+# Out of so many the two with the shortest names may be offered, if all of them have
+# several words of the question
+_MANY = 6
 # What says nothing about the home
 SKIPPED = {
     "assist_satellite",
@@ -252,18 +255,36 @@ def suggest(
             continue
         if not may_suggest(state, entity, declined):
             continue
-        name = " ".join(state.name.replace("_", " ").split())
+        name = spoken_name(state)
         score = sum(word in name.lower() for word in words)
         # A quantity and a place say enough, otherwise the name has to
         if score >= (0 if measure and areas else 1 if measure else 2):
             found.append((-score, name, Suggestion(state.entity_id, name)))
-    found.sort(key=lambda item: item[:2])
+    found.sort(key=lambda item: (item[0], len(item[1].split()), item[1]))
     # Only what fits best, the others are a guess
     found = [item for item in found if item[0] == found[0][0]]
-    if not areas and len(found) > MAX_SUGGESTIONS:
+    clear = found and found[0][0] <= -2 and len(found) <= _MANY
+    if not areas and len(found) > MAX_SUGGESTIONS and not clear:
         # Just as likely as many others: nobody wants to hear guesses
         return []
     return [item[2] for item in found[:MAX_SUGGESTIONS]]
+
+
+def spoken_name(state: State) -> str:
+    """Its name without what is there twice: "Level tank tank percent"."""
+    name = " ".join(state.name.replace("_", " ").split())
+    return re.sub(r"\b(\w+)(?: \1\b)+", r"\1", name, flags=re.IGNORECASE)
+
+
+def by_id(hass: HomeAssistant, entry: ButlerConfigEntry, text: str) -> list[Suggestion]:
+    """What somebody names by its id, as shown in the settings of Home Assistant."""
+    declined, registry = never(hass, entry), er.async_get(hass)
+    return [
+        Suggestion(state.entity_id, spoken_name(state))
+        for entity_id in dict.fromkeys(re.findall(r"\b[a-z_]+\.\w+", text.lower()))
+        if (state := hass.states.get(entity_id))
+        and may_suggest(state, registry.async_get(entity_id), declined)
+    ]
 
 
 def expose(hass: HomeAssistant, entity_id: str) -> None:

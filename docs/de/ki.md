@@ -31,6 +31,21 @@ Ist es eine andere KI als die für freie Sätze, ist sie zuerst dran, und die im
 
 Sie bekommt Namen und Werte von allem, was für Assist freigegeben ist oder als [lesbar](freigaben.md) gilt. Mit einer lokalen KI bleibt das im Haus. Kleine Modelle können sich irren, verlass dich bei Türen und Schlössern nicht darauf.
 
+### Wenn er sich nicht sicher ist
+
+Der Butler prüft, ob seine Antwort zur Frage passt. Zweifelt er oder findet er nichts, fragt er dich um Rat:
+
+> „Läuft der Trockner?“ – „Das weiß ich nicht. Hast du einen Tipp, wo ich nachsehen soll?“
+> „Schau auf die Steckdose im Keller.“ – „Ja, sie braucht 412 Watt. Stimmt das?“
+> „Ja.“ – „Gut, das merke ich mir.“
+
+- Gemerkt wird ein Tipp nur nach deinem „Ja“. Er gilt für ähnliche Fragen zum selben Raum.
+- Du kannst auch ungefragt nachhelfen, direkt nach einer Antwort: „Nein, schau auf die Steckdose im Keller.“
+- Alle Tipps stehen unter **Konfigurieren → Testen und verbessern → Gelernte Sätze**. Haken weg, und er ist vergessen.
+- Gibt es etwas Passendes, das er nicht lesen darf, sagt er das.
+- Ob der Inhalt stimmt, kann er nicht prüfen, nur ob die Antwort zur Frage passt.
+- Abschalten kannst du das unter **Stil und KI → KI → Bei Zweifeln nachfragen**.
+
 ## Gelernte Sätze
 
 Hat die KI einen Satz im selben Raum zweimal gleich übersetzt, führt der Butler ihn künftig sofort aus: schneller, kostenlos und ohne Internet. Einschalten kannst du das unter **Konfigurieren → Testen und verbessern → Gelernte Sätze**.

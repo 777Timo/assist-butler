@@ -40,6 +40,7 @@ from . import (
     status,
     styles,
 )
+from .advice import Consulting, is_tip, knows_nothing, recall, without_no
 from .asked import WITHIN, Asked
 from .asking import declines, yes_or_no
 from .certain import (
@@ -63,6 +64,7 @@ from .chatter import (
 from .climate import async_set
 from .const import (
     CONF_AGENT_NAMES,
+    CONF_ASK_ADVICE,
     CONF_DAYLIGHT,
     CONF_EXTRA_COMMANDS,
     CONF_EXTRA_FILLERS,
@@ -78,6 +80,7 @@ from .const import (
     CONF_NAME_SHARE,
     CONF_THINK_ALOUD,
     CONF_UNRECOGNIZED,
+    DEFAULT_ASK_ADVICE,
     DEFAULT_MAX_WORDS,
     DEFAULT_NAME_SHARE,
     DOMAIN,
@@ -114,6 +117,7 @@ from .news import async_news
 from .occasions import ALREADY, Occasion, already, find_occasion
 from .phrases import QUIET, Phrase, area_names, find_phrase
 from .questions import (
+    Fact,
     QuestionError,
     TooSlowError,
     about,
@@ -127,6 +131,7 @@ from .readable import (
     Suggestion,
     areas_in,
     async_named_device,
+    by_id,
     chosen,
     content,
     expose,
@@ -143,9 +148,11 @@ from .responses import pick_language
 from .styles import address, base_of, characters
 from .thinking import ThinkingAloud
 from .understanding import (
+    ClosedError,
     Meant,
     UnsureError,
     async_check,
+    heard_of,
     in_the_same_room,
     only_why,
     other_name,
@@ -168,6 +175,8 @@ from .writer import (
 _LOGGER = logging.getLogger(__name__)
 # "The fireplace sensor?" is an answer, more words are a question
 _SHORT = 3
+# So often we ask for a tip about the same question
+_MAX_TIPS = 2
 PARALLEL_UPDATES = 0
 
 # Who is being asked about which sentence in this call chain. An automation or
@@ -296,6 +305,8 @@ class ButlerEntity(ConversationEntity):
         self._facts: dict[str, str] = {}
         # What is known about a "why" the agent is going to be asked
         self._reasons: dict[str, str] = {}
+        # What the user was asked for a tip about
+        self._consulting: dict[str, Consulting] = {}
         # What we did not understand when we asked "Do you mean me?", and whether
         # it was chatter
         self._doubts: dict[str, tuple[float, str, bool]] = {}
@@ -507,6 +518,7 @@ class ButlerEntity(ConversationEntity):
         )
         reading = self._readings.pop(chat_log.conversation_id, None)
         name = self._names.pop(chat_log.conversation_id, None)
+        consulting = self._consulting.pop(chat_log.conversation_id, None)
         switching = self._switching.pop(chat_log.conversation_id, None)
         unfinished = self._unfinished.pop(chat_log.conversation_id, None)
         room = self._rooms.pop(chat_log.conversation_id, None)
@@ -562,6 +574,13 @@ class ButlerEntity(ConversationEntity):
             and (result := await self._async_named(*name, user_input, chat_log))
         ):
             return result
+        if history and consulting:
+            if result := await self._async_advised(
+                consulting, history, user_input, chat_log
+            ):
+                return result
+            # Something new
+            history, asked = [], False
         if (
             history
             and (name or reading)
@@ -996,13 +1015,25 @@ class ButlerEntity(ConversationEntity):
         key = None if history else self._learning_key(user_input)
         if key and (result := await self._async_recall(key, user_input, chat_log)):
             return result, _LEARNED
-        place = _place(user_input, chat_log)
+        place, pack = _place(user_input, chat_log), packs[pack_language]
         asked = [] if history else self._entry.runtime_data.asked.latest(place)
         if not history and (
             found := await self._async_certain(user_input.text, asked, user_input)
         ):
             text, handled_by = found
             return self._exactly(text, language, chat_log), handled_by
+        if (
+            asked
+            and asked[0].fresh
+            and self._asks_advice
+            and is_tip(
+                self.hass, user_input.text, self._facts_known(pack_language), pack
+            )
+        ):
+            # "Look at the plug", right after an answer
+            return await self._async_try_tip(
+                Consulting(asked[0].question), user_input.text, user_input, chat_log
+            )
         before = asked
         if any(normalize(i.question) == normalize(user_input.text) for i in asked):
             # Asked again: nobody complains by saying the same
@@ -1152,6 +1183,11 @@ class ButlerEntity(ConversationEntity):
                 self._meant[chat_log.conversation_id] = asked[0].question
                 return self._exactly(text, language, chat_log), _HOME_AI
             text = packs[pack_language]["questions"]["objection"]
+            if asked and self._asks_advice:
+                return (
+                    self._ask_advice(asked[0].question, text, user_input, chat_log),
+                    _HOME_AI,
+                )
             return self._exactly(text, language, chat_log), _INTERPRETER
         if meaning.kind == COMMAND:
             result, flawless = await self._async_carry_out(
@@ -1287,7 +1323,12 @@ class ButlerEntity(ConversationEntity):
                 except UnsureError as err:
                     result = self._ask_first(err, sentence, user_input, chat_log)
                     aloud.answer(result)
-                    return (result, _SUGGESTION), None
+                    return (result, _HOME_AI if err.answer else _SUGGESTION), None
+                except ClosedError as err:
+                    # Nobody else can know, either
+                    result = self._closed_to_us(err, user_input, chat_log)
+                    aloud.answer(result)
+                    return (result, _HOME_AI), None
                 except QuestionError as err:
                     _LOGGER.debug("Not answered at home: %s", err)
                     if isinstance(err, TooSlowError):
@@ -1611,6 +1652,7 @@ class ButlerEntity(ConversationEntity):
         user_input: ConversationInput,
         when: str | None,
         wanted: Collection[str] = (),
+        tip: str = "",
     ) -> str:
         """Have the AI for the home answer. Raises QuestionError."""
         options = self._entry.options
@@ -1619,7 +1661,12 @@ class ButlerEntity(ConversationEntity):
         question = rename(
             question, self._entry.runtime_data.memory.names(user_input.language)
         )
-        if not wanted:
+        pack = packs[pack_language]
+        advised = bool(tip)
+        if not tip:
+            memory = self._entry.runtime_data.memory
+            tip = recall(self.hass, question, memory.tips(user_input.language), pack)
+        if not wanted and not tip:
             try:
                 await async_check(
                     self.hass,
@@ -1632,7 +1679,7 @@ class ButlerEntity(ConversationEntity):
             except UnsureError as err:
                 if err.offers and suggest_mode(options) == SUGGEST_OFF:
                     # Better no answer than one about something else
-                    raise QuestionError("what was asked may not be read") from err
+                    raise ClosedError(err.offers[0].name) from err
                 raise
         rule, who = self._address(pack_language), ""
         me = packs[pack_language]["me"]
@@ -1655,6 +1702,7 @@ class ButlerEntity(ConversationEntity):
             when=when,
             wanted=wanted,
             who=who,
+            tip=tip,
         )
         if writer and self._may_know(writer.person):
             pack = packs[pack_language]
@@ -1666,6 +1714,22 @@ class ButlerEntity(ConversationEntity):
                 pack["certain"],
                 pack["questions"],
             )
+        if (
+            self._asks_advice
+            and not advised
+            and not tip
+            and not wanted
+            and not is_why(question, pack["questions"])
+            and not await local.async_fits(
+                self.hass,
+                options[CONF_HOME_AI],
+                pack=pack,
+                question=question,
+                answer=text,
+                context=user_input.context,
+            )
+        ):
+            raise UnsureError(answer=text)
         return text
 
     async def _async_read_and_answer(
@@ -1689,7 +1753,10 @@ class ButlerEntity(ConversationEntity):
             if text == self._disputed.get(chat_log.conversation_id):
                 raise QuestionError("the same answer again")
         except UnsureError as err:
-            return self._ask_first(err, question, user_input, chat_log), _SUGGESTION
+            return (
+                self._ask_first(err, question, user_input, chat_log),
+                _HOME_AI if err.answer else _SUGGESTION,
+            )
         except QuestionError as err:
             _LOGGER.info("A question about the home was not answered: %s", err)
             suggestion = self._suggest(
@@ -1697,6 +1764,23 @@ class ButlerEntity(ConversationEntity):
             )
             if suggestion is not None:
                 return suggestion, _SUGGESTION
+            if isinstance(err, ClosedError):
+                return self._closed_to_us(err, user_input, chat_log), _HOME_AI
+            if (
+                offer
+                and self._asks_advice
+                and not isinstance(err, TooSlowError)
+                and (
+                    self._names_something(replace(user_input, text=question))
+                    or heard_of(self.hass, question, self._pack(user_input))
+                )
+            ):
+                # An agent does not know the home, but who lives there does
+                said = self._words(Occasion("no_answer"), language) or ""
+                return (
+                    self._ask_advice(question, said, user_input, chat_log),
+                    _HOME_AI,
+                )
             if not self._fallback_agent or not offer:
                 return self._say("no_answer", language, chat_log), _HOME_AI
             result = self._say("offer_agent", language, chat_log)
@@ -1793,6 +1877,14 @@ class ButlerEntity(ConversationEntity):
         """Ask instead of answering a question about something else."""
         if result := self._offer_reading(question, unsure.offers, user_input, chat_log):
             return result
+        if unsure.answer:
+            return self._ask_right(
+                Consulting(question, answered=True),
+                self._pack(user_input)["advice"]["unsure"],
+                unsure.answer,
+                user_input,
+                chat_log,
+            )
         assert unsure.meant is not None
         texts = self._entry.runtime_data.pack(user_input.language)["understanding"]
         text = texts["ask"].format(word=unsure.meant.word, name=unsure.meant.name)
@@ -1802,6 +1894,172 @@ class ButlerEntity(ConversationEntity):
         response = intent.IntentResponse(language=user_input.language)
         response.async_set_speech(text)
         return ConversationResult(response, conversation_id, continue_conversation=True)
+
+    @property
+    def _asks_advice(self) -> bool:
+        """Whether the user may be asked for help."""
+        options = self._entry.options
+        return bool(options.get(CONF_HOME_AI)) and options.get(
+            CONF_ASK_ADVICE, DEFAULT_ASK_ADVICE
+        )
+
+    def _closed_to_us(
+        self, err: ClosedError, user_input: ConversationInput, chat_log: ChatLog
+    ) -> ConversationResult:
+        """Say that there is something, but that it may not be read."""
+        text = self._pack(user_input)["advice"]["closed"].format(name=err.name)
+        return self._exactly(text, user_input.language, chat_log)
+
+    def _facts_known(self, pack_language: str) -> list[Fact]:
+        """Everything that may be read."""
+        return collect(
+            self.hass,
+            readable(self.hass, self._entry),
+            self._entry.runtime_data.packs[pack_language]["questions"],
+            never(self.hass, self._entry),
+        )
+
+    def _consult(
+        self,
+        about: Consulting,
+        text: str,
+        user_input: ConversationInput,
+        chat_log: ChatLog,
+    ) -> ConversationResult:
+        """Say this and wait for the answer."""
+        conversation_id = chat_log.conversation_id
+        self._questions[conversation_id] = (monotonic(), [(about.question, text)])
+        self._consulting[conversation_id] = about
+        result = self._exactly(text, user_input.language, chat_log)
+        return ConversationResult(
+            result.response, conversation_id, continue_conversation=True
+        )
+
+    def _ask_advice(
+        self,
+        question: str,
+        said: str,
+        user_input: ConversationInput,
+        chat_log: ChatLog,
+        tries: int = 1,
+    ) -> ConversationResult:
+        """Ask where to look."""
+        ask = random.choice(self._pack(user_input)["advice"]["ask"])
+        about = Consulting(question, tries=tries)
+        return self._consult(about, f"{said} {ask}".strip(), user_input, chat_log)
+
+    def _ask_right(
+        self,
+        about: Consulting,
+        frame: str,
+        answer: str,
+        user_input: ConversationInput,
+        chat_log: ChatLog,
+    ) -> ConversationResult:
+        """Give an answer, and ask whether it is the right one."""
+        # What "And yesterday?" and "That is wrong" are about
+        self._facts[chat_log.conversation_id] = answer
+        self._meant[chat_log.conversation_id] = about.question
+        text = frame.format(text=answer)
+        return self._consult(about, text, user_input, chat_log)
+
+    async def _async_advised(
+        self,
+        about: Consulting,
+        history: list[tuple[str, str]],
+        user_input: ConversationInput,
+        chat_log: ChatLog,
+    ) -> ConversationResult | None:
+        """Handle what was said to that. None if it is about something else."""
+        pack, language = self._pack(user_input), user_input.language
+        said = user_input.text.strip()
+        answer = self._yes_or_no(user_input)
+        texts = pack["advice"]
+        if about.answered:
+            if answer:
+                text = random.choice(pack["talk"]["fine"])
+                if about.tip:
+                    memory = self._entry.runtime_data.memory
+                    memory.advise(about.question, about.tip, language)
+                    text = random.choice(texts["noted"])
+                return self._finish(
+                    self._exactly(text, language, chat_log), _LEARNED, chat_log
+                )
+            tip = without_no(said, pack)
+            if answer is False and not is_tip(
+                self.hass, tip, self._facts_known(self._pack_language(language)), pack
+            ):
+                if about.tries >= _MAX_TIPS:
+                    text = texts["give_up"]
+                    result = self._exactly(text, language, chat_log)
+                    return self._finish(result, _HOME_AI, chat_log)
+                result = self._ask_advice(
+                    about.question, "", user_input, chat_log, about.tries + 1
+                )
+                return self._finish(result, _HOME_AI, chat_log)
+            if tip == said and not is_tip(
+                self.hass, tip, self._facts_known(self._pack_language(language)), pack
+            ):
+                return None
+        else:
+            if answer is False or knows_nothing(said, pack):
+                return self._finish(self._quiet(language, chat_log), _NOBODY, chat_log)
+            if answer:
+                result = self._consult(about, texts["go_on"], user_input, chat_log)
+                return self._finish(result, _HOME_AI, chat_log)
+            tip = without_no(said, pack)
+        if not tip or said.endswith("?") or self._phrase(said):
+            return None
+        if await async_elsewhere(self.hass, self._entry, user_input, history, set()):
+            # A command
+            return None
+        result, handled_by = await self._async_try_tip(about, tip, user_input, chat_log)
+        return self._finish(result, handled_by, chat_log)
+
+    async def _async_try_tip(
+        self,
+        about: Consulting,
+        tip: str,
+        user_input: ConversationInput,
+        chat_log: ChatLog,
+    ) -> tuple[ConversationResult, str]:
+        """Answer once more, now that we know where to look."""
+        pack, language = self._pack(user_input), user_input.language
+        tip = without_no(tip, pack)
+        self._meant[chat_log.conversation_id] = about.question
+        with self._thinking_aloud("thinking_home", user_input, chat_log) as thinking:
+            try:
+                text = await self._async_answer_at_home(
+                    about.question, user_input, None, tip=tip
+                )
+            except QuestionError as err:
+                _LOGGER.debug("The tip did not help: %s", err)
+                # What it is about may not be read yet
+                result = self._suggest(
+                    tip, None, user_input, chat_log, unless_known=False
+                )
+                if result is not None:
+                    question = self._readings[chat_log.conversation_id]
+                    self._readings[chat_log.conversation_id] = (
+                        about.question,
+                        question[1],
+                    )
+                    thinking.answer(result)
+                    return result, _SUGGESTION
+                result = self._exactly(pack["advice"]["no_use"], language, chat_log)
+            else:
+                result = self._ask_right(
+                    replace(about, tip=tip, answered=True),
+                    pack["advice"]["right"],
+                    text,
+                    user_input,
+                    chat_log,
+                )
+            thinking.answer(result)
+        return result, _HOME_AI
+
+    def _pack_language(self, language: str) -> str:
+        return pick_language(self._entry.runtime_data.packs, language)
 
     async def _async_named(
         self,
@@ -1861,7 +2119,7 @@ class ButlerEntity(ConversationEntity):
         """Handle the answer to a suggestion. None if it was something else."""
         packs = self._entry.runtime_data.packs
         language = user_input.language
-        picked = chosen(
+        picked = by_id(self.hass, self._entry, user_input.text) or chosen(
             user_input.text, suggestions, packs[pick_language(packs, language)]
         )
         if not picked:
@@ -2288,6 +2546,16 @@ class ButlerEntity(ConversationEntity):
             self._entry.runtime_data.recent.note(
                 _place(user_input, chat_log), result.response, before
             )
+        if (
+            result is not None
+            and (occasion := already(result.response, before))
+            and occasion.key == "light_already_off"
+            and (plan := self._lights_of_room(user_input))
+            and plan.step
+            and (more := await self._async_follow_plan(plan, user_input, chat_log))
+        ):
+            # "Light office off" was only about the lamp with that name
+            return more
         if result is not None and (occasion := already(result.response, before)):
             response = result.response
             response.async_set_speech_slots(
@@ -2298,6 +2566,16 @@ class ButlerEntity(ConversationEntity):
                 }
             )
         return result
+
+    def _lights_of_room(self, user_input: ConversationInput) -> dim.Plan | None:
+        """What to do with the lights there, if it is about a room."""
+        return rooms.understand(
+            self.hass,
+            user_input.text,
+            self._pack(user_input),
+            user_input.device_id,
+            never(self.hass, self._entry),
+        )
 
     async def _async_ask_with_name(
         self, user_input: ConversationInput, chat_log: ChatLog
@@ -2320,13 +2598,7 @@ class ButlerEntity(ConversationEntity):
             never(self.hass, self._entry),
         )
         if named is None:
-            plan = rooms.understand(
-                self.hass,
-                user_input.text,
-                pack,
-                user_input.device_id,
-                never(self.hass, self._entry),
-            )
+            plan = self._lights_of_room(user_input)
             if plan is None:
                 return None
             return await self._async_follow_plan(plan, user_input, chat_log)
@@ -2363,6 +2635,12 @@ class ButlerEntity(ConversationEntity):
         if command is None:
             return None
         user_input = replace(user_input, text=command)
+        if (
+            named.room
+            and (plan := self._lights_of_room(user_input))
+            and (result := await self._async_follow_plan(plan, user_input, chat_log))
+        ):
+            return self._finish(result, _HOME_ASSISTANT, chat_log)
         result = await self._async_ask_home_assistant(user_input, chat_log)
         if result is None or result.response.error_code:
             named_one = await self._async_ask_with_name(user_input, chat_log)

@@ -1505,7 +1505,10 @@
       "new year's day": "01-01",
       "new year": "01-01",
       "halloween": "10-31"
-    }
+    },
+    "targets": "\\bset (to|at)\\b|\\b(is|was|were) .*\\bset\\b|target temperature|setpoint",
+    "target_on": "{day} set to: {values}",
+    "target_from": "from {time} {value} {unit}"
   },
   "word_pairs": [
     [
@@ -1653,7 +1656,28 @@
       "ask": "asks back elsewhere",
       "quiet": "stays silent elsewhere"
     },
-    "by_actions": "comes from the actions"
+    "by_actions": "comes from the actions",
+    "fresh": {
+      "none": "None written yet.",
+      "some": "✅ {count} new remarks in the style \"{style}\", last written on {when}.",
+      "written": "✨ Just written: {count}. All new ones are below.",
+      "failed": "⚠️ That did not work: {text}",
+      "date": "%B %d at %H:%M",
+      "kinds": {
+        "remark": "Everywhere",
+        "remark_light_on": "Light on",
+        "remark_light_off": "Light off",
+        "remark_light": "Light changed",
+        "remark_cover_open": "Shutter open",
+        "remark_cover_close": "Shutter closed",
+        "remark_device_on": "Device on",
+        "remark_device_off": "Device off",
+        "remark_climate": "Temperature",
+        "remark_music": "Music",
+        "thinking_home": "While checking the home",
+        "thinking_agent": "While thinking"
+      }
+    }
   },
   "music": {
     "in_room": [
@@ -2809,5 +2833,55 @@
     },
     "decimal": ".",
     "capital": false
+  },
+  "fresh": {
+    "task": "You write new remarks for a voice assistant in a home. It adds them to a confirmation, for example \"The light is on.\"",
+    "rules": [
+      "Every remark is a complete, correct sentence or exclamation of at most 10 words. It has to make sense on its own.",
+      "It fits the occasion, but does not say again what was switched.",
+      "It always has to be true: whether it got brighter or darker, warmer or cooler, and which color the light has, is not known.",
+      "New ideas, no variations of those that exist.",
+      "No questions, no numbers, no emojis, no names. Nothing about the time, the time of day, the weather or who is there, as that is not known.",
+      "No forms of address such as sir or madam. Nobody is insulted.",
+      "It is read aloud: no abbreviations, no stage directions.",
+      "Read each remark again in the end: Would a person say exactly that, and is it understood at once? If not, replace it."
+    ],
+    "each": "Think of {count} entirely new texts for each of these occasions, each one its own entry of the list:",
+    "known": "These texts already exist. They show what it sounds like. Do not copy any of them:",
+    "heed": "Heed this:",
+    "fillers_task": "You write new fillers for a voice assistant in a home. It says them while it is still looking for the answer to a question. The answer follows right after.",
+    "fillers_rules": [
+      "Every sentence is complete, correct and at most 8 words long. It has to make sense on its own.",
+      "One hears at once that it is still looking or thinking, and that the answer is about to come.",
+      "It promises nothing and gives nothing away about the answer, as that is not known yet. It fits any question.",
+      "The character can clearly be heard. There are enough ordinary sentences like \"One moment, please\".",
+      "New ideas, no variations of those that exist.",
+      "No questions, no numbers, no emojis, no names, no forms of address such as sir or madam. Neither the question nor who asks it is belittled.",
+      "It is read aloud: no abbreviations, no stage directions.",
+      "Read each sentence again in the end: Would a person say exactly that, and is it understood at once? If not, replace it."
+    ]
+  },
+  "advice": {
+    "starts": "^((no|nope|wrong|but|then|and|please|just)\\b[\\s,.!]*)*(look|see|compare|take|check|mind|consider|use|read|think of|go by)\\b",
+    "time": "timestamp|time stamp|\\btimes?\\b|history|\\bwhen\\b|the past",
+    "no_idea": "^(no (idea|clue|tip)|(i )?(do not|don't|don’t) know|me neither|dunno)",
+    "tip": "Tip of the user, where or how to find the answer to this question (follow it)",
+    "answer": "Answer",
+    "fits": "Somebody asked a home a question. Only check whether the answer is about exactly what was asked. You do not know whether its content is true.\n\nfits:\n- yes: It answers the question: same device, same room, same kind of information (time, amount, state).\n- yes also if a room or device is only named more precisely (\"bathroom\" and \"bathroom downstairs\") or if the answer says more than needed.\n- no: It is about another device or another room, or about something else than what was asked.",
+    "helps": "Compare both. asked: what the question wants to know, in a few words. told: what the answer says something about, in a few words. helps: Does the person know after the answer what they wanted to know? Assume that the answer is true.",
+    "unsure": "I am not sure whether this answers your question: {text} Is that what you wanted to know?",
+    "right": "{text} Is that right?",
+    "ask": [
+      "Do you have a tip where I should look?",
+      "Where should I look?"
+    ],
+    "go_on": "Then tell me where to look.",
+    "noted": [
+      "Good, I will remember that.",
+      "Thanks, that is how I will do it from now on."
+    ],
+    "no_use": "I am afraid I cannot find out with that either.",
+    "give_up": "Then I am afraid I do not know.",
+    "closed": "There is something in the home about \"{name}\", but I am not allowed to read it. You can allow it in my settings."
   }
 }

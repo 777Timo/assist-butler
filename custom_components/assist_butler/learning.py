@@ -20,6 +20,7 @@ ENOUGH = 2
 # Sentences to remember. The ones not heard for longest go first.
 MAX_SENTENCES = 500
 MAX_WORDS = 100
+MAX_TIPS = 100
 # How long "wrong!" is about the sentence before
 OBJECT_WITHIN = 60
 _SAVE_DELAY = 10
@@ -68,6 +69,8 @@ class Memory:
         self._items: dict[tuple[str, str, str], Learned] = {}
         # What goes by another name here: "Ofen" is the "Kamin"
         self._words: dict[tuple[str, str, str], Learned] = {}
+        # Where to look for the answer to a question
+        self._tips: dict[tuple[str, str, str], Learned] = {}
         # By device: when, and which sentence was carried out
         self._last: dict[str | None, tuple[float, tuple[str, str, str]]] = {}
 
@@ -80,6 +83,9 @@ class Memory:
         for raw in data.get("words", []):
             item = Learned(**raw)
             self._words[item.key] = item
+        for raw in data.get("tips", []):
+            item = Learned(**raw)
+            self._tips[item.key] = item
 
     async def async_save(self) -> None:
         """Write now."""
@@ -89,6 +95,8 @@ class Memory:
         data = {"sentences": [asdict(item) for item in self._items.values()]}
         if self._words:
             data["words"] = [asdict(item) for item in self._words.values()]
+        if self._tips:
+            data["tips"] = [asdict(item) for item in self._tips.values()]
         return data
 
     @callback
@@ -112,6 +120,29 @@ class Memory:
             for item in self._words.values()
             if item.language == language
         }
+
+    @callback
+    def advise(self, question: str, tip: str, language: str) -> None:
+        """Remember a tip that led to the right answer."""
+        item = Learned(question, "", language, [tip], ENOUGH)
+        self._tips.pop(item.key, None)
+        self._tips[item.key] = item
+        while len(self._tips) > MAX_TIPS:
+            del self._tips[next(iter(self._tips))]
+        self._changed()
+
+    def tips(self, language: str) -> list[tuple[str, str]]:
+        """Questions, and where to look for the answer. The latest at the end."""
+        return [
+            (item.sentence, item.commands[0])
+            for item in self._tips.values()
+            if item.language == language
+        ]
+
+    @property
+    def advice(self) -> list[Learned]:
+        """The same for the settings."""
+        return sorted(self._tips.values(), key=lambda item: item.key)
 
     @property
     def words(self) -> list[Learned]:
@@ -197,6 +228,7 @@ class Memory:
         for key in keys:
             self._items.pop(key, None)
             self._words.pop(key, None)
+            self._tips.pop(key, None)
         self._changed()
 
     @callback

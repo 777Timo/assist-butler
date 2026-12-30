@@ -1654,7 +1654,10 @@
       "neujahr": "01-01",
       "neujahrstag": "01-01",
       "nikolaus": "12-06"
-    }
+    },
+    "targets": "eingestellt|gestellt|solltemperatur|sollwert|zieltemperatur",
+    "target_on": "{day} eingestellt: {values}",
+    "target_from": "ab {time} {value} {unit}"
   },
   "word_pairs": [
     [
@@ -1830,7 +1833,28 @@
       "ask": "woanders fragt er nach",
       "quiet": "woanders bleibt er still"
     },
-    "by_actions": "kommt aus den Aktionen"
+    "by_actions": "kommt aus den Aktionen",
+    "fresh": {
+      "none": "Noch keine geschrieben.",
+      "some": "✅ {count} neue Sprüche im Stil „{style}“, zuletzt geschrieben am {when}.",
+      "written": "✨ Gerade geschrieben: {count}. Alle neuen stehen unten.",
+      "failed": "⚠️ Das hat nicht geklappt: {text}",
+      "date": "%d.%m. um %H:%M",
+      "kinds": {
+        "remark": "Überall",
+        "remark_light_on": "Licht an",
+        "remark_light_off": "Licht aus",
+        "remark_light": "Licht ändern",
+        "remark_cover_open": "Rollladen auf",
+        "remark_cover_close": "Rollladen zu",
+        "remark_device_on": "Gerät an",
+        "remark_device_off": "Gerät aus",
+        "remark_climate": "Temperatur",
+        "remark_music": "Musik",
+        "thinking_home": "Beim Nachsehen im Haus",
+        "thinking_agent": "Beim Nachdenken"
+      }
+    }
   },
   "music": {
     "in_room": [
@@ -3348,5 +3372,55 @@
     },
     "decimal": ",",
     "capital": true
+  },
+  "fresh": {
+    "task": "Du schreibst neue Sprüche für einen Sprachassistenten im Haus. Er hängt sie an eine Bestätigung an, zum Beispiel „Licht ist an.“",
+    "rules": [
+      "Jeder Spruch ist ein ganzer, richtiger Satz oder Ausruf mit höchstens 10 Wörtern. Er muss für sich allein Sinn ergeben.",
+      "Er passt zum Anlass, sagt aber nicht noch einmal, was geschaltet wurde.",
+      "Er muss immer stimmen: Ob es heller oder dunkler, wärmer oder kühler wurde und welche Farbe das Licht hat, ist nicht bekannt.",
+      "Neue Einfälle, keine Abwandlung der vorhandenen.",
+      "Keine Fragen, keine Zahlen, keine Emojis, keine Namen. Nichts über Uhrzeit, Tageszeit, Wetter oder wer da ist, denn das ist nicht bekannt.",
+      "Keine Anrede wie Herr, Herren oder Dame. Niemand wird beleidigt.",
+      "Er wird vorgelesen: keine Abkürzungen, keine Regieanweisungen.",
+      "Lies jeden Spruch zum Schluss noch einmal: Würde ein Mensch das genau so sagen, und versteht man ihn sofort? Sonst ersetze ihn."
+    ],
+    "each": "Denk dir für jeden dieser Anlässe {count} ganz neue Texte aus, jeder ein eigener Eintrag der Liste:",
+    "known": "Diese Texte gibt es schon. Sie zeigen, wie er klingt. Schreibe keinen davon ab:",
+    "heed": "Dabei gilt:",
+    "fillers_task": "Du schreibst neue Füllsätze für einen Sprachassistenten im Haus. Er sagt sie, während er die Antwort auf eine Frage noch sucht. Direkt danach kommt die Antwort.",
+    "fillers_rules": [
+      "Jeder Satz ist ganz, richtig und höchstens 8 Wörter lang. Er muss für sich allein Sinn ergeben.",
+      "Man hört sofort, dass er noch sucht oder nachdenkt und die Antwort gleich kommt.",
+      "Er verspricht nichts und verrät nichts über die Antwort, denn die ist noch nicht bekannt. Er passt zu jeder Frage.",
+      "Der Charakter ist deutlich herauszuhören. Allerweltssätze wie „Einen Moment, bitte“ gibt es schon genug.",
+      "Neue Einfälle, keine Abwandlung der vorhandenen.",
+      "Keine Fragen, keine Zahlen, keine Emojis, keine Namen, keine Anrede wie Herr oder Dame. Die Frage oder wer sie stellt, wird nicht schlechtgemacht.",
+      "Er wird vorgelesen: keine Abkürzungen, keine Regieanweisungen.",
+      "Lies jeden Satz zum Schluss noch einmal: Würde ein Mensch das genau so sagen, und versteht man ihn sofort? Sonst ersetze ihn."
+    ]
+  },
+  "advice": {
+    "starts": "^((nein|nee|quatsch|falsch|aber|dann|und|bitte|doch|mal)\\b[\\s,.!]*)*(schaue?|gucke?|sieh|vergleiche?|nimm|prüfe?|achte|beachte|berücksichtige|nutze?|verwende|benutze?|lies|check|denk|orientiere?|geh nach|geh von)\\b",
+    "time": "zeitstempel|zeitpunkt|uhrzeit|verlauf|zeiten|\\bwann\\b|vergangenheit",
+    "no_idea": "^(keine? (ahnung|tipp|idee)|(das )?(weiß|weis) (ich|ichs|ich's|es)?( auch| selbst| leider)* ?nicht|weiß nicht|auch nicht)",
+    "tip": "Tipp des Nutzers, wo oder wie die Antwort zu dieser Frage zu finden ist (befolge ihn)",
+    "answer": "Antwort",
+    "fits": "Jemand hat einer Haussteuerung eine Frage gestellt. Prüfe nur, ob die Antwort genau das beantwortet, wonach gefragt wurde. Ob ihr Inhalt stimmt, weißt du nicht.\n\nfits:\n- yes: Sie beantwortet die Frage: selbes Gerät, selber Raum, selbe Art von Angabe (Zeitpunkt, Menge, Zustand).\n- yes auch, wenn ein Raum oder Gerät nur genauer benannt ist („Bad“ und „Bad unten“, „Auto“ und „Elroq“) oder die Antwort mehr sagt als nötig.\n- no: Sie spricht über ein anderes Gerät oder einen anderen Raum, oder über etwas anderes als gefragt.",
+    "helps": "Vergleiche beides. asked: worüber die Frage etwas wissen will, in wenigen Wörtern. told: worüber die Antwort etwas sagt, in wenigen Wörtern. helps: Weiß die Person nach der Antwort, was sie wissen wollte? Nimm an, dass die Antwort stimmt.",
+    "unsure": "Ich bin mir nicht sicher, ob das deine Frage beantwortet: {text} Wolltest du das wissen?",
+    "right": "{text} Stimmt das?",
+    "ask": [
+      "Hast du einen Tipp, wo ich nachsehen soll?",
+      "Wo soll ich nachsehen?"
+    ],
+    "go_on": "Dann sag mir, wo ich nachsehen soll.",
+    "noted": [
+      "Gut, das merke ich mir.",
+      "Danke, so mache ich es ab jetzt."
+    ],
+    "no_use": "Auch damit finde ich es leider nicht heraus.",
+    "give_up": "Dann weiß ich es leider nicht.",
+    "closed": "Zu „{name}“ gibt es etwas im Haus, aber ich darf es nicht lesen. Freigeben kannst du es in meinen Einstellungen."
   }
 }

@@ -19,12 +19,14 @@ from .const import (
     CONF_STYLE,
     DEFAULT_ASK_MORE,
     DEFAULT_REMARKS,
+    DEFAULT_STYLE,
     FALLBACK_LANGUAGE,
     NO_QUESTION,
     PLACEHOLDERS,
     REMARKS,
     SILENT_MARK,
 )
+from .fresh import FILLERS, Fresh
 from .styles import CHARACTERS, TEXTS, base_of, character
 from .used import Used
 from .writer import with_style
@@ -118,9 +120,11 @@ class Responder:
         packs: Mapping[str, Any],
         options: Mapping[str, Any],
         used: Used | None = None,
+        fresh: Fresh | None = None,
     ) -> None:
         """Set up the responder."""
         self._packs = packs
+        self._fresh = fresh
         self._used = used or Used()
         self.use(options)
 
@@ -161,9 +165,13 @@ class Responder:
         parts = []
         source = self._source(occasion, language)
         remarks = [*source.get(kind, []), *source.get("remark", [])]
+        if remarks:
+            remarks += self._new_ones(kind)
         # Several sentences: that text has its own remark already
         if remarks and not _SENTENCES.search(said) and _chance(self._remarks):
             parts.append(self._used.pick(kind, list(dict.fromkeys(remarks))))
+            if self._fresh:
+                self._fresh.note(kind)
         asks = False
         if (
             occasion not in NO_QUESTION
@@ -173,6 +181,16 @@ class Responder:
             parts.append(question)
             asks = True
         return " ".join(part for part in parts if part != SILENT_MARK), asks
+
+    def _new_ones(self, kind: str) -> list[str]:
+        """What was written for this style at night."""
+        if self._fresh is None:
+            return []
+        style = with_style(self._options).get(CONF_STYLE, DEFAULT_STYLE)
+        return [
+            *self._fresh.texts(style, kind),
+            *(self._fresh.texts(style, "remark") if kind != "remark" else []),
+        ]
 
     def choose(
         self,
@@ -190,5 +208,9 @@ class Responder:
         ]
         if not usable:
             return None
+        if self._fresh and occasion in FILLERS and usable != [SILENT_MARK]:
+            style = with_style(self._options).get(CONF_STYLE, DEFAULT_STYLE)
+            usable = list(dict.fromkeys([*usable, *self._fresh.texts(style, occasion)]))
+            self._fresh.note(occasion)
         text = self._used.pick(occasion, usable)
         return "" if text == SILENT_MARK else text.format(**values)

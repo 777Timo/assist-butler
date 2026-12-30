@@ -877,12 +877,18 @@ async def _async_explain(
     speaker_area: str | None,
     texts: Mapping[str, Any],
     when: str | None,
+    tip: str = "",
+    *,
+    targets: bool = False,
 ) -> list[Fact]:
     """Add what is known besides the state, for those that fit best."""
     here = (speaker_area or "").lower()
 
     def fits(fact: Fact) -> tuple[int, float, bool]:
-        return (*_fit(question, fact), bool(here) and here in fact.label.lower())
+        return (
+            *_fit(f"{question} {tip}", fact),
+            bool(here) and here in fact.label.lower(),
+        )
 
     best = sorted(facts, key=fits, reverse=True)
     more = await async_background(
@@ -892,6 +898,7 @@ async def _async_explain(
         when,
         days=_days(question, texts),
         temperatures=TEMPERATURE in _topics(question, texts),
+        targets=targets,
     )
     return [
         replace(
@@ -917,13 +924,24 @@ async def async_answer(
     when: str | None = None,
     wanted: Collection[str] = (),
     who: str = "",
+    tip: str = "",
 ) -> str:
     """Answer a question about the home. Raises QuestionError.
 
     What is wanted by its id has a part in the answer in any case.
     """
+    from .advice import about_time, named
+
     texts = pack["questions"]
     facts = collect(hass, extra, texts, excluded)
+    # Where to look, in the words of the user
+    advised = named(tip, facts) if tip else []
+    if tip:
+        hints = f"{hints}\n{pack['advice']['tip']}: {tip}"
+        if when == NOW and about_time(tip, pack):
+            when = None
+    # What a thermostat is set to is asked for on purpose
+    targets = bool(re.search(texts["targets"], question.lower()))
     asked_for = holidays(question, dt_util.now(), texts, past=when == PAST)
     notes = [
         f"{name} = {texts['weekdays'][day.weekday()]} {day:%d.%m.%Y}"
@@ -969,14 +987,26 @@ async def async_answer(
             by_ai += [fact for fact in facts if fact.entity_id in wanted]
             if any(word in question.lower() for word in texts["felt"]["light"]):
                 by_ai += [f for f in room if f.kind == ILLUMINANCE and f not in by_ai]
+            if targets:
+                by_ai += [f for f in room if f.kind == CLIMATE and f not in by_ai]
             chosen = picked(by_ai, question, facts, texts)
-            chosen = fitting(hass, question, chosen, by_ai, texts, when, original)
+            chosen = fitting(
+                hass,
+                question,
+                chosen,
+                by_ai,
+                texts,
+                None if targets else when,
+                original,
+            )
             chosen = without_neighbours(hass, question, chosen, pack, wanted)
-            chosen = timely(question, chosen, facts, texts, when)
+            if not targets:
+                chosen = timely(question, chosen, facts, texts, when)
+            chosen = list(dict.fromkeys([*advised, *chosen]))
             if not chosen:
                 raise QuestionError("no values that fit")
             chosen = await _async_explain(
-                hass, question, chosen, speaker_area, texts, when
+                hass, question, chosen, speaker_area, texts, when, tip, targets=targets
             )
             if when == PAST:
                 # What is only known about now would be taken for an answer
@@ -1002,11 +1032,17 @@ async def async_answer(
 
             # About the past, the time of now is never the answer
             past = when == PAST or (when is None and any(f.more for f in chosen))
-            sources = question, f"{now:%d.%m.%Y}" if past else f"{now:%d.%m.%Y %H:%M}"
+            sources = (
+                question,
+                tip,
+                f"{now:%d.%m.%Y}" if past else f"{now:%d.%m.%Y %H:%M}",
+            )
 
             def checked(answer: str) -> str:
                 """The answer, if it only has rooms that it can know about."""
-                known = " ; ".join([question, speaker_area or "", *map(str, chosen)])
+                known = " ; ".join(
+                    [question, tip, speaker_area or "", *map(str, chosen)]
+                )
                 answer = check(answer, chosen, texts, *sources, why=why)
                 if _wrong_day(answer, asked_for.values(), texts):
                     raise QuestionError("the answer was about another day")

@@ -92,11 +92,13 @@
         "data": {
           "ai": "AI",
           "home_ai": "AI for questions about the home",
+          "ask_advice": "Ask if in doubt",
           "think_aloud": "Say something while thinking"
         },
         "data_description": {
           "ai": "Translates loosely worded sentences and answers general questions, as far as it can do both.",
           "home_ai": "Empty: off. Answers open questions such as \"How far can I still get with the car?\". It only reads and cannot switch anything. It gets the question and the names and values of everything exposed to Assist and of the readable values. Pick a local AI to keep that in your home. Small models can be wrong.",
+          "ask_advice": "The butler checks whether its answer fits the question. If not, or if it finds nothing, it asks you: \"Do you have a tip where I should look?\" Say for example: \"Look at the plug in the basement.\" If you confirm the answer, it remembers the tip for similar questions. You find it under **Test and improve → Learned sentences**.",
           "think_aloud": "If an AI needs a moment, the butler bridges the silence: \"Let me dig through your devices.\" Commands are never delayed. This needs a voice that can start early, such as Home Assistant Cloud or Piper, and a satellite that plays an answer while it is still being written. Otherwise you hear it only together with the answer."
         },
         "sections": {
@@ -703,6 +705,7 @@
         "menu_options": {
           "general": "Style and behavior",
           "styles": "Own styles",
+          "fresh": "New remarks at night",
           "people": "People",
           "interpreter": "AI",
           "responses": "Your own responses",
@@ -712,10 +715,25 @@
         "menu_option_descriptions": {
           "general": "Sound, silence and voice assistants",
           "styles": "Pirate, robot, granny: by an AI or by hand",
+          "fresh": "So that it does not get boring",
           "people": "Another style for each of you, in the chat",
           "interpreter": "For loosely worded sentences and questions",
           "responses": "Write them, have them written, share them",
           "quieter": "While you are talking to a satellite"
+        }
+      },
+      "fresh": {
+        "title": "New remarks at night",
+        "description": "At about 3 in the morning, an AI writes a few new remarks for the occasions you hear most often. New ones that were heard a lot make room for them. The same goes for what it says while thinking. Your own texts are never changed.\n\nThe AI only gets to know what the butler sounds like, and nothing about your home. **An AI on the internet may cost something**, usually less than a cent per night. On days without remarks, nothing is written. Small local models often write clumsily.\n\n**{status}**",
+        "data": {
+          "fresh": "Write new remarks at night",
+          "fresh_ai": "Who writes",
+          "now": "Write some right now",
+          "kept": "New remarks"
+        },
+        "data_description": {
+          "now": "To try it out. Takes a few seconds and then shows the result.",
+          "kept": "Untick what you do not like. It will not come back."
         }
       },
       "improve": {
@@ -985,7 +1003,8 @@
       "invalid_name": "The name is taken or has characters that do not work. Letters, digits, spaces and hyphens are fine.",
       "no_text": "At least one text is needed.",
       "no_items": "Pick at least one announcement.",
-      "both_voices": "A person can only have a low or a high voice."
+      "both_voices": "A person can only have a low or a high voice.",
+      "no_ai": "Pick the AI that should write."
     }
   },
   "selector": {

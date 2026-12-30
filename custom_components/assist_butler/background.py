@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from functools import partial
 import logging
+from math import isfinite
 from typing import Any
 
 from homeassistant.const import (
@@ -459,6 +460,97 @@ async def _async_temperatures(
     return _course(values, current, state, unit, now, texts, days)
 
 
+async def _async_values(
+    hass: HomeAssistant,
+    state: State,
+    now: datetime,
+    texts: Mapping[str, Any],
+    days: Collection[int],
+) -> list[str]:
+    """How it was, for a number that has no statistics."""
+    from homeassistant.components.recorder import get_instance, history
+
+    found = await get_instance(hass).async_add_executor_job(
+        partial(
+            history.get_significant_states,
+            hass,
+            dt_util.as_utc(dt_util.start_of_local_day() - timedelta(days=1)),
+            None,
+            [state.entity_id],
+            include_start_time_state=True,
+            significant_changes_only=False,
+            no_attributes=True,
+        )
+    )
+    values = []
+    for row in found.get(state.entity_id, []):
+        try:
+            value = float(row.state)
+        except ValueError:
+            continue
+        if isfinite(value):
+            values.append(Measured(row.last_updated, value, value, value))
+    unit = state.attributes["unit_of_measurement"]
+    return _course(values, state.state, state, unit, now, texts, days)
+
+
+async def _async_targets(
+    hass: HomeAssistant,
+    state: State,
+    now: datetime,
+    texts: Mapping[str, Any],
+    days: Collection[int],
+) -> list[str]:
+    """What a thermostat was set to, one line for each day."""
+    from homeassistant.components.recorder import get_instance, history
+
+    begin = dt_util.start_of_local_day() - timedelta(days=1)
+    found = await get_instance(hass).async_add_executor_job(
+        partial(
+            history.get_significant_states,
+            hass,
+            dt_util.as_utc(begin),
+            None,
+            [state.entity_id],
+            include_start_time_state=True,
+            significant_changes_only=False,
+        )
+    )
+    changes: list[tuple[datetime, float]] = []
+    for row in found.get(state.entity_id, []):
+        value = row.attributes.get("temperature")
+        if not isinstance(value, int | float):
+            continue
+        if not changes or changes[-1][1] != value:
+            changes.append((max(dt_util.as_local(row.last_updated), begin), value))
+    lines = []
+    for back in sorted(days):
+        start = dt_util.start_of_local_day() - timedelta(days=back)
+        before = [value for when, value in changes if when <= start]
+        its = [(start, before[-1])] if before else []
+        its += [
+            (when, value)
+            for when, value in changes
+            if start < when < start + timedelta(days=1)
+        ]
+        if not its:
+            continue
+        steps = [
+            texts["target_from"].format(
+                time=f"{when:%H:%M}",
+                value=_round(value),
+                unit=hass.config.units.temperature_unit,
+            )
+            for when, value in its[-_CHOICES:]
+        ]
+        lines.append(
+            texts["target_on"].format(
+                day=texts["days"][str(-back)], values=", ".join(steps)
+            )
+        )
+    return lines
+
+
 def _course(
     values: list[Measured],
     current: Any,
@@ -485,7 +577,7 @@ def _course(
         return []
 
     lines = []
-    ranges = _alike_ranges(values, _tolerance(values, str(current)))
+    ranges = _alike_ranges(values, _tolerance(values, str(current), unit))
     since = ranges[0][1]
     key = "about_at_least" if since == values[0].start else "about"
     lines.append(
@@ -530,11 +622,13 @@ def _course(
     return lines
 
 
-def _tolerance(values: list[Measured], current: str) -> float:
+def _tolerance(values: list[Measured], current: str, unit: str = "") -> float:
     """What still counts as the same, whatever is measured."""
     decimals = min(len(current.partition(".")[2]), 2)
     spread = max(v.high for v in values) - min(v.low for v in values)
-    return max(0.5 * 10**-decimals, spread / 10)
+    # Half a percent is nothing, however exactly it is measured
+    least = 0.5 if unit == "%" else 0
+    return max(0.5 * 10**-decimals, spread / 10, least)
 
 
 def _alike_ranges(
@@ -648,6 +742,7 @@ async def async_background(
     *,
     days: Collection[int] = DAYS,
     temperatures: bool = False,
+    targets: bool = False,
 ) -> dict[str, list[str]]:
     """Everything worth knowing about a few entities, one list of lines for each.
 
@@ -682,11 +777,16 @@ async def async_background(
         elif state.domain == "weather":
             if state is weather:
                 jobs[state.entity_id] = _async_weather(hass, state, now, texts)
+        elif targets and state.domain == "climate":
+            jobs[state.entity_id] = _async_targets(hass, state, now, texts, days)
         elif temperatures and state.domain == "climate":
             jobs[state.entity_id] = _async_temperatures(hass, state, now, texts, days)
         elif state.attributes.get("state_class"):
             counted.append(state)
-        elif not state.attributes.get("unit_of_measurement"):
+        elif state.attributes.get("unit_of_measurement"):
+            # Without a state class there are no statistics, but every single value
+            jobs[state.entity_id] = _async_values(hass, state, now, texts, days)
+        else:
             jobs[state.entity_id] = _async_history(hass, state, now, texts, days)
     if counted:
         jobs[""] = _async_statistics(hass, counted, now, texts, days)

@@ -150,4 +150,4 @@ def _ask(
     else:
         pattern = words["command"][0 if on else 1]
     choice = {area.name: area.id for area in found}
-    return Plan(True, named=Named(None, choice, pattern))
+    return Plan(True, named=Named(None, choice, pattern, room=True))

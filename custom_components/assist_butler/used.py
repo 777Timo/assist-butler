@@ -43,6 +43,10 @@ class Used:
     def _data(self) -> dict[str, Any]:
         return {"counts": self._counts}
 
+    def count(self, occasion: str, text: str) -> int:
+        """How often it was said, compared to the others."""
+        return self._counts.get(f"{occasion}|{text}", 0)
+
     @callback
     def pick(self, occasion: str, texts: Sequence[str]) -> str:
         """Choose at random among the least used, never the same twice in a row."""

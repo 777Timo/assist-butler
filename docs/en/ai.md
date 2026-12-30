@@ -31,6 +31,21 @@ If it is another AI than the one for free sentences, it is asked first, and the 
 
 It gets the names and values of everything that is exposed to Assist or [readable](access.md). With a local AI that stays in your home. Small models can be wrong, so do not rely on them for doors and locks.
 
+### If it is not sure
+
+The butler checks whether its answer fits the question. If it has doubts or finds nothing, it asks you for advice:
+
+> "Is the dryer running?" – "I do not know that. Do you have a tip where I should look?"
+> "Look at the plug in the basement." – "Yes, it needs 412 watts. Is that right?"
+> "Yes." – "Good, I will remember that."
+
+- A tip is only remembered after your "yes". It applies to similar questions about the same room.
+- You can also help without being asked, right after an answer: "No, look at the plug in the basement."
+- All tips are under **Configure → Test and improve → Learned sentences**. Untick one to forget it.
+- If there is something that fits but may not be read, it says so.
+- It cannot check whether the content is true, only whether the answer fits the question.
+- Turn this off under **Style and AI → AI → Ask if in doubt**.
+
 ## Learned sentences
 
 Once the AI has translated a sentence the same way twice in the same room, the butler carries it out at once from then on: faster, free, and without internet access. Turn it on under **Configure → Test and improve → Learned sentences**.

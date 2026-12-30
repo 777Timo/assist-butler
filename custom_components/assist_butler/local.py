@@ -323,6 +323,39 @@ async def async_subject(
     return str(data.get("device") or ""), str(data.get("quantity") or "")
 
 
+async def async_fits(
+    hass: HomeAssistant,
+    entity_id: str,
+    *,
+    pack: Mapping[str, Any],
+    question: str,
+    answer: str,
+    context: Context,
+) -> bool:
+    """Whether an answer is about what was asked. If in doubt, it is.
+
+    Asked in two ways: a small model often doubts what is right, but hardly ever
+    both times. It cannot tell whether the content is true.
+    """
+    texts = pack["advice"]
+    both = f"{pack['questions']['question']}: {question}\n{texts['answer']}: {answer}"
+    yes_no = {"required": True, "selector": {"select": {"options": ["yes", "no"]}}}
+    text = {"required": True, "selector": {"text": {}}}
+    data = await _async_ask(
+        hass, entity_id, context, f"{texts['fits']}\n\n{both}", {"fits": yes_no}
+    )
+    if data.get("fits") != "no":
+        return True
+    data = await _async_ask(
+        hass,
+        entity_id,
+        context,
+        f"{both}\n\n{texts['helps']}",
+        {"asked": text, "told": text, "helps": yes_no},
+    )
+    return data.get("helps") != "no"
+
+
 async def async_match(
     hass: HomeAssistant,
     entity_id: str,

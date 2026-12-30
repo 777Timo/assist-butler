@@ -54,8 +54,8 @@ def setup_butler(home):
 
     async def _setup(**options):
         if "home_ai" in options:
-            # Only where it is tested: the AIs are asked in another order
-            options = {"home_ai_first": False, **options}
+            # Only where it is tested: the AIs are asked in another order, and doubts
+            options = {"home_ai_first": False, "ask_advice": False, **options}
         entry = MockConfigEntry(
             domain=DOMAIN,
             title="Assist Butler",

@@ -33,6 +33,8 @@ class Named:
     choice: dict[str, str] = field(default_factory=dict)
     # The command without the name
     pattern: str = ""
+    # Whether it is about all lights there. "Light office" may also be a single lamp
+    room: bool = False
 
 
 def short_name(

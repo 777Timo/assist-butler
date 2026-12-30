@@ -13,6 +13,9 @@ DEFAULT_NAME_SHARE: Final = 10
 # In percent: how often a remark or a question follows a confirmation
 CONF_REMARKS: Final = "remarks_share"
 DEFAULT_REMARKS: Final = 50
+# New remarks at night, and who writes them
+CONF_FRESH: Final = "fresh"
+CONF_FRESH_AI: Final = "fresh_ai"
 CONF_ASK_MORE: Final = "ask_more_share"
 DEFAULT_ASK_MORE: Final = 0
 # By name: what it builds on, how it sounds, and its texts
@@ -34,6 +37,9 @@ CONF_READ_LABELS: Final = "read_labels"
 CONF_NEVER_LABELS: Final = "never_labels"
 CONF_REPORT_LABELS: Final = "report_labels"
 CONF_UNRECOGNIZED: Final = "unrecognized"
+# Ask for a tip, and whether a doubtful answer was right
+CONF_ASK_ADVICE: Final = "ask_advice"
+DEFAULT_ASK_ADVICE: Final = True
 CONF_THINK_ALOUD: Final = "think_aloud"
 CONF_LEARN: Final = "learn"
 CONF_KEEP_MISSED: Final = "keep_missed"

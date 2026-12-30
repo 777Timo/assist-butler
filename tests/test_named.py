@@ -193,3 +193,52 @@ async def test_again_in_an_own_sentence(home, setup_butler, lights, light_on, de
     result = await say(home, "ceiling lamp hall on again", device("Hall"))
     assert spoken(result) == "Party!"
     assert not light_on
+
+
+@pytest.fixture
+def offices(home):
+    """Two of them, each with a lamp that is called like all of its lights."""
+    registry, rooms = er.async_get(home), ar.async_get(home)
+    for person in ("Tom", "Nora"):
+        area = rooms.async_get_or_create(f"Büro {person}")
+        rooms.async_update(area.id, aliases={f"{person}s Büro"})
+        for lamp, state in (("Licht", "off"), ("Stehlampe", "on")):
+            name = f"{lamp} Büro {person}"
+            entry = registry.async_get_or_create(
+                "light", "test", name, suggested_object_id=f"{lamp}_{person}".lower()
+            )
+            registry.async_update_entity(entry.entity_id, area_id=area.id, name=name)
+            home.states.async_set(entry.entity_id, state, {"friendly_name": name})
+            async_expose_entity(home, "conversation", entry.entity_id, True)
+    return async_mock_service(home, "light", "turn_off")
+
+
+async def test_the_whole_room(home, setup_butler, offices, device):  # noqa: F811
+    """Asked which office, all lights there are meant and not the lamp of that name."""
+    await setup_butler(responses={"ask_room": ["Welcher Raum?"], "light_off": ["Aus."]})
+    kitchen = device("Kitchen")
+    first = await say(home, "Licht im Büro aus.", kitchen, language="de")
+    assert spoken(first) == "Welcher Raum?"
+    result = await say(
+        home,
+        "Noras Büro",
+        kitchen,
+        language="de",
+        conversation_id=first.conversation_id,
+    )
+    assert spoken(result) != "Welcher Raum?"
+    switched = [e for call in offices for e in call.data["entity_id"]]
+    assert switched == ["light.stehlampe_nora"]
+
+
+async def test_the_lamp_was_off(home, setup_butler, offices, device):  # noqa: F811
+    """The lamp of that name is off, but the light in the room is not."""
+    await setup_butler(responses={"light_already_off": ["Schon aus."]})
+    kitchen = device("Kitchen")
+    result = await say(home, "Licht Büro Nora aus", kitchen, language="de")
+    assert spoken(result) != "Schon aus."
+    assert offices[-1].data["entity_id"] == ["light.stehlampe_nora"]
+    # Nothing left to do
+    home.states.async_set("light.stehlampe_nora", "off")
+    result = await say(home, "Licht Büro Nora aus", kitchen, language="de")
+    assert spoken(result).startswith("Schon aus.")

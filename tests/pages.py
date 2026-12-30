@@ -11,6 +11,7 @@ _MENU_OF = {
     "labels": "my_devices",
     "general": "manner",
     "styles": "manner",
+    "fresh": "manner",
     "people": "manner",
     "interpreter": "manner",
     "responses": "manner",

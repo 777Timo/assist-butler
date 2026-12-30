@@ -92,11 +92,13 @@
         "data": {
           "ai": "KI",
           "home_ai": "KI für Fragen ans Haus",
+          "ask_advice": "Bei Zweifeln nachfragen",
           "think_aloud": "Beim Nachdenken etwas sagen"
         },
         "data_description": {
           "ai": "Übersetzt freie Sätze und beantwortet Wissensfragen, soweit sie beides kann.",
           "home_ai": "Leer: aus. Beantwortet offene Fragen wie „Wie weit komme ich noch mit dem Auto?“. Sie liest nur und kann nichts schalten. Sie bekommt die Frage sowie Namen und Werte von allem, was für Assist freigegeben ist, und von den lesbaren Werten. Damit das im Haus bleibt, wähle eine lokale KI. Kleine Modelle können sich irren.",
+          "ask_advice": "Der Butler prüft, ob seine Antwort zur Frage passt. Wenn nicht, oder wenn er nichts findet, fragt er dich: „Hast du einen Tipp, wo ich nachsehen soll?“ Sag zum Beispiel: „Schau auf die Steckdose im Keller.“ Bestätigst du die Antwort, merkt er sich den Tipp für ähnliche Fragen. Du findest ihn unter **Testen und verbessern → Gelernte Sätze**.",
           "think_aloud": "Braucht eine KI einen Moment, überbrückt der Butler die Stille: „Ich wühle mal in deinen Geräten.“ Befehle werden dadurch nie langsamer. Nötig sind eine Stimme, die früh beginnen kann, etwa Home Assistant Cloud oder Piper, und ein Gerät, das die Antwort schon abspielt, während sie entsteht. Sonst hörst du den Satz erst zusammen mit der Antwort."
         },
         "sections": {
@@ -703,6 +705,7 @@
         "menu_options": {
           "general": "Stil und Verhalten",
           "styles": "Eigene Stile",
+          "fresh": "Neue Sprüche über Nacht",
           "people": "Personen",
           "interpreter": "KI",
           "responses": "Eigene Antworten",
@@ -712,10 +715,25 @@
         "menu_option_descriptions": {
           "general": "Klang, Stille und Sprachassistenten",
           "styles": "Pirat, Roboter, Oma: mit KI oder von Hand",
+          "fresh": "Damit er nicht langweilig wird",
           "people": "Eigener Stil für jeden, im Chat",
           "interpreter": "Für freie Sätze und Fragen",
           "responses": "Schreiben, schreiben lassen, teilen",
           "quieter": "Solange du mit einem Satelliten sprichst"
+        }
+      },
+      "fresh": {
+        "title": "Neue Sprüche über Nacht",
+        "description": "Eine KI schreibt nachts gegen 3 Uhr einige neue Sprüche für die Anlässe, die du am häufigsten hörst. Oft gehörte neue Sprüche fallen dafür wieder weg. Genauso erneuert sie die Füllsätze, die du beim Nachdenken hörst. Deine eigenen Texte bleiben immer unverändert.\n\nDie KI erfährt nur, wie der Butler klingt, und nichts über dein Zuhause. **Eine KI im Internet kann dabei etwas kosten**, meist weniger als einen Cent pro Nacht. An Tagen ohne Sprüche wird nichts geschrieben. Kleine lokale Modelle schreiben oft holprig.\n\n**{status}**",
+        "data": {
+          "fresh": "Nachts neue Sprüche schreiben",
+          "fresh_ai": "Wer schreibt",
+          "now": "Jetzt gleich welche schreiben",
+          "kept": "Neue Sprüche"
+        },
+        "data_description": {
+          "now": "Zum Ausprobieren. Dauert einige Sekunden und zeigt danach das Ergebnis.",
+          "kept": "Haken entfernen, was dir nicht gefällt. Der Spruch kommt dann nicht wieder."
         }
       },
       "improve": {
@@ -985,7 +1003,8 @@
       "invalid_name": "Der Name ist schon vergeben oder enthält Zeichen, die nicht gehen. Erlaubt sind Buchstaben, Ziffern, Leerzeichen und Bindestriche.",
       "no_text": "Mindestens ein Text wird gebraucht.",
       "no_items": "Wähle mindestens eine Ansage aus.",
-      "both_voices": "Eine Person kann nur eine tiefe oder eine hohe Stimme haben."
+      "both_voices": "Eine Person kann nur eine tiefe oder eine hohe Stimme haben.",
+      "no_ai": "Wähle aus, welche KI schreiben soll."
     }
   },
   "selector": {

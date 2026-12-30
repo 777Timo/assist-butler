@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.12.0
+
+[Auf Deutsch lesen](https://github.com/777Timo/assist-butler/blob/main/docs/de/neu.md)
+
+Writes new remarks at night if you like, and asks for a tip instead of giving an answer that does not fit. Restart Home Assistant after the update.
+
+- New remarks at night: an AI writes a few new ones for what you hear most often, in the style you chose, and new fillers for while it is thinking. Off by default, as an AI may cost something. See **Style and AI → New remarks at night**
+- Doubts: if an answer does not seem to fit the question, or there is none, the butler asks you for a tip ("Look at the plug in the basement"), tries again, and remembers the tip if you confirm the answer. Can be turned off under **Style and AI → AI**
+- It says so if there is something that fits but may not be read
+- "What was the heating set to yesterday?" is answered from the history of the thermostat
+- Numbers without statistics have a history too
+- After "In which room?", all lamps of the room are meant, not only the one with a matching name
+
 ## 0.11.1
 
 [Auf Deutsch lesen](https://github.com/777Timo/assist-butler/blob/main/docs/de/neu.md)

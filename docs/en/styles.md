@@ -30,6 +30,16 @@ Eight characters come with the butler, in German so far. They are in the list if
 
 A reply is a clear confirmation ("The light is on.") and, if you like, a remark and a question ("Anything else?"). Set how often they come under **Style and behavior** or with the sliders **Remarks** and **Questions afterwards**, from 0 to 100 %. There is never a remark after something went wrong. All texts are used equally often.
 
+### New remarks at night
+
+To keep things from getting boring, an AI can write new remarks at about 3 in the morning: **Configure → Style and AI → New remarks at night**. This is off by default.
+
+- It only writes after days with remarks, for the three occasions that need new ones most, at most four each. If you heard any that day, it also writes four new fillers each ("Let me dig through your devices").
+- At most twelve new ones are kept for each occasion. Those heard most often go first. Your own texts and those of the style always stay.
+- The page shows all new remarks. Untick one and it will not come back.
+- The AI only gets the description of the style and its remarks, nothing about your home. Texts with names of people are left out.
+- An AI on the internet may cost something, usually less than a cent per night. Small local models often just copy or write clumsily. Try it with **Write some right now**.
+
 ## Make a style of your own
 
 Under **Configure → Style and AI → Own styles** enter a name and a description, such as a pirate. An AI writes the texts, or you paste your own. **In a few words** describes it in the list of styles. The style it is based on only steps in if yours has no text for something. **Import from a file** and **Export** share whole styles, including the description for the AI.

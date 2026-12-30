@@ -29,6 +29,7 @@ from .readable import (
     may_read,
     may_suggest,
     names_of_areas,
+    spoken_name,
 )
 
 if TYPE_CHECKING:
@@ -73,12 +74,26 @@ class UnsureError(QuestionError):
     """Somebody has to be asked before there can be an answer."""
 
     def __init__(
-        self, *, offers: list[Suggestion] | None = None, meant: Meant | None = None
+        self,
+        *,
+        offers: list[Suggestion] | None = None,
+        meant: Meant | None = None,
+        answer: str = "",
     ) -> None:
-        """Either values that may not be read yet, or another name."""
+        """Values that may not be read yet, another name, or a doubtful answer."""
         super().__init__("not certain what the question is about")
         self.offers = offers or []
         self.meant = meant
+        self.answer = answer
+
+
+class ClosedError(QuestionError):
+    """There is something, but it may not be read."""
+
+    def __init__(self, name: str) -> None:
+        """With the word from the question."""
+        super().__init__("what was asked may not be read")
+        self.name = name
 
 
 @dataclass(slots=True)
@@ -165,24 +180,28 @@ def _tells(state: State, quantity: str) -> bool:
 
 
 def _best(
-    states: Iterable[State], quantity: str, areas: Collection[str]
+    states: Iterable[State],
+    quantity: str,
+    areas: Collection[str],
+    asked: Collection[str] = (),
 ) -> list[Suggestion]:
-    """The values that tell most, by name. Two at most."""
+    """The values that tell most, by name. Two at most.
 
-    def rank(state: State) -> tuple[bool, int, str]:
-        name = state.name.lower()
+    Asked for the level of the tank, its pump is not what is wanted.
+    """
+
+    def rank(state: State) -> tuple[int, bool, int, str]:
+        name = spoken_name(state).lower()
+        fits = sum(word in name for word in asked)
         for area in areas:
             name = name.replace(area, " ")
         clear = state.attributes.get("device_class") in _RUNNING
-        return (quantity == ON_OFF and not clear, len(WORD.findall(name)), name)
+        return (-fits, quantity == ON_OFF and not clear, len(WORD.findall(name)), name)
 
     fitting = {s.entity_id: s for s in states if _tells(s, quantity)}
     ordered = sorted(fitting.values(), key=rank)
-    ordered = [s for s in ordered if rank(s)[:2] == rank(ordered[0])[:2]]
-    return [
-        Suggestion(s.entity_id, " ".join(s.name.replace("_", " ").split()))
-        for s in ordered[:MAX_SUGGESTIONS]
-    ]
+    ordered = [s for s in ordered if rank(s)[:3] == rank(ordered[0])[:3]]
+    return [Suggestion(s.entity_id, spoken_name(s)) for s in ordered[:MAX_SUGGESTIONS]]
 
 
 async def async_check(
@@ -227,7 +246,12 @@ async def async_check(
         if word not in named:
             continue
         if found.hidden and (
-            offers := _best(found.hidden, quantity, names_of_areas(hass))
+            offers := _best(
+                found.hidden,
+                quantity,
+                names_of_areas(hass),
+                content(hass, question, texts),
+            )
         ):
             raise UnsureError(offers=offers)
         if found.alike:
@@ -236,7 +260,7 @@ async def async_check(
             part = next(iter(found.hidden_parts))
             raise UnsureError(meant=Meant(said[word], part.capitalize()))
         if found.closed and quantity == ON_OFF:
-            raise QuestionError("what was asked may not be read")
+            raise ClosedError(said[word])
 
 
 def other_name(hass: HomeAssistant, answer: str, pack: Mapping[str, Any]) -> str | None:
@@ -251,6 +275,18 @@ def other_name(hass: HomeAssistant, answer: str, pack: Mapping[str, Any]) -> str
         return None
     said = {word.lower(): word for word in WORD.findall(answer)}
     return " ".join(said.get(word, word) for word in words)
+
+
+def heard_of(hass: HomeAssistant, question: str, pack: Mapping[str, Any]) -> bool:
+    """Whether anything in the home has a name from the question, readable or not."""
+    words = [
+        w for w in content(hass, question, pack["understanding"]) if len(w) > _PART
+    ]
+    return any(
+        word in state.name.lower()
+        for state in hass.states.async_all()
+        for word in words
+    )
 
 
 def rename(question: str, words: Mapping[str, str]) -> str:

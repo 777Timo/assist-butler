@@ -22,6 +22,7 @@ from homeassistant.data_entry_flow import section
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import selector
+from homeassistant.util import dt as dt_util
 import probatio
 
 from . import announce
@@ -46,6 +47,7 @@ from .checkup import check
 from .const import (
     CONF_AGENT_NAMES,
     CONF_ANNOUNCEMENTS,
+    CONF_ASK_ADVICE,
     CONF_ASK_MORE,
     CONF_ASSISTANTS,
     CONF_CLIMATE_DEVICES,
@@ -55,6 +57,8 @@ from .const import (
     CONF_EXTRA_FILLERS,
     CONF_FALLBACK_AGENT,
     CONF_FILTER,
+    CONF_FRESH,
+    CONF_FRESH_AI,
     CONF_HIGH_VOICES,
     CONF_HINTS,
     CONF_HOME_AI,
@@ -89,6 +93,7 @@ from .const import (
     CONF_UNRECOGNIZED,
     CONF_USUAL_STYLE,
     CONF_VOICES,
+    DEFAULT_ASK_ADVICE,
     DEFAULT_ASK_MORE,
     DEFAULT_MAX_WORDS,
     DEFAULT_NAME_SHARE,
@@ -128,6 +133,7 @@ from .exchange import (
     usable,
 )
 from .exposure import EXCLUDED, doubtful, withdraw
+from .fresh import FreshError
 from .interpreter import CommandError, clean_commands
 from .labels import (
     NEVER,
@@ -493,6 +499,7 @@ class ButlerOptionsFlow(OptionsFlowWithReload):
             menu_options=[
                 "general",
                 "styles",
+                *(["fresh"] if self._can_generate or options.get(CONF_FRESH) else []),
                 *(["people"] if people(self.hass) else []),
                 *(["interpreter"] if ai else []),
                 "responses",
@@ -852,6 +859,7 @@ class ButlerOptionsFlow(OptionsFlowWithReload):
                         CONF_HOME_AI: shown.get(CONF_HOME_AI),
                         CONF_HOME_AI_FIRST: shown.get(CONF_HOME_AI_FIRST, True),
                         CONF_THINK_ALOUD: shown[CONF_THINK_ALOUD],
+                        CONF_ASK_ADVICE: shown.get(CONF_ASK_ADVICE, True),
                         CONF_AGENT_NAMES: shown.get(CONF_AGENT_NAMES, []),
                         CONF_EXTRA_COMMANDS: clean_commands(
                             shown.get(CONF_EXTRA_COMMANDS, [])
@@ -874,6 +882,9 @@ class ButlerOptionsFlow(OptionsFlowWithReload):
                             ais, self._texts["ai"], before == MIXED
                         ),
                         probatio.Optional(CONF_HOME_AI): ai_task,
+                        probatio.Required(
+                            CONF_ASK_ADVICE, default=DEFAULT_ASK_ADVICE
+                        ): selector.BooleanSelector(),
                         probatio.Required(
                             CONF_THINK_ALOUD, default=False
                         ): selector.BooleanSelector(),
@@ -915,7 +926,7 @@ class ButlerOptionsFlow(OptionsFlowWithReload):
         # Something may be learned while the form is open
         self._shown = {
             str(i): replace(item)
-            for i, item in enumerate([*memory.known, *memory.words])
+            for i, item in enumerate([*memory.known, *memory.words, *memory.advice])
         }
         self._pending = {
             str(i): replace(item) for i, item in enumerate(memory.pending[:MAX_PENDING])
@@ -947,6 +958,76 @@ class ButlerOptionsFlow(OptionsFlowWithReload):
                 probatio.Schema(schema), {"sentences": list(self._shown)}
             ),
             description_placeholders={"status": status},
+        )
+
+    async def async_step_fresh(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """New remarks at night: whether, by whom, and what came of it."""
+        fresh = self.config_entry.runtime_data.fresh
+        options, texts = self.config_entry.options, self._texts["fresh"]
+        errors, status = {}, None
+        shown = {
+            CONF_FRESH: options.get(CONF_FRESH, False),
+            CONF_FRESH_AI: options.get(CONF_FRESH_AI)
+            or options.get(CONF_INTERPRETER)
+            or options.get(CONF_HOME_AI),
+        }
+        if user_input is not None:
+            shown = {key: user_input.get(key) for key in shown}
+            kept = user_input.get("kept", [])
+            fresh.remove(item for i, item in self._remarks.items() if i not in kept)
+            if not shown[CONF_FRESH_AI] and (shown[CONF_FRESH] or user_input["now"]):
+                errors[CONF_FRESH_AI] = "no_ai"
+            elif not user_input["now"]:
+                await fresh.async_save()
+                return self._save(shown)
+            else:
+                try:
+                    count = await fresh.async_write(shown[CONF_FRESH_AI])
+                    status = texts["written"].format(count=count)
+                except FreshError as err:
+                    status = texts["failed"].format(text=err)
+        self._remarks = {str(i): item for i, item in enumerate(fresh.remarks())}
+        if status is None and self._remarks and fresh.last:
+            status = texts["some"].format(
+                count=len(self._remarks),
+                style=spoken_name(fresh.style, self._pack),
+                when=dt_util.as_local(fresh.last).strftime(texts["date"]),
+            )
+        schema: dict[Any, Any] = {
+            probatio.Required(CONF_FRESH, default=False): selector.BooleanSelector(),
+            probatio.Optional(CONF_FRESH_AI): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="ai_task")
+            ),
+            probatio.Required("now", default=False): selector.BooleanSelector(),
+        }
+        if self._remarks:
+            schema[probatio.Optional("kept")] = selector.SelectSelector(
+                selector.SelectSelectorConfig(
+                    options=[
+                        selector.SelectOptionDict(
+                            value=index,
+                            label=f"{texts['kinds'][item.kind]}: {item.text}",
+                        )
+                        for index, item in self._remarks.items()
+                    ],
+                    multiple=True,
+                    mode=selector.SelectSelectorMode.LIST,
+                )
+            )
+        return self.async_show_form(
+            step_id="fresh",
+            data_schema=self.add_suggested_values_to_schema(
+                probatio.Schema(schema),
+                {
+                    **{key: value for key, value in shown.items() if value is not None},
+                    "now": False,
+                    "kept": list(self._remarks),
+                },
+            ),
+            errors=errors,
+            description_placeholders={"status": status or texts["none"]},
         )
 
     async def async_step_speakers(

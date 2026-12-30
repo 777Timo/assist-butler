@@ -43,6 +43,16 @@ Sie sind von Filmfiguren angeregt, haben mit den Filmen aber nichts zu tun. Alle
 
 Eine Antwort besteht aus einer klaren Bestätigung („Licht ist an.“) und, wenn du magst, einem Spruch und einer Nachfrage („Sonst noch was?“). Wie oft sie kommen, stellst du unter **Stil und Verhalten** oder mit den Reglern **Sprüche** und **Nachfragen** ein, von 0 bis 100 %. Bei Fehlern kommt nie ein Spruch. Alle Texte kommen gleich oft dran.
 
+### Neue Sprüche über Nacht
+
+Damit er nicht langweilig wird, kann eine KI nachts gegen 3 Uhr neue Sprüche schreiben: **Konfigurieren → Stil und KI → Neue Sprüche über Nacht**. Das ist ab Werk aus.
+
+- Geschrieben wird nur nach Tagen mit Sprüchen, und zwar für die drei Anlässe, die am dringendsten neue brauchen, je höchstens vier. Dazu kommen je vier neue Füllsätze („Ich wühle mal in deinen Geräten“), wenn du an dem Tag welche gehört hast.
+- Je Anlass bleiben höchstens zwölf neue. Die am häufigsten gehörten fallen zuerst weg. Deine eigenen Texte und die des Stils bleiben immer.
+- Du siehst alle neuen Sprüche auf der Seite. Nimmst du einen Haken weg, kommt der Spruch nicht wieder.
+- Die KI bekommt nur die Beschreibung des Stils und seine Sprüche, nichts über dein Zuhause. Texte mit Namen von Personen werden vorher weggelassen.
+- Eine KI im Internet kann etwas kosten, meist weniger als einen Cent pro Nacht. Kleine lokale Modelle schreiben oft nur ab oder holprig. Probier es mit **Jetzt gleich welche schreiben** aus.
+
 ## Einen eigenen Stil anlegen
 
 Unter **Konfigurieren → Stil und KI → Eigene Stile** trägst du Name und Beschreibung ein, zum Beispiel „Pirat“. Die Texte schreibt eine KI, oder du fügst eigene ein. Mit **In wenigen Worten** beschreibst du ihn für die Liste der Stile. Der Grundstil springt nur ein, wenn deinem Stil ein Text fehlt. Die mitgelieferten Charaktere haben für jeden Anlass eigene Texte. Über **Aus Datei importieren** und **Exportieren** gibst du ganze Stile weiter, samt Beschreibung für die KI.

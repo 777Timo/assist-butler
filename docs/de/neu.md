@@ -2,6 +2,17 @@
 
 # Was ist neu?
 
+## 0.12.0
+
+Schreibt auf Wunsch nachts neue Sprüche und bittet um einen Tipp, statt eine unpassende Antwort zu geben. Starte Home Assistant nach dem Update neu.
+
+- **Neue Sprüche über Nacht:** Eine KI schreibt nachts einige neue für die Anlässe, die du am häufigsten hörst, passend zum gewählten Stil, dazu neue Füllsätze fürs Nachdenken. Ab Werk aus, weil eine KI etwas kosten kann. Zu finden unter **Stil und KI → Neue Sprüche über Nacht**
+- **Zweifel:** Passt eine Antwort wohl nicht zur Frage oder findet er keine, bittet er dich um einen Tipp („Schau auf die Steckdose im Keller“), versucht es noch einmal und merkt sich den Tipp, wenn du die Antwort bestätigst. Abschalten unter **Stil und KI → KI**
+- Gibt es etwas Passendes, das er nicht lesen darf, sagt er das
+- „Auf wie viel Grad war die Heizung gestern eingestellt?“ beantwortet er aus dem Verlauf des Thermostats
+- Auch Zahlen ohne Statistik haben jetzt einen Verlauf
+- Nach „In welchem Raum?“ sind alle Lampen des Raums gemeint, nicht nur die mit passendem Namen
+
 ## 0.11.1
 
 Behebt eigene Sätze, die nach einem Neustart fehlschlugen, und macht den letzten Befehl auf Wunsch rückgängig. Starte Home Assistant nach dem Update neu.
